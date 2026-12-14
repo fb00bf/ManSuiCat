@@ -1,0 +1,21 @@
+# ManSuiCat changelog
+
+English · [简体中文](CHANGELOG.zh-CN.md) · [README](README.md)
+
+## 0.7.0
+
+- Added self-contained Windows x64 installer and portable downloads, plus a macOS Apple silicon ZIP and Homebrew Cask. All include Java 17.
+- Included the character assets and source build dependencies by checksum. A fresh checkout can build both desktop editions.
+- Added automated tests for startup, repeat launches, Windows installation and removal, and the bundled Mac runtime.
+
+## 0.6.1
+
+- Launching ManSuiCat opens one pet directly on the desktop. Repeated launches share a single instance per user data directory. Left-clicking the tray icon leaves existing pets unchanged.
+- **退出** now sits immediately below the divider in each pet's menu and quits the entire app. **删除** still removes the selected pet.
+- The first action is now called **万穗**. Its heart animation is unchanged.
+
+## 0.6.0
+
+- Renamed the app to ManSuiCat and updated the app and tray icons.
+- Added **逗猫** as the second action and restored the five-frame animation for **分化**.
+- Kept the 54 Man Sui frames, rendered poses on demand and reduced repeated redraws while pets are idle.
