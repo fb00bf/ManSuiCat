@@ -2,11 +2,16 @@ name: Package checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/release-v*']
     tags: ['v*.*.*']
     paths: ['src/**', 'win/**', 'mac/**', 'assets/**', '.github/workflows/packages.yml']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Retry a previously tagged release
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -14,13 +19,33 @@ permissions:
   contents: read
 
 jobs:
+  source:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - id: resolve
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          tag=""
+          case "$GITHUB_REF" in
+            refs/tags/*) tag="$GITHUB_REF_NAME" ;;
+            refs/heads/codex/release-v*) tag="${GITHUB_REF_NAME#codex/release-}" ;;
+            *) tag="$INPUT_TAG" ;;
+          esac
+          [[ -z "$tag" || "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   windows:
+    needs: source
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: ${{ needs.source.outputs.tag || github.sha }}
       - name: Build from a clean checkout
         if: github.event_name != 'release'
         shell: pwsh
@@ -65,8 +90,8 @@ jobs:
             throw
           }
 
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+      - uses: actions/upload-artifact@v6
+        if: needs.source.outputs.tag != ''
         with:
           name: windows
           path: dist/release/ManSuiCat-*-windows-x64-*
@@ -74,12 +99,14 @@ jobs:
           retention-days: 2
 
   macos:
-    runs-on: macos-15
+    needs: source
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: ${{ needs.source.outputs.tag || github.sha }}
       - name: Build and test on Apple silicon
         if: github.event_name != 'release'
         run: ./mac/package.sh
@@ -97,8 +124,8 @@ jobs:
           codesign --verify --deep --strict extracted/ManSuiCat.app
           ./mac/test-motion.sh extracted/ManSuiCat.app
 
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+      - uses: actions/upload-artifact@v6
+        if: needs.source.outputs.tag != ''
         with:
           name: macos
           path: dist/release/ManSuiCat-*-macos-arm64.zip
@@ -106,8 +133,8 @@ jobs:
           retention-days: 2
 
   publish:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [windows, macos]
+    if: needs.source.outputs.tag != ''
+    needs: [source, windows, macos]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -115,7 +142,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+          ref: ${{ needs.source.outputs.tag || github.sha }}
+      - uses: actions/download-artifact@v7
         with:
           path: dist/release
           merge-multiple: true
@@ -124,7 +152,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
+          tag="${{ needs.source.outputs.tag }}"
           [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
           version="${tag#v}"
           for log in CHANGELOG.zh-CN.md CHANGELOG.md; do
