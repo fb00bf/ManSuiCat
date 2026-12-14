@@ -19,15 +19,27 @@ AutoCloseWindow true
 Section
     IfFileExists "$EXEDIR\app\pack\conf\settings.properties" 0 failed
     IfFileExists "$EXEDIR\app\ManSuiCat.jar" 0 failed
-    ; Java 17's Windows launcher resolves java.dll using the active ANSI code
-    ; page. A short path also works with CJK folders on an English Windows host.
-    GetFullPathName /SHORT $0 "$EXEDIR"
-    StrCmp $0 "" 0 +2
-    StrCpy $0 "$EXEDIR"
-    SetOutPath "$0\app\pack"
+    ; HotSpot 17 still uses the system code page to load some Windows DLLs.
+    ; If this folder doesn't round-trip, expose the runtime under a temporary
+    ; ASCII name for this process only. No extra JVM copy or administrator rights.
+    System::Call 'kernel32::WideCharToMultiByte(i 0, i 0, w "$EXEDIR", i -1, m .r1, i ${NSIS_MAX_STRLEN}, p 0, p 0) i.r2'
+    StrCmp $1 "$EXEDIR" normal
+    InitPluginsDir
+    System::Call 'kernel32::SetEnvironmentVariableW(w "MANSUI_RUNTIME", w "$EXEDIR\runtime")'
+    SetOutPath "$PLUGINSDIR"
+    nsExec::Exec '"$SYSDIR\cmd.exe" /D /V:OFF /C mklink /J jre "%MANSUI_RUNTIME%"'
+    Pop $2
+    StrCmp $2 "0" 0 failed
+    SetOutPath "$EXEDIR\app\pack"
+    ExecWait '"$PLUGINSDIR\jre\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main' $2
+    RMDir "$PLUGINSDIR\jre"
+    StrCmp $2 0 success failed
+normal:
+    SetOutPath "$EXEDIR\app\pack"
     IfErrors failed
-    Exec '"$0\runtime\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
+    Exec '"$EXEDIR\runtime\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
     IfErrors failed
+success:
     SetErrorLevel 0
     Goto done
 failed:

@@ -57,11 +57,21 @@ public static class PetWindows {
 
 function Get-PetProcess([string]$Root) {
     $binary = [PetWindows]::LongPath((Join-Path $Root 'runtime\bin\javaw.exe'))
-    Get-Process -Name javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and [PetWindows]::LongPath($_.Path) -eq $binary }
+    Get-Process -Name javaw -ErrorAction SilentlyContinue | Where-Object {
+        if ($_.Path) {
+            $actual = [PetWindows]::LongPath($_.Path)
+            if ($actual -match '\\jre\\bin\\javaw.exe$') {
+                $junction = (Get-Item -LiteralPath $_.Path).Directory.Parent
+                $actual = [PetWindows]::LongPath((Join-Path $junction.Target 'bin\javaw.exe'))
+            }
+            $actual -eq $binary
+        }
+    }
 }
 
 function Start-PetLauncher([string]$Root) {
     $launcher = Start-Process -FilePath (Join-Path $Root 'ManSuiCat.exe') -PassThru
+    if (!$launcher.WaitForExit(1500) -and $Root -match '[^\x00-\x7F]') { return $launcher }
     if (!$launcher.WaitForExit(15000)) {
         $launcher.Kill()
         throw 'The launcher did not finish.'
@@ -75,7 +85,7 @@ function Test-PetLauncher([string]$Root) {
     try {
         $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
         $env:JAVA_HOME = $null
-        Start-PetLauncher $Root
+        $first = Start-PetLauncher $Root
         $timeout = [DateTime]::UtcNow.AddSeconds(30)
         do {
             Start-Sleep -Milliseconds 250
@@ -100,7 +110,7 @@ function Test-PetLauncher([string]$Root) {
             }
         } while ($true)
         if (!(Test-Path (Join-Path $state 'ManSuiCat.lock'))) { throw 'Unexpected state directory.' }
-        Start-PetLauncher $Root
+        $second = Start-PetLauncher $Root
         Start-Sleep -Seconds 4
         $after = @(Get-PetProcess $Root)
         if ($after.Count -ne 1 -or $after[0].Id -ne $processes[0].Id -or
@@ -113,6 +123,7 @@ function Test-PetLauncher([string]$Root) {
             $pet.Kill()
             $pet.WaitForExit()
         }
+        foreach ($launcher in @($first, $second)) { if ($launcher) { [void]$launcher.WaitForExit(6000) } }
     }
 }
 
@@ -126,6 +137,10 @@ try {
         throw 'Setup failed to register the application.'
     }
     Test-PetLauncher $install
+    $chinese = Join-Path $temp ("ManSuiCat " + [char]0x6EE1 + [char]0x7A57)
+    Rename-Item -LiteralPath (Join-Path $temp 'ManSuiCat') -NewName (Split-Path -Leaf $chinese)
+    Test-PetLauncher $chinese
+    if (!(Test-Path (Join-Path $chinese 'runtime\bin\javaw.exe'))) { throw 'Runtime disappeared.' }
 } finally {
     if (Test-Path $uninstall) {
         $result = Start-Process -FilePath $uninstall -ArgumentList '/S' -Wait -PassThru
