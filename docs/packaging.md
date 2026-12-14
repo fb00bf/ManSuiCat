@@ -29,6 +29,6 @@ In a clean Windows test account, place one pair of installer and portable downlo
 ## Release checklist
 
 1. Update the version in [Main.java](../src/main/java/com/group_finity/mascot/Main.java) and [Info.plist](../mac/Info.plist). Increase the bundle build number. Check [third-party notices](../src/notices/THIRD-PARTY.txt) and artwork distribution terms.
-2. Build and test both platforms. Generate checksums for the exact release files, for example `(cd dist/release && shasum -a 256 ManSuiCat-0.7.0-* > SHA256SUMS.txt)`. Substitute the release version. The build timestamps affect the checksums.
-3. Update the version and Mac ZIP digest in [the Homebrew Cask](../Casks/mansuicat.rb), both READMEs and changelogs. Push the tested commit and create the matching version tag.
-4. Publish the three binaries and `SHA256SUMS.txt` together. [Package checks](../.github/workflows/packages.yml) rebuild from source on code changes and test the public downloads on release. Verify Homebrew installation on an Apple silicon Mac using the [README](../README.md).
+2. Update both READMEs and changelogs. Each changelog needs a section headed `## X.Y.Z` for the release notes.
+3. Push the tested commit to main. After Windows and Apple silicon checks pass, push its matching `vX.Y.Z` tag. [Package checks](../.github/workflows/packages.yml) rebuilds and verifies both platforms, then publishes those exact three downloads with `SHA256SUMS.txt`.
+4. Download and verify the published assets. Set the version and the published Mac ZIP digest in [the Homebrew Cask](../Casks/mansuicat.rb). Pushing this change to main runs the [Homebrew install check](../.github/workflows/homebrew.yml) on Apple silicon.

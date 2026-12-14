@@ -1,6 +1,6 @@
 cask "mansuicat" do
-  version "0.7.0"
-  sha256 "a48f39ad5d1bf5c6bda75ae1db1ab8c43474647c8ecaa05e8479070281dcb9f0"
+  version "0.8.0"
+  sha256 "d0f5e2e42b63e6e2afdea925c6b2da44929097585c917c0c821e92764cc8d009"
 
   url "https://github.com/fb00bf/ManSuiCat/releases/download/v#{version}/ManSuiCat-#{version}-macos-arm64.zip"
   name "ManSuiCat"

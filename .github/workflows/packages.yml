@@ -2,7 +2,7 @@ name: Package checks
 
 on:
   push:
-    branches: [main, 'codex/release-v*']
+    branches: [main]
     tags: ['v*.*.*']
     paths: ['src/**', 'win/**', 'mac/**', 'assets/**', '.github/workflows/packages.yml']
   pull_request:
@@ -31,10 +31,9 @@ jobs:
           tag=""
           case "$GITHUB_REF" in
             refs/tags/*) tag="$GITHUB_REF_NAME" ;;
-            refs/heads/codex/release-v*) tag="${GITHUB_REF_NAME#codex/release-}" ;;
             *) tag="$INPUT_TAG" ;;
           esac
-          [[ -z "$tag" || "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          if [[ -n "$tag" ]]; then [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]; fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   windows:

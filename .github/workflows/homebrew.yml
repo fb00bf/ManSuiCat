@@ -1,6 +1,9 @@
 name: Homebrew install
 
 on:
+  push:
+    branches: [main]
+    paths: ['Casks/mansuicat.rb']
   workflow_dispatch:
   release:
     types: [published]
