@@ -1,10 +1,71 @@
-# ManSuiCat
+<p align="center">
+  <img src="docs/images/macos/desktop.png" width="100%" alt="黄昏的 Mac 桌面上，六只满穗沿着 README 窗口奔跑、逗猫、比心、荡腿和攀爬">
+</p>
 
-[English](README.md) · 简体中文 · [更新记录](CHANGELOG.zh-CN.md) · [后续计划](docs/roadmap.md)
+<h1 align="center">ManSuiCat</h1>
 
-<img src="assets/ManSuiCat.jpg" width="116" alt="满穗桌宠头像">
+<p align="center">
+  一只住在窗沿上的满穗桌宠。会荡腿，会逗猫，偶尔还会把同伴抛起来。
+</p>
 
-ManSuiCat 是一款运行在 macOS 和 Windows 上的满穗桌宠。满穗会沿窗框散步、趴着钻过狭窄的窗沿、倒挂在屏幕上方，也能和同伴拥抱、玩抛接。每只满穗都可以独立跟随鼠标。
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v0.8.0</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
+</p>
+
+## 和穗穗玩
+
+打开应用，穗穗就会出现在桌面上。按住左键把她提到窗沿上，右键点她，试试 **动作 → 逗猫**。在 Mac 上也可以按住 Control 点按。
+
+想看两只穗穗互动？点 **分化**，等新穗穗落地后，把她们放在同一段窗沿或桌面底边。两只都空闲时就能点 **拥抱同伴**。头顶留出足够空间，还可以试试 **抛起同伴**。
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/macos/actions-zh-CN.png" alt="满穗右键菜单展开十个动作，选中逗猫"><br><strong>右键穗穗 · 动作</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/tray-zh-CN.png" alt="Mac 菜单栏图标的右键菜单，展开全局缩放选项"><br><strong>右键菜单栏图标 · 全局缩放</strong></td>
+  </tr>
+</table>
+
+右键穗穗、Mac 菜单栏图标或 Windows 托盘图标，选择 **语言**，就能在 21 种语言之间切换。菜单和动作名称会一起更新，重启后也会保留选择。
+
+## 动作图鉴
+
+下面是 Mac 版的 10 个菜单动作和分化动画。**爬行** 有两种演示，穗穗既能趴在地面上往前爬，也能抓住窗口侧边往上爬。灰色动作会在条件满足后恢复可选。
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/heart.gif" width="256" alt="满穗转身换上金色衣服比心"><br><strong>万穗</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/cat.gif" width="256" alt="满穗摸摸小猫，被突然扑起的小猫吓了一跳"><br><strong>逗猫</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/sit.gif" width="256" alt="满穗走了几步，抱膝坐下"><br><strong>坐下</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/swing.gif" width="256" alt="满穗坐在窗沿上晃着双腿"><br><strong>坐下荡腿</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/look.gif" width="256" alt="满穗坐着，随着鼠标左右转身"><br><strong>坐下面向鼠标</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/run.gif" width="256" alt="满穗左右来回奔跑"><br><strong>奔跑</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/crawl.gif" width="256" alt="满穗趴在平面上往前爬"><br><strong>爬行</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/climb.gif" width="256" alt="满穗贴着侧边上下攀爬"><br><strong>沿侧边爬行</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/jump.gif" width="256" alt="满穗腾空跳起，落地打了个滚"><br><strong>跳跃</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/split.gif" width="256" alt="另一只满穗从身后跳出来，落在旁边"><br><strong>分化</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/hug.gif" width="256" alt="两只满穗跑向彼此，抱在一起"><br><strong>拥抱同伴</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/toss.gif" width="256" alt="满穗把同伴抛到半空中"><br><strong>抛起同伴</strong></td>
+  </tr>
+</table>
+
+### 更多操作
+
+- **跟随鼠标** 只影响选中的穗穗。手动指定动作会关闭这只穗穗的跟随。打开菜单也只暂停这一只，移开指针后继续活动。
+- **全局缩放** 提供 20% 到 120% 六档。**全局上限** 可设为 1 至 20 只。调低上限会移除多出的穗穗，保留选中的一只。
+- **删除** 只移除选中的穗穗。**退出** 会关闭整个应用。已有穗穗时，重复启动或左键点击托盘图标不会增加数量。
+- **Windows 多屏** 用户可以把鼠标移到想让穗穗出现的屏幕，再打开应用。拖动可以换屏，自主活动和跟随鼠标都留在当前屏幕。
 
 ## 下载安装
 
@@ -27,7 +88,8 @@ brew tap fb00bf/mansuicat https://github.com/fb00bf/ManSuiCat.git && brew instal
 open -a ManSuiCat
 ```
 
-### 更新和卸载
+<details>
+<summary><strong>更新和卸载</strong></summary>
 
 先右键穗穗并选择「退出」。普通卸载会保留偏好设置。
 
@@ -36,30 +98,14 @@ open -a ManSuiCat
 - **Windows 安装版** 运行新版安装程序即可更新。在系统设置的「已安装的应用」中选择 ManSuiCat 卸载。
 - **Windows 免安装版** 将新版完整解压至新文件夹。卸载时删除旧版文件夹。两个版本共用 `%LOCALAPPDATA%\ManSuiCat` 中的设置。
 
-## 快速上手
+</details>
 
-打开 ManSuiCat，桌面上会直接出现一只穗穗，不弹出主窗口。已有穗穗时，再次打开应用或左键点击托盘图标，桌宠数量和当前动作都保持不变。
+## 开发与致谢
 
-按住鼠标左键可以提起穗穗。右键打开菜单，Mac 也可以按住 Control 点按。菜单只暂停选中的一只，移开鼠标后恢复活动。
+[后续计划](docs/roadmap.md) · [打包流程](docs/packaging.md) · [Windows 构建说明](win/README.md)
 
-<p>
-  <img src="docs/images/menu.png" width="214" align="top" alt="桌宠右键菜单，语言位于退出上方">
-  <img src="docs/images/actions.png" width="156" align="top" alt="动作菜单，前两项为万穗和逗猫">
-  <img src="docs/images/tray.png" width="214" align="top" alt="托盘右键菜单">
-</p>
-
-点「**删除**」只移除选中的穗穗。想关闭所有穗穗并退出 ManSuiCat，点菜单底部分隔线下的「**退出**」即可。
-
-## 玩法
-
-- **动作**依次为万穗、逗猫、坐下、坐下荡腿、坐下面向鼠标、奔跑、爬行、跳跃、拥抱同伴和抛起同伴。当前无法执行的动作会变灰。点「万穗」会做出比心手势，点「逗猫」只播放摸猫动画，不会增加桌宠。
-- **分化**会先预留一个名额，播放约 1.6 秒的五帧分身动画，再弹出一只自由活动的满穗。拖走或删除原角色会取消这次分化。已暂停的角色会立即分化。
-- **跟随鼠标**只影响当前角色。手动指定动作会关闭发起者的跟随。双人动作需要同一段平面上有空闲同伴，抛起还需要足够的上方空间。
-- **全局缩放**有 20% 到 120% 共六档。**全局上限**可选 1 至 20 只。调低上限会移除超出的桌宠，保留选中的一只。
-- 右键点菜单栏或系统托盘图标，可以调整全局缩放和上限、切换语言或退出。从托盘或任意一只满穗的菜单选择「**语言**」，所有菜单和动作名称都会随之切换。支持 21 种语言，重启后保留选择。
-- Windows 上，满穗会在鼠标所在的屏幕出现。按住拖动可以换屏，自主活动和跟随鼠标留在当前屏。
-
-## 从源码运行
+<details>
+<summary><strong>从源码运行</strong></summary>
 
 开发时使用 JDK 17。仓库内含 [54 张人物帧及配置](src/embedded)。首次构建会下载 Nashorn、ASM 和 Windows 所需的 JNA，并根据[公共清单](src/dependencies.sha256)与 [Windows 清单](win/jna.sha256)核对 SHA-256。缓存目录为 `.local/deps`。
 
@@ -88,7 +134,7 @@ open /Applications/ManSuiCat.app
 
 添加 `-BuildOnly` 可仅构建。自定义素材与 JDK 路径的方式见 [Windows 说明](win/README.md)。设置存放在 `%LOCALAPPDATA%\ManSuiCat`。
 
-## 开发与致谢
+</details>
 
 [公共引擎](src/README.md)负责动画、菜单和移动。[mac](mac) 和 [win](win) 分别实现两端的窗口和边界检测。[Pack.java](src/build/Pack.java) 选取满穗的 54 张动作帧和对应 XML。[Icons.java](src/build/Icons.java) 使用同一张头像生成托盘图片和 Windows 图标。
 

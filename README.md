@@ -1,10 +1,71 @@
-# ManSuiCat
+<p align="center">
+  <img src="docs/images/macos/desktop.png" width="100%" alt="Six Man Sui pets run, play with a kitten, make a heart and climb around a Mac window at sunset">
+</p>
 
-English · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+<h1 align="center">ManSuiCat</h1>
 
-<img src="assets/ManSuiCat.jpg" width="116" alt="Man Sui, the desktop companion">
+<p align="center">
+  A desktop companion for macOS and Windows. Give her a window ledge and a friend.
+</p>
 
-ManSuiCat is a desktop pet for macOS and Windows. Man Sui walks along window ledges, crawls through tight spaces, hangs from screen edges and plays with other pets. Each pet can follow your pointer independently.
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v0.8.0</a> · <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
+</p>
+
+## Meet Man Sui
+
+Open the app and one pet appears on your desktop. Drag her onto a window ledge, then right-click her and choose **Actions → Pet the cat**. On a Mac, Control-click works too.
+
+Choose **Split** to give her a friend. Once the new pet lands, put both on the same window ledge or stretch of desktop floor. When both are free, try **Hug a friend**. Leave some room above them for **Toss a friend**.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/macos/actions-en-GB.png" alt="Pet menu showing all ten actions with Pet the cat highlighted"><br><strong>Pet menu · Actions</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/tray-en-GB.png" alt="Mac menu bar controls with all six pet sizes"><br><strong>Menu bar · Pet size</strong></td>
+  </tr>
+</table>
+
+If the menu opens in Chinese, choose **语言 → English** on a pet or the tray icon. All menus and action names switch together. The app remembers your choice across launches and supports 21 languages.
+
+## In motion
+
+See all ten menu actions and the split animation in the Mac build. **Crawl** adapts to the surface, so you can see it both on the floor and on a wall. Grayed-out actions become available when the pet has the right footing, space or company.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/heart.gif" width="256" alt="Man Sui twirls into a golden outfit and makes a finger heart"><br><strong>Make a heart</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/cat.gif" width="256" alt="A kitten pounces while Man Sui pets it"><br><strong>Pet the cat</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/sit.gif" width="256" alt="Man Sui takes a few steps and sits down"><br><strong>Sit down</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/swing.gif" width="256" alt="Man Sui swings her legs over a ledge"><br><strong>Swing legs</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/look.gif" width="256" alt="Man Sui turns toward the moving Mac pointer"><br><strong>Sit facing cursor</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/run.gif" width="256" alt="Man Sui runs back and forth"><br><strong>Run</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/crawl.gif" width="256" alt="Man Sui crawls along a flat surface"><br><strong>Crawl</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/climb.gif" width="256" alt="Man Sui clings to a vertical edge and climbs"><br><strong>Crawl on a wall</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/jump.gif" width="256" alt="Man Sui jumps, lands and tumbles"><br><strong>Jump</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/actions/split.gif" width="256" alt="A second Man Sui springs out and lands nearby"><br><strong>Split</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/hug.gif" width="256" alt="Two pets run together for a hug"><br><strong>Hug a friend</strong></td>
+    <td align="center" width="33%"><img src="docs/images/actions/toss.gif" width="256" alt="One pet tosses the other into the air"><br><strong>Toss a friend</strong></td>
+  </tr>
+</table>
+
+### More controls
+
+- **Follow cursor** applies to one pet. Choosing an action turns off following for that pet. Opening the menu pauses only the selected pet until the pointer leaves.
+- **Pet size** changes all pets in six steps from 20% to 120%. **Pet limit** accepts 1 to 20. Lowering the limit removes excess pets and keeps the selected one.
+- **Remove** dismisses one pet. **Quit** closes the app. Reopening the app or left-clicking the tray icon leaves existing pets alone.
+- **Multiple displays on Windows** are supported. Man Sui starts on the screen with your pointer. Drag her to another display to move her there. Roaming and following stay on the current display.
 
 ## Install
 
@@ -27,39 +88,24 @@ brew tap fb00bf/mansuicat https://github.com/fb00bf/ManSuiCat.git && brew instal
 open -a ManSuiCat
 ```
 
-### Update or remove
+<details>
+<summary><strong>Update or remove</strong></summary>
 
-Choose **退出** from the pet menu first. Normal removal keeps preferences.
+Choose **Quit** from the pet menu first. Normal removal keeps preferences.
 
 - **Homebrew** users can run `brew update && brew upgrade --cask fb00bf/mansuicat/mansuicat` to update or `brew uninstall --cask fb00bf/mansuicat/mansuicat` to remove.
 - **Manual Mac installs** can be updated by replacing the app or removed by moving it to the Trash.
 - **Windows installer** users can run a newer installer to upgrade. Remove ManSuiCat from Installed apps in Windows Settings.
 - **Portable Windows** users can extract the next release into a fresh folder and delete the old folder. Both editions share preferences under `%LOCALAPPDATA%\ManSuiCat`.
 
-## Getting started
+</details>
 
-Launch ManSuiCat and one Man Sui appears directly on the desktop. No main window opens. Once a pet is on screen, reopening the app or left-clicking its tray icon leaves the existing pets alone.
+## Development and credits
 
-Drag a pet to pick her up. Right-click her to open the menu. On macOS you can also Control-click. Only the selected pet pauses, and moving the pointer away closes the menu.
+[Roadmap](docs/roadmap.md) · [Packaging](docs/packaging.md) · [Windows build notes](win/README.md)
 
-<p>
-  <img src="docs/images/menu.png" width="214" align="top" alt="Pet menu with Language above Quit">
-  <img src="docs/images/actions.png" width="156" align="top" alt="Actions menu starting with the heart gesture and playing with a cat">
-  <img src="docs/images/tray.png" width="214" align="top" alt="Tray menu">
-</p>
-
-Choose **删除** to remove the selected pet. To close all pets and quit ManSuiCat, choose **退出** below **语言**.
-
-## Controls
-
-- **动作** lists **万穗** (the heart gesture), **逗猫** (play with a cat), sit, swing legs, sit facing the pointer, run, crawl, jump, hug and toss. Unavailable actions turn gray. Playing with the cat adds no pets.
-- **分化** reserves one slot and plays five frames before the new pet jumps out. The new pet starts with pointer following off. Dragging or removing the parent cancels the split. A paused pet splits immediately.
-- **跟随鼠标** toggles pointer following. A manual action turns it off for the initiating pet. Hug and toss need an available partner on the same continuous surface.
-- **全局缩放** sets all pets to 20–120% in 20% steps. **全局上限** sets a shared limit of 1–20. Reducing the limit removes excess pets, keeping the selected one.
-- Right-click the menu bar or tray icon for size, pet limit, language and quit. Select **语言** on any pet or the tray to switch all menus and action names to one of 21 languages. The choice persists across launches.
-- On Windows, pets start on the display with your pointer. Drag a pet to switch screens. Walking and following stay on the current display.
-
-## Build from source
+<details>
+<summary><strong>Build from source</strong></summary>
 
 Use JDK 17. The [character frames and configuration](src/embedded) are included. The first build downloads Nashorn, ASM and, on Windows, JNA. It checks the [shared](src/dependencies.sha256) and [Windows](win/jna.sha256) SHA-256 manifests and caches dependencies under `.local/deps`.
 
@@ -88,7 +134,7 @@ With Windows PowerShell 5.1 or PowerShell 7 and JDK 17, run from the repository 
 
 Use `-BuildOnly` to compile without launching. See the [Windows build notes](win/README.md) for path overrides. Preferences live under `%LOCALAPPDATA%\ManSuiCat`.
 
-## Development and credits
+</details>
 
 The [shared engine](src/README.md) handles animation, menus and movement. [mac](mac) and [win](win) implement platform windows and geometry. [Pack.java](src/build/Pack.java) selects the 54 Man Sui frames and matching XML. [Icons.java](src/build/Icons.java) prepares the tray image and Windows icon from a shared source.
 
