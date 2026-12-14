@@ -1,6 +1,8 @@
 package com.group_finity.mascot;
 
+import com.group_finity.mascot.menu.MenuText;
 import com.group_finity.mascot.menu.PetMenu;
+import java.awt.Container;
 import java.awt.EventQueue;
 import java.awt.Frame;
 import java.awt.SystemTray;
@@ -8,14 +10,27 @@ import java.awt.Window;
 import java.awt.event.MouseEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
+import javax.swing.JWindow;
 
 /** Live startup with migrated preferences and the real tray listener, isolated from the user's data. */
 public final class StartupTest {
+    private static JButton button(Container parent, String text) {
+        for (var child : parent.getComponents()) {
+            if (child instanceof JButton b && text.equals(b.getText())) return b;
+            if (child instanceof Container nested) {
+                var match = button(nested, text);
+                if (match != null) return match;
+            }
+        }
+        return null;
+    }
+
     private static void checkSecondLaunch(Path state) throws Exception {
         var second = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Dapple.awt.UIElement=true", "-Dmansui.data.dir=" + state.toAbsolutePath(),
@@ -32,13 +47,14 @@ public final class StartupTest {
             var state = Files.createTempDirectory(Path.of("."), "state");
             System.setProperty("mansui.data.dir", state.toAbsolutePath().toString());
             var file = Files.createDirectory(state.resolve("conf")).resolve("settings.properties");
-            Files.writeString(file, "Scaling=0.8\nMascotLimit=4\nBreeding=false\nThrowing=false\nActiveShimeji=Weuron\n");
+            Files.writeString(file, "Language=en-GB\nScaling=0.8\nMascotLimit=4\nBreeding=false\nThrowing=false\nActiveShimeji=Weuron\n");
             var defaults = Path.of("conf/settings.properties");
             var before = Files.readString(defaults);
             var app = Main.getInstance();
             app.run();
             var manager = app.getManager();
-            if (manager.getCount("Neuron") != 1 || manager.getScalePercent() != 80 || manager.getLimit() != 4) {
+            if (manager.getCount("Neuron") != 1 || manager.getScalePercent() != 80 || manager.getLimit() != 4
+                    || !"en-GB".equals(app.getLanguageTag())) {
                 throw new AssertionError("First launch or preference migration failed");
             }
             var original = manager.members().get(0);
@@ -70,22 +86,32 @@ public final class StartupTest {
                 var event = new MouseEvent(new JPanel(), MouseEvent.MOUSE_RELEASED,
                         System.currentTimeMillis(), 0, 240, 60, 1, true, MouseEvent.BUTTON3);
                 for (var listener : icon.getMouseListeners()) listener.mouseReleased(event);
-                boolean found = false;
-                for (var window : Window.getWindows()) {
-                    if (window instanceof JDialog dialog && dialog.isVisible() && "ManSuiCat".equals(dialog.getTitle())) {
-                        found = true;
-                        ((JButton) dialog.getContentPane().getComponent(0)).doClick(0);
-                    }
+                var tray = Arrays.stream(Window.getWindows()).filter(w -> w instanceof PetMenu && w.isShowing())
+                        .map(PetMenu.class::cast).findFirst().orElseThrow();
+                if (tray.getContentPane().getComponentCount() != 5 || PetMenu.isOpenFor(original)) {
+                    throw new AssertionError("Unexpected tray controls or paused pet");
                 }
-                if (!found) throw new AssertionError("Tray controls");
-                if (manager.getCount() != 2) throw new AssertionError("Explicit add failed");
+                button(tray, MenuText.get("en-GB", "language")).doClick(0);
+                var choices = Arrays.stream(tray.getOwnedWindows()).filter(w -> w instanceof JWindow && w.isShowing())
+                        .findFirst().orElseThrow();
+                button(choices, MenuText.name("zh-CN")).doClick(0);
+                if (tray.isDisplayable() || manager.getCount() != 1 || manager.members().get(0) != original) {
+                    throw new AssertionError("Language change replaced or added a pet");
+                }
+            });
+            saved.clear();
+            try (var in = Files.newInputStream(file)) { saved.load(in); }
+            if (!"zh-CN".equals(saved.getProperty("Language")) || !"3".equals(saved.getProperty("MascotLimit"))
+                    || !before.equals(Files.readString(defaults))) {
+                throw new AssertionError("Language preference was not saved independently");
+            }
+            EventQueue.invokeAndWait(() -> {
                 var menu = new PetMenu(new JPanel(), original, manager);
-                for (var row : menu.getContentPane().getComponents()) {
-                    if (row instanceof JButton button && "退出".equals(button.getText())) {
-                        System.out.println("Single instance, tray, settings and explicit add passed. Testing exit with two pets.");
-                        button.doClick(0);
-                    }
+                if (button(menu, "语言") == null || button(menu, "动作") == null || button(menu, "退出") == null) {
+                    throw new AssertionError("Tray language did not update the pet menu");
                 }
+                System.out.println("Single instance, tray, language persistence and pet menu passed. Testing exit.");
+                button(menu, "退出").doClick(0);
                 throw new AssertionError("Exit did not terminate the application");
             });
         } catch (Throwable error) {

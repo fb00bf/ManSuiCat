@@ -3,7 +3,8 @@ package com.group_finity.mascot;
 
 import com.group_finity.mascot.config.Configuration;
 import com.group_finity.mascot.config.Entry;
-import com.group_finity.mascot.image.ImagePairs;
+import com.group_finity.mascot.menu.MenuText;
+import com.group_finity.mascot.menu.PetMenu;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -25,12 +26,11 @@ import java.util.logging.LogManager;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 public final class Main {
     public static final String NAME = "ManSuiCat";
-    public static final String VERSION = "0.7.0";
+    public static final String VERSION = "0.8.0";
     private static final String PACK = "Neuron";
     private static final Logger log = Logger.getLogger(Main.class.getName());
     private static final Main instance = new Main();
@@ -42,7 +42,6 @@ public final class Main {
     private final Properties properties = new Properties();
     private volatile Configuration configuration;
     private volatile ResourceBundle languageBundle;
-    private JDialog form;
 
     private static Path dataDirectory() {
         String override = System.getProperty("mansui.data.dir");
@@ -112,7 +111,7 @@ public final class Main {
         }
         properties.remove("AlwaysShowShimejiChooser");
         properties.remove("ActiveShimeji");
-        languageBundle = language(properties.getProperty("Language", "zh-CN"));
+        languageBundle = language(getLanguageTag());
         if (!loadConfiguration(PACK)) System.exit(1);
         var image = ImageIO.read(Path.of("img/icon.png").toFile());
         if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
@@ -123,7 +122,7 @@ public final class Main {
         icon.addMouseListener(new MouseAdapter() {
             @Override public void mouseReleased(MouseEvent event) {
                 if (event.isPopupTrigger() || SwingUtilities.isRightMouseButton(event)) {
-                    showTrayMenu(icon, event.getPoint());
+                    PetMenu.openTray(manager);
                 } else if (SwingUtilities.isLeftMouseButton(event)) {
                     if (manager.getCount() == 0) {
                         createMascot();
@@ -184,95 +183,20 @@ public final class Main {
         }
     }
 
-    private void showTrayMenu(TrayIcon icon, Point cursor) {
-        if (form != null) form.dispose();
-        form = new JDialog((Frame) null, NAME, false);
-        form.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        form.setAlwaysOnTop(true);
-        form.setIconImage(icon.getImage());
-        var panel = new JPanel(new GridLayout(0, 1, 0, 5));
-        panel.setBorder(new EmptyBorder(8, 8, 8, 8));
-        form.setContentPane(panel);
-        addButton(panel, "CallShimeji", this::createMascot);
-        addButton(panel, "FollowCursor", () -> manager.setBehaviorAll("ChaseMouse"));
-        addButton(panel, "ReduceToOne", manager::remainOne);
-        addButton(panel, "RestoreWindows", () -> NativeFactory.getInstance().getEnvironment().restoreIE());
-        var options = new JPopupMenu();
-        addToggle(options, "BreedingCloning", "Breeding");
-        addToggle(options, "ThrowingWindows", "Throwing");
-        addToggle(options, "Multiscreen", "Multiscreen");
-        addSubmenu(panel, "AllowedBehaviours", options);
-        addButton(panel, "Settings", () -> showSettings(icon));
-        var languages = new JPopupMenu();
-        for (String tag : ("en-GB ar-SA ca-ES de-DE es-ES fr-FR hr-HR it-IT nl-NL pl-PL pt-BR pt-PT "
-                + "ru-RU ro-RO sr-RS fi-FI vi-VN zh-CN zh-TW ko-KR ja-JP").split(" ")) {
-            Locale locale = Locale.forLanguageTag(tag);
-            var item = new JMenuItem(locale.getDisplayName(locale));
-            item.addActionListener(e -> {
-                try {
-                    languageBundle = language(tag);
-                    properties.setProperty("Language", tag);
-                    updateConfigFile();
-                    form.dispose();
-                } catch (IOException ex) {
-                    log.log(Level.WARNING, "Cannot load language " + tag, ex);
-                }
-            });
-            languages.add(item);
-        }
-        addSubmenu(panel, "Language", languages);
-        addButton(panel, manager.isPaused() ? "ResumeAnimations" : "PauseAnimations", manager::togglePauseAll);
-        addButton(panel, "DismissAll", this::exit);
-        form.pack();
-        Rectangle area = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        int x = Math.max(area.x, Math.min(cursor.x, area.x + area.width) - form.getWidth());
-        int y = cursor.y - form.getHeight() < area.y ? Math.max(area.y, cursor.y) : cursor.y - form.getHeight();
-        form.setLocation(x, y);
-        form.setVisible(true);
+    public String getLanguageTag() {
+        String tag = properties.getProperty("Language", "zh-CN");
+        return MenuText.tags().contains(tag) ? tag : "zh-CN";
     }
 
-    private void addButton(JPanel panel, String label, Runnable action) {
-        var button = new JButton(languageBundle.getString(label));
-        button.addActionListener(e -> {
-            form.dispose();
-            action.run();
-        });
-        panel.add(button);
-    }
-
-    private void addSubmenu(JPanel panel, String label, JPopupMenu popup) {
-        var button = new JButton(languageBundle.getString(label));
-        button.addActionListener(e -> popup.show(button, 0, button.getHeight()));
-        panel.add(button);
-    }
-
-    private void addToggle(JPopupMenu popup, String label, String key) {
-        var item = new JCheckBoxMenuItem(languageBundle.getString(label),
-                Boolean.parseBoolean(properties.getProperty(key, "true")));
-        item.addActionListener(e -> {
-            properties.setProperty(key, Boolean.toString(item.isSelected()));
+    public void setLanguage(String tag) {
+        if (!MenuText.tags().contains(tag)) throw new IllegalArgumentException("Unknown language " + tag);
+        try {
+            languageBundle = language(tag);
+            properties.setProperty("Language", tag);
             updateConfigFile();
-        });
-        popup.add(item);
-    }
-
-    private void showSettings(TrayIcon icon) {
-        var dialog = new SettingsWindow(null, true);
-        dialog.setIconImage(icon.getImage());
-        dialog.display();
-        if (dialog.getEnvironmentReloadRequired() || dialog.getImageReloadRequired()) {
-            boolean exit = manager.isExitOnLastRemoved();
-            manager.setExitOnLastRemoved(false);
-            manager.disposeAll();
-            if (dialog.getEnvironmentReloadRequired()) {
-                NativeFactory.getInstance().getEnvironment().dispose();
-                NativeFactory.resetInstance();
-            }
-            ImagePairs.clear();
-            if (loadConfiguration(PACK)) createMascot();
-            manager.setExitOnLastRemoved(exit);
+        } catch (IOException ex) {
+            log.log(Level.WARNING, "Cannot load language " + tag, ex);
         }
-        if (dialog.getInteractiveWindowReloadRequired()) NativeFactory.getInstance().getEnvironment().refreshCache();
     }
 
     synchronized void updateConfigFile() {

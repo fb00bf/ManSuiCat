@@ -89,13 +89,15 @@ def build(stage, version):
     # Derive both the uninstall list and the ZIP from the exact same payload.
     # Never recursively delete a directory that could contain user files.
     with (stage / "remove.nsh").open("w", encoding="utf-8") as script, \
+            (stage / "directories.nsh").open("w", encoding="utf-8") as dirs, \
             ZipFile(stage / "portable.zip", "w", compression=ZIP_DEFLATED) as portable:
         for path in sorted(bundle.rglob("*"), reverse=True):
             relative = PureWindowsPath(path.relative_to(bundle))
             if path.is_dir():
-                script.write(f'RMDir "$INSTDIR\\{relative}"\n')
+                dirs.write(f'!insertmacro CheckDirectory "$OldDir\\{relative}"\n')
+                script.write(f'RMDir "$OldDir\\{relative}"\n')
             else:
-                script.write(f'Delete "$INSTDIR\\{relative}"\n')
+                script.write(f'Delete "$OldDir\\{relative}"\n')
                 portable.write(path, path.relative_to(stage))
     nsis()
     for name, suffix in (("ManSuiCatInstaller.exe", "setup.exe"), ("portable.zip", "portable.zip")):

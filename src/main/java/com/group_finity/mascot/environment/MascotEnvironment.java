@@ -317,6 +317,11 @@ public class MascotEnvironment {
         this.getWorkArea(true);
     }
 
+    /** Platform hooks for desktops with independent monitor coordinate spaces. */
+    public void finishDrag(Point cursor) {}
+
+    public boolean recoverDisplay() { return false; }
+
     private boolean isScreenTopBottom() {
         return this.impl.isScreenTopBottom(this.mascot.getAnchor());
     }

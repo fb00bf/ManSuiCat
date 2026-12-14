@@ -1,0 +1,141 @@
+package com.group_finity.mascot.win;
+
+import com.group_finity.mascot.image.ImagePairLoader;
+import com.group_finity.mascot.image.ImagePairs;
+import com.group_finity.mascot.win.WindowsTranslucentWindow.Sprite;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.EventQueue;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Robot;
+import java.awt.Toolkit;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javax.swing.JWindow;
+
+/** Run from an isolated copy of the bundled Windows pack. */
+public final class WindowsRenderingTest {
+    private static void check(boolean ok, String detail) {
+        if (!ok) throw new AssertionError(detail);
+    }
+
+    private static void coordinates() {
+        for (int origin : new int[]{-2560, 0, 2560}) {
+            for (int percent : new int[]{100, 125, 150, 175, 200}) {
+                double scale = percent / 100.0;
+                var screen = new Rectangle(origin, -200, 2560, 1440);
+                var display = new WindowsEnvironment.Display(screen, new Rectangle(), scale, scale);
+                var logical = new Rectangle(origin + 100, -100, 400, 200);
+                var physical = new Rectangle(origin + percent, -200 + percent, 4 * percent, 2 * percent);
+                check(display.logical(physical).equals(logical), "Frame conversion at " + percent + "% on " + screen);
+                check(display.physical(logical.getLocation()).equals(physical.getLocation()),
+                        "Move conversion at " + percent + "% on " + screen);
+            }
+        }
+    }
+
+    private static Sprite sprite(String key, boolean right) {
+        return (Sprite) ImagePairs.getImage(key, right).getImage();
+    }
+
+    private static void pack() throws Exception {
+        try (var files = Files.list(Path.of("img/Neuron"))) {
+            var poses = files.filter(p -> p.toString().endsWith(".png")).toList();
+            check(poses.size() == 54, "Expected 54 frames, found " + poses.size());
+            for (var path : poses) {
+                var key = "/Neuron/" + path.getFileName();
+                ImagePairLoader.load(key, null, new Point(61, 128), 1, ImagePairLoader.Filter.NEAREST_NEIGHBOUR);
+                var left = sprite(key, false).pixels();
+                var right = sprite(key, true).pixels();
+                check(ImagePairs.getImage(key, false).getSize().equals(new Dimension(128, 128)), key);
+                check(left.getWidth() == 256 && left.getHeight() == 256 && left.isAlphaPremultiplied(), key);
+                int solid = 0, soft = 0;
+                for (int y = 0; y < 256; y++) {
+                    for (int x = 0; x < 256; x++) {
+                        int pixel = left.getRGB(x, y);
+                        check(pixel == right.getRGB(255 - x, y), key);
+                        int alpha = pixel >>> 24;
+                        if (alpha == 255) solid++;
+                        else if (alpha > 0) soft++;
+                    }
+                }
+                check(solid > 100 && soft > 100, "Missing content or soft edges in " + key);
+            }
+        }
+    }
+
+    // Compare only the test window with a known background. Allow for antialiasing
+    // near the outline and a one-pixel difference in monitor scaling.
+    private static boolean matches(BufferedImage actual, Sprite pose) {
+        int mismatches = 0;
+        for (int y = 0; y < 128; y++) {
+            for (int x = 0; x < 128; x++) {
+                int alpha = pose == null ? 0 : pose.pixels().getRGB(2 * x, 2 * y) >>> 24;
+                int rgb = actual.getRGB(x, y);
+                boolean cyan = (rgb >> 16 & 255) < 50 && (rgb >> 8 & 255) > 200 && (rgb & 255) > 200;
+                if ((alpha == 255 && cyan) || (alpha == 0 && !cyan)) mismatches++;
+            }
+        }
+        return mismatches < 300;
+    }
+
+    private static void live(GraphicsDevice device, Rectangle work) throws Exception {
+        var bounds = new Rectangle(work.x + (work.width - 128) / 2, work.y + (work.height - 128) / 2, 128, 128);
+        var robot = new Robot(device);
+        var background = new JWindow(device.getDefaultConfiguration());
+        var view = new WindowsTranslucentWindow();
+        var window = (JWindow) view.asComponent();
+        try {
+            EventQueue.invokeAndWait(() -> {
+                background.setFocusableWindowState(false);
+                background.setAlwaysOnTop(true);
+                background.getContentPane().setBackground(Color.CYAN);
+                background.setBounds(bounds);
+                background.setVisible(true);
+                view.setAlwaysOnTop(true);
+            });
+            // The crawl must clear the standing pose's head. A hidden pose
+            // must then reveal the entire background without disposing the pet.
+            for (var pose : new Sprite[]{sprite("/Neuron/shime1.png", false), sprite("/Neuron/shime20.png", true), null}) {
+                view.present(pose == null ? null : bounds, pose);
+                EventQueue.invokeAndWait(() -> {
+                    check(window.isShowing() == (pose != null), "Visibility on " + device.getIDstring());
+                    check(window.getBounds().equals(bounds), "Expected " + bounds + ", got " + window.getBounds());
+                });
+                long end = System.nanoTime() + 2_000_000_000L;
+                while (!matches(robot.createScreenCapture(bounds), pose)) {
+                    check(System.nanoTime() < end, "Unexpected visible pixels on " + device.getIDstring() + " for " + pose);
+                    Thread.sleep(40);
+                }
+            }
+        } finally {
+            view.dispose();
+            EventQueue.invokeAndWait(background::dispose);
+        }
+        System.out.println("Live sprite replacement and hide passed on " + device.getIDstring());
+    }
+
+    public static void main(String[] args) throws Exception {
+        coordinates();
+        pack();
+        var desktop = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        var env = new WindowsEnvironment();
+        env.init();
+        check(env.getWorkArea().toRectangle().equals(desktop.getMaximumWindowBounds()), "Primary work area");
+        var screens = env.captureLayout().screens();
+        for (var device : desktop.getScreenDevices()) {
+            var config = device.getDefaultConfiguration();
+            var work = config.getBounds();
+            var insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
+            work.setBounds(work.x + insets.left, work.y + insets.top,
+                    work.width - insets.left - insets.right, work.height - insets.top - insets.bottom);
+            check(work.equals(screens.get(device.getIDstring())), "Taskbar mismatch on " + device.getIDstring());
+            if (Boolean.getBoolean("mansui.test.live")) live(device, work);
+        }
+        System.out.println("Windows coordinates, work areas, 54 high-resolution poses and mirrors passed");
+    }
+}

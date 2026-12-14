@@ -2,6 +2,13 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README.md)
 
+## 0.8.0
+
+- The Windows installer lets you choose a folder and remembers it for updates. The desktop pet now renders at high DPI and stays above the taskbar.
+- On Windows, pets appear on the screen with the pointer. Drag a pet to another display to move her there. Automatic motion stays on that screen.
+- The gold tray menu has four controls for size, population limit, language and quit. Its position follows the current display.
+- Choose from 21 languages on any pet or the tray. Menu labels and all ten actions change together, and the setting persists after restart.
+
 ## 0.7.0
 
 - Added self-contained Windows x64 installer and portable downloads, plus a macOS Apple silicon ZIP and Homebrew Cask. All include Java 17.

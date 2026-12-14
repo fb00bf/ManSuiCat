@@ -21,15 +21,13 @@ public class ComplexArea {
     }
 
     public void set(String name, Rectangle value) {
-        for (Area area : this.areas.values()) {
-            if (area.getLeft() != value.x || area.getTop() != value.y || area.getWidth() != value.width || area.getHeight() != value.height) continue;
-            return;
-        }
-        Area area = this.areas.get(name);
-        if (area == null) {
-            area = new Area();
-            this.areas.put(name, area);
-        }
+        // Two displays can exchange bounds. Preserve identity by device, and
+        // consume each displacement for exactly one tick.
+        Area area = this.areas.computeIfAbsent(name, key -> {
+            Area added = new Area();
+            added.set(value);
+            return added;
+        });
         area.set(value);
     }
 

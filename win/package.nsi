@@ -58,13 +58,18 @@ SectionEnd
 !include "x64.nsh"
 !define APPDIR "$LOCALAPPDATA\Programs\ManSuiCat"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ManSuiCat"
+Var OldDir
 VIAddVersionKey "FileDescription" "ManSuiCat Setup"
 OutFile "ManSuiCatInstaller.exe"
 InstallDir "${APPDIR}"
+InstallDirRegKey HKCU "${KEY}" "InstallLocation"
+AllowSkipFiles off
 SetCompressor /SOLID zlib
 !define MUI_ICON "ManSuiCat\app\ManSuiCat.ico"
 !define MUI_UNICON "ManSuiCat\app\ManSuiCat.ico"
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckDestination
+!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ManSuiCat.exe"
 !insertmacro MUI_PAGE_FINISH
@@ -74,6 +79,63 @@ SetCompressor /SOLID zlib
 !insertmacro MUI_LANGUAGE "SimpChinese"
 LangString CloseApp ${LANG_ENGLISH} "Please exit ManSuiCat and try again."
 LangString CloseApp ${LANG_SIMPCHINESE} "请先退出 ManSuiCat，然后重试。"
+LangString Conflict ${LANG_ENGLISH} "This folder contains conflicting files. Please choose a new folder for ManSuiCat."
+LangString Conflict ${LANG_SIMPCHINESE} "此目录中存在同名文件或文件夹，请为 ManSuiCat 另选一个目录。"
+LangString NotInstalled ${LANG_ENGLISH} "This folder does not match the registered ManSuiCat installation. No files were removed."
+LangString NotInstalled ${LANG_SIMPCHINESE} "此目录与已登记的 ManSuiCat 安装不符，未删除任何文件。"
+
+; Do not follow junctions in the installed tree during an update or removal.
+!macro CheckDirectory Path
+    System::Call 'kernel32::GetFileAttributesW(w "${Path}") i.r0'
+    ${If} $0 != -1
+        IntOp $0 $0 & 0x400
+        IntCmp $0 0 +2
+        Goto unknown
+    ${EndIf}
+!macroend
+
+; Accept the original fixed-location package as well as custom installations.
+; A stale registration alone never authorizes overwriting or removing files.
+!macro ReadInstalledDirectory
+    ReadRegStr $OldDir HKCU "${KEY}" "InstallLocation"
+    StrCmp $OldDir "" unknown
+    ReadRegStr $0 HKCU "${KEY}" "UninstallString"
+    StrCmp $0 '"$OldDir\Uninstall.exe"' 0 unknown
+    IfFileExists "$OldDir\Uninstall.exe" 0 unknown
+    IfFileExists "$OldDir\ManSuiCat.exe" 0 unknown
+    IfFileExists "$OldDir\app\ManSuiCat.jar" 0 unknown
+    IfFileExists "$OldDir\runtime\bin\javaw.exe" 0 unknown
+    !insertmacro CheckDirectory "$OldDir"
+    !include "directories.nsh"
+    Goto known
+unknown:
+    StrCpy $OldDir ""
+known:
+!macroend
+
+Function CheckDestination
+    !insertmacro ReadInstalledDirectory
+    StrCmp $INSTDIR "" conflict
+    StrCmp $INSTDIR $OldDir ok
+    ; A new destination may contain unrelated files. Reserve only these names.
+    IfFileExists "$INSTDIR\app" conflict
+    IfFileExists "$INSTDIR\runtime" conflict
+    IfFileExists "$INSTDIR\ManSuiCat.exe" conflict
+    IfFileExists "$INSTDIR\Uninstall.exe" conflict
+    Goto ok
+conflict:
+    MessageBox MB_OK|MB_ICONSTOP "$(Conflict)" /SD IDOK
+    Abort
+ok:
+    ClearErrors
+FunctionEnd
+
+; Delete only names from the payload. Nonempty directories always survive.
+!macro RemovePackage
+    !include "remove.nsh"
+    Delete "$OldDir\Uninstall.exe"
+    RMDir "$OldDir"
+!macroend
 
 ; The lock file persists after exit. An exclusive open distinguishes a live instance.
 !macro RequireClosed
@@ -93,7 +155,8 @@ Section
         Abort
     ${EndIf}
     !insertmacro RequireClosed
-    StrCpy $INSTDIR "${APPDIR}"
+    ; Repeat validation for /S and /D=, which skip the directory page.
+    Call CheckDestination
     SetOutPath "$INSTDIR"
     File /r "ManSuiCat\*"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -105,15 +168,28 @@ Section
     WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegDWORD HKCU "${KEY}" "NoModify" 1
     WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+    IfErrors failed
+    ; Keep the previous installation intact until its replacement is ready.
+    ${If} $OldDir != ""
+    ${AndIf} $OldDir != $INSTDIR
+        !insertmacro RemovePackage
+    ${EndIf}
+    Goto done
+failed:
+    Abort
+done:
 SectionEnd
 
 Section "Uninstall"
     !insertmacro RequireClosed
-    StrCpy $INSTDIR "${APPDIR}"
+    !insertmacro ReadInstalledDirectory
+    ${If} $OldDir == ""
+    ${OrIf} $OldDir != $INSTDIR
+        MessageBox MB_OK|MB_ICONSTOP "$(NotInstalled)" /SD IDOK
+        Abort
+    ${EndIf}
     Delete "$SMPROGRAMS\ManSuiCat.lnk"
     DeleteRegKey HKCU "${KEY}"
-    !include "remove.nsh"
-    Delete "$INSTDIR\Uninstall.exe"
-    RMDir "$INSTDIR"
+    !insertmacro RemovePackage
 SectionEnd
 !endif

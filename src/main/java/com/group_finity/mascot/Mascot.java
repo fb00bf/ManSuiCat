@@ -41,7 +41,7 @@ implements Serializable {
     private volatile boolean followingMouse;
     private boolean contextPress;
     private boolean dragging = false;
-    private MascotEnvironment environment = new MascotEnvironment(this);
+    private final MascotEnvironment environment = NativeFactory.getInstance().newMascotEnvironment(this);
     private volatile SplitAnimation split;
     private final ArrayList<Hotspot> hotspots = new ArrayList<>(5);
     private Point cursor = null;
@@ -135,6 +135,8 @@ implements Serializable {
     }
 
     void tick() {
+        // A paused pet still has to return when its display is disconnected.
+        if (!disposed && environment.recoverDisplay() && !isAnimating()) present();
         if (this.isAnimating()) {
             // The five-frame split temporarily covers the parent. Keep its previous
             // behavior clock, follow preference and grip on a wall or ceiling.

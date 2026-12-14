@@ -4,7 +4,7 @@
 
 ## 已发布
 
-v0.7.0 提供自带 Java 17 的 Windows x64 安装版和免安装版，以及 Apple 芯片 Mac 的 ZIP 和项目自有 Homebrew Cask。GitHub Actions 检查两端构建及安装包。
+v0.8.0 提供自带 Java 17 的 Windows x64 安装版和免安装版，以及 Apple 芯片 Mac 的 ZIP 和项目自有 Homebrew Cask。GitHub Actions 检查两端构建及安装包。
 
 ## 桌面体验
 

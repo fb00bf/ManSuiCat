@@ -3,102 +3,75 @@ package com.group_finity.mascot.win;
 
 import com.group_finity.mascot.image.NativeImage;
 import com.group_finity.mascot.image.TranslucentWindow;
-import com.group_finity.mascot.win.WindowsNativeImage;
-import com.group_finity.mascot.win.jna.BLENDFUNCTION;
-import com.group_finity.mascot.win.jna.Gdi32;
-import com.group_finity.mascot.win.jna.POINT;
-import com.group_finity.mascot.win.jna.RECT;
-import com.group_finity.mascot.win.jna.SIZE;
-import com.group_finity.mascot.win.jna.User32;
-import com.sun.jna.Native;
-import com.sun.jna.Pointer;
+import java.awt.AlphaComposite;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.EventQueue;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.JComponent;
 import javax.swing.JWindow;
 
-class WindowsTranslucentWindow
-extends JWindow
-implements TranslucentWindow {
-    private static final long serialVersionUID = 1L;
-    private volatile WindowsNativeImage image;
-    private int alpha = 255;
+final class WindowsTranslucentWindow implements TranslucentWindow {
+    record Sprite(BufferedImage pixels) implements NativeImage {}
+    private record Frame(Rectangle bounds, NativeImage image) {}
+
+    private final JWindow window = new JWindow();
+    private final AtomicReference<Frame> pending = new AtomicReference<>();
+    private volatile boolean disposed;
+    private Sprite sprite;
 
     WindowsTranslucentWindow() {
-    }
-
-    @Override
-    public Component asComponent() {
-        return this;
-    }
-
-    @Override
-    public void present(java.awt.Rectangle bounds, NativeImage next) {
-        if (next != null && next == image && isVisible() && bounds.equals(getBounds())) return;
-        TranslucentWindow.super.present(bounds, next);
-    }
-
-    private void paint(Pointer imageHandle, int alpha) {
-        Pointer hWnd = Native.getComponentPointer(this);
-        if (User32.INSTANCE.IsWindow(hWnd) != 0) {
-            int exStyle = User32.INSTANCE.GetWindowLongW(hWnd, -20);
-            if ((exStyle & 0x80000) == 0) {
-                User32.INSTANCE.SetWindowLongW(hWnd, -20, exStyle | 0x80000);
+        // AWT owns the layered window and scales its backing surface for the
+        // current monitor. The animation and mouse coordinates stay logical.
+        window.setFocusableWindowState(false);
+        window.setBackground(new Color(0, 0, 0, 0));
+        window.getRootPane().setOpaque(false);
+        window.setContentPane(new JComponent() {
+            @Override protected void paintComponent(Graphics graphics) {
+                if (sprite == null) return;
+                var g = (Graphics2D) graphics.create();
+                try {
+                    // Replace transparent pixels too, so the previous pose leaves no hit area.
+                    g.setComposite(AlphaComposite.Src);
+                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                            RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    g.drawImage(sprite.pixels(), 0, 0, getWidth(), getHeight(), null);
+                } finally {
+                    g.dispose();
+                }
             }
-            Pointer clientDC = User32.INSTANCE.GetDC(hWnd);
-            Pointer memDC = Gdi32.INSTANCE.CreateCompatibleDC(clientDC);
-            Pointer oldBmp = Gdi32.INSTANCE.SelectObject(memDC, imageHandle);
-            User32.INSTANCE.ReleaseDC(hWnd, clientDC);
-            RECT windowRect = new RECT();
-            User32.INSTANCE.GetWindowRect(hWnd, windowRect);
-            BLENDFUNCTION bf = new BLENDFUNCTION();
-            bf.BlendOp = 0;
-            bf.BlendFlags = 0;
-            bf.SourceConstantAlpha = (byte)alpha;
-            bf.AlphaFormat = 1;
-            POINT lt = new POINT();
-            lt.x = windowRect.left;
-            lt.y = windowRect.top;
-            SIZE size = new SIZE();
-            size.cx = windowRect.Width();
-            size.cy = windowRect.Height();
-            POINT zero = new POINT();
-            User32.INSTANCE.UpdateLayeredWindow(hWnd, Pointer.NULL, lt, size, memDC, zero, 0, bf, 2);
-            Gdi32.INSTANCE.SelectObject(memDC, oldBmp);
-            Gdi32.INSTANCE.DeleteDC(memDC);
+        });
+    }
+
+    @Override
+    public void present(Rectangle bounds, NativeImage image) {
+        if (disposed) return;
+        // The motion thread must never block on a menu callback on the EDT.
+        if (pending.getAndSet(new Frame(bounds, image)) == null) EventQueue.invokeLater(this::displayLatest);
+    }
+
+    private void displayLatest() {
+        var frame = pending.getAndSet(null);
+        if (disposed) return;
+        if (window.isVisible() && frame.image() != null && frame.image() == sprite) {
+            if (!frame.bounds().equals(window.getBounds())) window.setBounds(frame.bounds());
+            return;
         }
+        TranslucentWindow.super.present(frame.bounds(), frame.image());
     }
 
-    @Override
-    public String toString() {
-        return "LayeredWindow[hashCode=" + this.hashCode() + ",bounds=" + this.getBounds() + "]";
-    }
+    @Override public Component asComponent() { return window; }
+    @Override public void setImage(NativeImage image) { sprite = (Sprite) image; }
+    @Override public void updateImage() { window.getContentPane().repaint(); }
+    @Override public void setAlwaysOnTop(boolean onTop) { window.setAlwaysOnTop(onTop); }
 
-    @Override
-    public void paint(Graphics g) {
-        var current = image;
-        if (current == null) return;
-        try {
-            paint(current.getHandle(), getAlpha());
-        } finally {
-            java.lang.ref.Reference.reachabilityFence(current);
-        }
-    }
-
-    @Override
-    public void setImage(NativeImage image) {
-        this.image = (WindowsNativeImage)image;
-    }
-
-    public int getAlpha() {
-        return this.alpha;
-    }
-
-    public void setAlpha(int alpha) {
-        this.alpha = alpha;
-    }
-
-    @Override
-    public void updateImage() {
-        this.repaint();
+    @Override public void dispose() {
+        disposed = true;
+        EventQueue.invokeLater(window::dispose);
     }
 }

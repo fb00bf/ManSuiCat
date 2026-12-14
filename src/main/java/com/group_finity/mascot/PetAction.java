@@ -22,14 +22,7 @@ import java.util.Map;
 
 /** Manual commands are independent of the pack's random behavior frequencies. */
 public enum PetAction {
-    HEART("万穗"), CAT("逗猫"), SIT("坐下"), DANGLE("坐下荡腿"), WATCH("坐下面向鼠标"),
-    RUN("奔跑"), CRAWL("爬行"), JUMP("跳跃"), HUG("拥抱同伴"), TOSS("抛起同伴");
-
-    public final String label;
-
-    PetAction(String label) {
-        this.label = label;
-    }
+    HEART, CAT, SIT, DANGLE, WATCH, RUN, CRAWL, JUMP, HUG, TOSS;
 
     static EnumSet<PetAction> available(Mascot pet) {
         var options = EnumSet.noneOf(PetAction.class);

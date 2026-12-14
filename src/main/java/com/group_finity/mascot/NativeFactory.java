@@ -3,6 +3,7 @@ package com.group_finity.mascot;
 
 import com.group_finity.mascot.Main;
 import com.group_finity.mascot.environment.Environment;
+import com.group_finity.mascot.environment.MascotEnvironment;
 import com.group_finity.mascot.image.NativeImage;
 import com.group_finity.mascot.image.TranslucentWindow;
 import java.util.ServiceLoader;
@@ -26,6 +27,10 @@ public abstract class NativeFactory {
     }
 
     public abstract Environment getEnvironment();
+
+    public MascotEnvironment newMascotEnvironment(Mascot pet) {
+        return new MascotEnvironment(pet);
+    }
 
     public abstract NativeImage newNativeImage(BufferedImage var1);
 

@@ -12,20 +12,37 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicTextFieldUI;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 
 /** Focusable context menu for the otherwise non-focusable transparent pet. */
 public final class PetMenu extends JDialog {
     private static final Color INK = new Color(0x402C18);
     private static final Color AMBER = new Color(0x9A5208);
-    private static final Font FONT = new Font(Font.DIALOG, Font.PLAIN, 14);
+    private static final Font DEFAULT_FONT = new Font(Font.DIALOG, Font.PLAIN, 14);
+    // A Windows JRE can omit Hangul from its logical Dialog font even when
+    // Malgun Gothic is installed. Choose the script per row in the language list.
+    private static Font fontFor(String tag) {
+        String family = switch (tag) {
+            case "ko-KR" -> "Malgun Gothic";
+            case "ja-JP" -> "Yu Gothic UI";
+            case "zh-CN" -> "Microsoft YaHei UI";
+            case "zh-TW" -> "Microsoft JhengHei UI";
+            default -> Font.DIALOG;
+        };
+        Font font = new Font(family, Font.PLAIN, 14);
+        return font.canDisplayUpTo(MenuText.name(tag)) == -1 ? font : DEFAULT_FONT;
+    }
     private static final int ROW_HEIGHT = 31;
     private static volatile PetMenu active;
     private final Mascot pet;
     private final Manager manager;
-    private final JButton split = new JButton("分化");
-    private final JButton actions = new JButton("动作");
-    private final JButton scale = new JButton("全局缩放");
-    private final JToggleButton follow = new JToggleButton("跟随鼠标");
+    private final String tag = Main.getInstance().getLanguageTag();
+    private final Font menuFont = fontFor(tag);
+    private final JButton language = new JButton(text("language"));
+    private final JButton split = new JButton(text("split"));
+    private final JButton actions = new JButton(text("actions"));
+    private final JButton scale = new JButton(text("scale"));
+    private final JToggleButton follow = new JToggleButton(text("follow"));
     private final JTextField input = new JTextField(2);
     private final JButton up = arrow(1), down = arrow(-1);
     private final EnumMap<PetAction, JButton> choices = new EnumMap<>(PetAction.class);
@@ -36,9 +53,30 @@ public final class PetMenu extends JDialog {
     private JButton expanded;
     private boolean closing;
     private boolean updating;
+    private int menuWidth;
+    private boolean entered;
+    private long opened;
+
+    private String text(String key) { return MenuText.get(tag, key); }
+
+    public static void openTray(Manager manager) {
+        // TrayIcon events may use device pixels. MouseInfo supplies both the
+        // actual monitor and a location in the logical coordinates used by Swing.
+        var info = MouseInfo.getPointerInfo();
+        if (info == null) return;
+        tray(info.getDevice().getDefaultConfiguration(), manager).open(info.getLocation());
+    }
+
+    public static PetMenu tray(GraphicsConfiguration config, Manager manager) {
+        return new PetMenu(config, null, manager);
+    }
 
     public PetMenu(Component source, Mascot pet, Manager manager) {
-        super((Window) null, Main.NAME, ModalityType.MODELESS, source.getGraphicsConfiguration());
+        this(source.getGraphicsConfiguration(), pet, manager);
+    }
+
+    private PetMenu(GraphicsConfiguration config, Mascot pet, Manager manager) {
+        super((Window) null, Main.NAME, ModalityType.MODELESS, config);
         this.pet = pet;
         this.manager = manager;
         setType(Type.UTILITY);
@@ -58,8 +96,15 @@ public final class PetMenu extends JDialog {
         JPanel body = panel();
         body.setFocusable(true);
         setContentPane(body);
-        JButton remove = new JButton("删除");
-        JButton quit = new JButton("退出");
+        JButton remove = new JButton(text("remove"));
+        JButton quit = new JButton(text("quit"));
+        var fm = getFontMetrics(menuFont);
+        menuWidth = Math.max(204, Math.max(fm.stringWidth(text("scale")) + 96,
+                fm.stringWidth(text("limit")) + fm.stringWidth(text("unit")) + 106));
+        menuWidth = Math.max(menuWidth, fm.stringWidth(text("language")) + fm.stringWidth(MenuText.name(tag)) + 62);
+        for (var item : new AbstractButton[]{split, remove, actions, follow, language, quit}) {
+            menuWidth = Math.max(menuWidth, fm.stringWidth(item.getText()) + 52);
+        }
         split.addActionListener(e -> {
             commit();
             if (attached() && manager.split(pet)) dispose();
@@ -79,13 +124,17 @@ public final class PetMenu extends JDialog {
             if (attached()) pet.setFollowingMouse(follow.isSelected());
         });
         scale.addActionListener(e -> toggleSubmenu(scale));
-        body.add(row(split));
-        body.add(row(remove));
-        body.add(row(actions));
-        body.add(row(follow));
+        language.addActionListener(e -> toggleSubmenu(language));
+        if (pet != null) {
+            body.add(row(split));
+            body.add(row(remove));
+            body.add(row(actions));
+            body.add(row(follow));
+        }
         body.add(row(scale));
         body.add(limitRow());
         body.add(divider());
+        body.add(row(language));
         body.add(row(quit));
         showLimit(manager.getLimit());
         updateActions();
@@ -133,14 +182,14 @@ public final class PetMenu extends JDialog {
                     g.setColor(model.isPressed() ? new Color(0xEEAE3D) : new Color(0xFFCC62));
                     g.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 12, 12);
                 }
-                if (item == actions || item == scale) {
+                if (item == actions || item == scale || item == language) {
                     int x = c.getWidth() - 19, y = c.getHeight() / 2;
                     g.setColor(INK);
                     g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                     g.drawPolyline(new int[]{x - 2, x + 2, x - 2}, new int[]{y - 4, y, y + 4}, 3);
-                    if (item == scale) {
+                    if (item == scale || item == language) {
                         var fm = g.getFontMetrics();
-                        String value = manager.getScalePercent() + "%";
+                        String value = item == scale ? manager.getScalePercent() + "%" : MenuText.name(tag);
                         g.drawString(value, x - 14 - fm.stringWidth(value), (c.getHeight() - fm.getHeight()) / 2 + fm.getAscent());
                     }
                 } else if (model.isSelected()) {
@@ -160,8 +209,8 @@ public final class PetMenu extends JDialog {
         item.setContentAreaFilled(false);
         item.setBorderPainted(false);
         item.setHorizontalAlignment(SwingConstants.LEFT);
-        item.setFont(FONT);
-        item.setPreferredSize(new Dimension(204, ROW_HEIGHT));
+        item.setFont(menuFont);
+        item.setPreferredSize(new Dimension(menuWidth, ROW_HEIGHT));
         item.setMaximumSize(item.getPreferredSize());
         item.setAlignmentX(Component.CENTER_ALIGNMENT);
         return item;
@@ -175,7 +224,19 @@ public final class PetMenu extends JDialog {
         JPanel rows = new JPanel();
         rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
         rows.setOpaque(false);
-        if (parent == scale) {
+        if (parent == language) {
+            for (String option : MenuText.tags()) {
+                var choice = new JButton(MenuText.name(option));
+                choice.setName(option);
+                choice.setSelected(option.equals(tag));
+                choice.addActionListener(e -> {
+                    Main.getInstance().setLanguage(option);
+                    dispose();
+                });
+                rows.add(row(choice));
+                choice.setFont(fontFor(option));
+            }
+        } else if (parent == scale) {
             for (int percent : Manager.SCALE_PERCENTAGES) {
                 JButton choice = new JButton(percent + "%");
                 choice.setSelected(percent == manager.getScalePercent());
@@ -184,12 +245,10 @@ public final class PetMenu extends JDialog {
                     dispose();
                 });
                 rows.add(row(choice));
-                choice.setPreferredSize(new Dimension(92, ROW_HEIGHT));
-                choice.setMaximumSize(choice.getPreferredSize());
             }
         } else {
             for (PetAction action : PetAction.values()) {
-                JButton choice = new JButton(action.label);
+                JButton choice = new JButton(text(action.name()));
                 choice.setName(action.name());
                 choice.addActionListener(e -> {
                     if (manager.play(pet, action)) dispose();
@@ -197,27 +256,59 @@ public final class PetMenu extends JDialog {
                 });
                 choices.put(action, choice);
                 rows.add(row(choice));
-                choice.setPreferredSize(new Dimension(146, ROW_HEIGHT));
-                choice.setMaximumSize(choice.getPreferredSize());
             }
             updateActions();
         }
-        if (rows.getComponentCount() == 0) return;
+        int width = parent == scale ? 92 : 146;
+        for (var child : rows.getComponents()) {
+            var button = (JButton) child;
+            width = Math.max(width, button.getFontMetrics(button.getFont()).stringWidth(button.getText()) + 52);
+        }
+        for (var child : rows.getComponents()) {
+            child.setPreferredSize(new Dimension(width, ROW_HEIGHT));
+            child.setMaximumSize(child.getPreferredSize());
+        }
         Rectangle area = workArea();
         // Beside the Dock the parent can extend below the normal work area. Keep
         // the triggering row connected to the submenu even at the bottom corner.
-        area.add(getBounds());
+        if (pet != null) area.add(getBounds());
         JPanel content = panel();
         int maxRows = Math.max(1, (area.height - 10) / ROW_HEIGHT);
+        if (parent == language) maxRows = Math.min(maxRows, 12);
         if (rows.getComponentCount() > maxRows) {
             var scroll = new JScrollPane(rows, ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
                     ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
             scroll.setOpaque(false);
             scroll.getViewport().setOpaque(false);
             scroll.setBorder(null);
-            scroll.getVerticalScrollBar().setUnitIncrement(ROW_HEIGHT);
+            var bar = scroll.getVerticalScrollBar();
+            bar.setUnitIncrement(ROW_HEIGHT);
+            bar.setUI(new BasicScrollBarUI() {
+                @Override protected JButton createDecreaseButton(int orientation) {
+                    var button = new JButton();
+                    button.setPreferredSize(new Dimension());
+                    return button;
+                }
+                @Override protected JButton createIncreaseButton(int orientation) {
+                    return createDecreaseButton(orientation);
+                }
+                @Override protected void paintTrack(Graphics g, JComponent c, Rectangle track) {}
+                @Override protected void paintThumb(Graphics graphics, JComponent c, Rectangle thumb) {
+                    var g = smooth(graphics);
+                    g.setColor(isDragging ? AMBER : new Color(0xD7A452));
+                    g.fillRoundRect(thumb.x + 2, thumb.y, thumb.width - 4, thumb.height, 6, 6);
+                    g.dispose();
+                }
+            });
+            bar.setPreferredSize(new Dimension(10, ROW_HEIGHT));
+            bar.setOpaque(false);
             scroll.setPreferredSize(new Dimension(rows.getPreferredSize().width
                     + scroll.getVerticalScrollBar().getPreferredSize().width, maxRows * ROW_HEIGHT));
+            if (parent == language) {
+                int selected = MenuText.tags().indexOf(tag);
+                int first = Math.max(0, Math.min(selected - maxRows / 2, rows.getComponentCount() - maxRows));
+                scroll.getViewport().setViewPosition(new Point(0, first * ROW_HEIGHT));
+            }
             content.add(scroll);
         } else {
             content.add(rows);
@@ -246,7 +337,7 @@ public final class PetMenu extends JDialog {
         expanded = null;
     }
 
-    private static JSeparator divider() {
+    private JSeparator divider() {
         JSeparator line = new JSeparator() {
             @Override protected void paintComponent(Graphics g) {
                 g.setColor(new Color(0xDDB567));
@@ -254,7 +345,7 @@ public final class PetMenu extends JDialog {
             }
         };
         line.setOpaque(false);
-        line.setPreferredSize(new Dimension(204, 7));
+        line.setPreferredSize(new Dimension(menuWidth, 7));
         line.setMaximumSize(line.getPreferredSize());
         line.setAlignmentX(Component.CENTER_ALIGNMENT);
         return line;
@@ -265,13 +356,13 @@ public final class PetMenu extends JDialog {
         row.setName("limit");
         row.setOpaque(false);
         row.setBorder(BorderFactory.createEmptyBorder(3, 11, 3, 11));
-        row.setPreferredSize(new Dimension(204, 34));
+        row.setPreferredSize(new Dimension(menuWidth, 34));
         row.setMaximumSize(row.getPreferredSize());
         row.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JLabel title = new JLabel("全局上限"), unit = new JLabel("只");
+        JLabel title = new JLabel(text("limit")), unit = new JLabel(text("unit"));
         title.setLabelFor(input);
         for (JLabel label : new JLabel[]{title, unit}) {
-            label.setFont(FONT);
+            label.setFont(menuFont);
             label.setForeground(INK);
         }
         JPanel editor = new JPanel(new BorderLayout()) {
@@ -290,7 +381,7 @@ public final class PetMenu extends JDialog {
         editor.setPreferredSize(new Dimension(61, 28));
         editor.setOpaque(false);
         input.setUI(new BasicTextFieldUI());
-        input.setFont(FONT);
+        input.setFont(menuFont);
         input.setForeground(INK);
         input.setSelectionColor(new Color(0xFFCE66));
         input.setSelectedTextColor(INK);
@@ -363,7 +454,7 @@ public final class PetMenu extends JDialog {
                 g.dispose();
             }
         };
-        button.getAccessibleContext().setAccessibleName(delta > 0 ? "增加上限" : "降低上限");
+        button.getAccessibleContext().setAccessibleName(text(delta > 0 ? "increase" : "decrease"));
         button.setPreferredSize(new Dimension(22, 14));
         button.setBorderPainted(false);
         button.setContentAreaFilled(false);
@@ -374,9 +465,10 @@ public final class PetMenu extends JDialog {
         return button;
     }
 
-    private boolean attached() { return pet.getManager() == manager; }
+    private boolean attached() { return pet == null || pet.getManager() == manager; }
 
     private void updateActions() {
+        if (pet == null) return;
         split.setEnabled(manager.canSplit(pet));
         follow.setSelected(pet.isFollowingMouse());
         if (!choices.isEmpty()) {
@@ -425,7 +517,7 @@ public final class PetMenu extends JDialog {
 
     public static boolean isOpenFor(Mascot pet) {
         PetMenu current = active;
-        return current != null && current.pet == pet;
+        return pet != null && current != null && current.pet == pet;
     }
 
     public static void closeFor(Mascot pet) {
@@ -442,7 +534,10 @@ public final class PetMenu extends JDialog {
             return;
         }
         Point cursor = info.getLocation();
-        if (!getBounds().contains(cursor) && (submenu == null || !submenu.getBounds().contains(cursor))) {
+        if (getBounds().contains(cursor) || (submenu != null && submenu.getBounds().contains(cursor))) {
+            entered = true;
+        } else if (pet != null || entered || System.nanoTime() - opened > 5_000_000_000L) {
+            // Let the pointer travel from the tray across the taskbar to the menu.
             dispose();
         }
     }
@@ -476,12 +571,13 @@ public final class PetMenu extends JDialog {
         active = this;
         Rectangle area = workArea();
         // A pet beside the Dock can be outside the normal work area.
-        area.add(new Rectangle(cursor.x, cursor.y, 1, 1));
+        if (pet != null) area.add(new Rectangle(cursor.x, cursor.y, 1, 1));
         int x = Math.min(cursor.x - 8, area.x + area.width - getWidth());
         int y = Math.min(cursor.y - 8, area.y + area.height - getHeight());
         setLocation(Math.max(area.x, x), Math.max(area.y, y));
+        opened = System.nanoTime();
         setVisible(true);
-        refresh.start();
+        if (pet != null) refresh.start();
         pointer.start();
         getContentPane().requestFocusInWindow();
     }

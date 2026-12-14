@@ -123,8 +123,10 @@ implements Behavior {
             if (this.getMascot().isHotspotClicked()) {
                 this.getMascot().setCursorPosition(null);
             }
-            if (this.getMascot().isDragging()) {
+            // A press and release can both arrive before the first 40 ms drag tick.
+            if (mascot.isDragging() || configuration.getSchema().getString(BEHAVIOURNAME_DRAGGED).equals(name)) {
                 try {
+                    if (mascot.isDragging()) getEnvironment().finishDrag(event.getLocationOnScreen());
                     this.getMascot().setDragging(false);
                     this.getMascot().setBehavior(this.configuration.buildBehavior(this.configuration.getSchema().getString(BEHAVIOURNAME_THROWN)));
                 }

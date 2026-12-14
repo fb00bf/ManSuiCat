@@ -1,6 +1,7 @@
 package com.group_finity.mascot;
 
 import com.group_finity.mascot.environment.LayoutFixture;
+import com.group_finity.mascot.menu.MenuText;
 import com.group_finity.mascot.menu.PetMenu;
 import java.awt.*;
 import java.awt.event.*;
@@ -100,6 +101,21 @@ public final class PetMenuTest {
         }
     }
 
+    private static void checkRows(PetMenu menu, String... expected) {
+        Component[] rows = menu.getContentPane().getComponents();
+        check(rows.length == expected.length, "Unexpected rows or separators");
+        for (int i = 0; i < expected.length; i++) {
+            String title = rows[i] instanceof AbstractButton b ? b.getText()
+                    : rows[i] instanceof JSeparator ? "divider" : rows[i].getName();
+            check(expected[i].equals(title), "Row " + i + ": " + title);
+        }
+        int divider = rows.length - 3;
+        var language = rows[divider + 1];
+        check(rows[divider] instanceof JSeparator line && line.getOrientation() == SwingConstants.HORIZONTAL
+                && line.getHeight() > 0 && line.getHeight() < language.getHeight() / 2
+                && line.getY() + line.getHeight() == language.getY(), "Language must follow a thin divider");
+    }
+
     private static void exercise() {
         JDialog.setDefaultLookAndFeelDecorated(true);
         Population manager = new Population();
@@ -110,17 +126,7 @@ public final class PetMenuTest {
                 .map(JWindow.class::cast).findFirst().orElseThrow();
         PetMenu menu = open(source, pet, manager, false);
         check(menu.isFocusableWindow(), "Number entry cannot receive focus");
-        String[] expected = {"分化", "删除", "动作", "跟随鼠标", "全局缩放", "limit", "divider", "退出"};
-        Component[] rows = menu.getContentPane().getComponents();
-        check(rows.length == expected.length, "Unexpected rows or separators");
-        for (int i = 0; i < expected.length; i++) {
-            String title = rows[i] instanceof AbstractButton b ? b.getText()
-                    : rows[i] instanceof JSeparator ? "divider" : rows[i].getName();
-            check(expected[i].equals(title), "Row " + i + ": " + title);
-        }
-        check(rows[6] instanceof JSeparator line && line.getOrientation() == SwingConstants.HORIZONTAL
-                && line.getHeight() > 0 && line.getHeight() < rows[7].getHeight() / 2
-                && line.getY() + line.getHeight() == rows[7].getY(), "Exit must follow a thin divider directly");
+        checkRows(menu, "分化", "删除", "动作", "跟随鼠标", "全局缩放", "limit", "divider", "语言", "退出");
         check(button(menu, "退出").isEnabled(), "Quit unavailable while paused");
         check(button(menu, "更多…") == null && button(menu, "应用") == null, "Legacy menu actions");
         check(find(menu, c -> c instanceof JLabel l && (l.getText().contains("当前")
@@ -254,6 +260,84 @@ public final class PetMenuTest {
         }
     }
 
+    private static void checkLanguages() {
+        var tags = MenuText.tags();
+        check(tags.size() == 21 && tags.stream().distinct().count() == 21, "Missing or duplicate languages");
+        var manager = new Population();
+        var pet = new Mascot("Neuron");
+        pet.setManager(manager);
+        var source = new JWindow();
+        var config = source.getGraphicsConfiguration();
+        var app = Main.getInstance();
+        var tray = PetMenu.tray(config, manager);
+        checkRows(tray, "全局缩放", "limit", "divider", "语言", "退出");
+        capture(tray.getContentPane(), "MANSUI_TRAY_CAPTURE");
+        var input = (JTextField) find(tray, JTextField.class::isInstance);
+        wheel(input, -1);
+        check(manager.limit == 4, "Tray limit did not apply");
+        button(submenu(tray, "全局缩放"), "80%").doClick(0);
+        check(manager.scale == 80 && !tray.isDisplayable(), "Tray scale did not apply");
+
+        // Switch from both entry points and read the resulting labels on the other menu.
+        for (int i = 0; i < tags.size(); i++) {
+            String previous = app.getLanguageTag(), tag = tags.get(i);
+            var menu = i % 2 == 0 ? PetMenu.tray(config, manager) : new PetMenu(source, pet, manager);
+            var languages = submenu(menu, MenuText.get(previous, "language"));
+            if (i == 0) capture(languages.getContentPane(), "MANSUI_LANGUAGES_CAPTURE");
+            var choice = (JButton) find(languages, c -> c instanceof JButton && tag.equals(c.getName()));
+            check(choice != null && MenuText.name(tag).equals(choice.getText()), "Missing language " + tag);
+            var current = button(languages, MenuText.name(previous));
+            check(current != null && current.isSelected(), "Wrong language selection " + previous);
+            choice.doClick(0);
+            check(!menu.isDisplayable() && tag.equals(app.getLanguageTag())
+                    && tag.equals(app.getProperties().getProperty("Language")), "Language did not change " + tag);
+            tray = PetMenu.tray(config, manager);
+            checkRows(tray, MenuText.get(tag, "scale"), "limit", "divider",
+                    MenuText.get(tag, "language"), MenuText.get(tag, "quit"));
+            tray.dispose();
+            menu = new PetMenu(source, pet, manager);
+            checkRows(menu, MenuText.get(tag, "split"), MenuText.get(tag, "remove"),
+                    MenuText.get(tag, "actions"), MenuText.get(tag, "follow"), MenuText.get(tag, "scale"),
+                    "limit", "divider", MenuText.get(tag, "language"), MenuText.get(tag, "quit"));
+            var caption = (JLabel) find(menu, c -> c instanceof JLabel l && l.getLabelFor() != null);
+            check(caption != null && MenuText.get(tag, "limit").equals(caption.getText())
+                    && caption.getWidth() >= caption.getPreferredSize().width, "Clipped or wrong limit " + tag);
+            check(arrow(menu, MenuText.get(tag, "increase")) != null
+                    && arrow(menu, MenuText.get(tag, "decrease")) != null, "Limit arrows " + tag);
+            var actions = submenu(menu, MenuText.get(tag, "actions"));
+            for (var action : PetAction.values()) {
+                var label = MenuText.get(tag, action.name());
+                var item = button(actions, label);
+                check(item != null && action.name().equals(item.getName()) && !label.isBlank()
+                        && item.getFontMetrics(item.getFont()).stringWidth(label) <= item.getWidth() - 11,
+                        "Missing or clipped action " + tag + " " + action);
+            }
+            menu.dispose();
+        }
+        var reset = PetMenu.tray(config, manager);
+        button(submenu(reset, MenuText.get(app.getLanguageTag(), "language")), MenuText.name("zh-CN")).doClick(0);
+        check("zh-CN".equals(app.getLanguageTag()), "Language reset failed");
+        source.dispose();
+        pet.dispose();
+    }
+
+    private static void checkTrayPosition() {
+        for (var device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+            var config = device.getDefaultConfiguration();
+            var bounds = config.getBounds();
+            var insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
+            var work = new Rectangle(bounds.x + insets.left, bounds.y + insets.top,
+                    bounds.width - insets.left - insets.right, bounds.height - insets.top - insets.bottom);
+            var tray = PetMenu.tray(config, new Population());
+            tray.open(new Point(bounds.x + bounds.width - 1, bounds.y + bounds.height - 1));
+            check(tray.isShowing() && work.contains(tray.getBounds()),
+                    "Tray outside work area " + work + " " + tray.getBounds());
+            var child = submenu(tray, "语言");
+            check(work.contains(child.getBounds()), "Language list outside work area " + child.getBounds());
+            tray.dispose();
+        }
+    }
+
     private static void checkPointerExit() throws Exception {
         Population manager = new Population();
         Mascot[] pets = new Mascot[2];
@@ -336,9 +420,13 @@ public final class PetMenuTest {
             LayoutFixture.set(NativeFactory.getInstance().getEnvironment(), new Rectangle(500, 1080, 800, 89));
             SwingUtilities.invokeAndWait(PetMenuTest::exercise);
             SwingUtilities.invokeAndWait(PetMenuTest::checkPairMenu);
-            if (Boolean.getBoolean("mansui.test.live")) checkPointerExit();
+            SwingUtilities.invokeAndWait(PetMenuTest::checkLanguages);
+            if (Boolean.getBoolean("mansui.test.live")) {
+                SwingUtilities.invokeAndWait(PetMenuTest::checkTrayPosition);
+                checkPointerExit();
+            }
             checkSilentChanges();
-            System.out.println("Pet menu, action list, scale presets, limit and independent controls passed");
+            System.out.println("Pet and tray menus, 21 languages, action list, scale, limit and independent controls passed");
         } finally {
             SwingUtilities.invokeAndWait(() -> {
                 for (Window w : Window.getWindows()) w.dispose();

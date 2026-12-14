@@ -8,15 +8,15 @@ ManSuiCat 是一款运行在 macOS 和 Windows 上的满穗桌宠。满穗会沿
 
 ## 下载安装
 
-**[v0.7.0](https://github.com/fb00bf/ManSuiCat/releases/tag/v0.7.0) 的三个版本都自带 Java 17 和角色素材。** 没装过 Java 也能直接使用。
+**[v0.8.0](https://github.com/fb00bf/ManSuiCat/releases/tag/v0.8.0) 的三个版本都自带 Java 17 和角色素材。** 没装过 Java 也能直接使用。
 
 | 系统 | 下载 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | [EXE 安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.7.0/ManSuiCat-0.7.0-windows-x64-setup.exe) | 双击安装，之后从开始菜单打开 |
-| Windows x64 | [ZIP 免安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.7.0/ManSuiCat-0.7.0-windows-x64-portable.zip) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
-| macOS 11 及以上 · Apple 芯片 | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.7.0/ManSuiCat-0.7.0-macos-arm64.zip) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
+| Windows x64 | [EXE 安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-setup.exe) | 选择安装目录，安装后从开始菜单打开 |
+| Windows x64 | [ZIP 免安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-portable.zip) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
+| macOS 11 及以上 · Apple 芯片 | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-macos-arm64.zip) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
 
-Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v0.7.0/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
 ### 通过 Homebrew 安装
 
@@ -43,8 +43,9 @@ open -a ManSuiCat
 按住鼠标左键可以提起穗穗。右键打开菜单，Mac 也可以按住 Control 点按。菜单只暂停选中的一只，移开鼠标后恢复活动。
 
 <p>
-  <img src="docs/images/menu.png" width="214" align="top" alt="桌宠右键菜单，退出紧接在分隔线下方">
+  <img src="docs/images/menu.png" width="214" align="top" alt="桌宠右键菜单，语言位于退出上方">
   <img src="docs/images/actions.png" width="156" align="top" alt="动作菜单，前两项为万穗和逗猫">
+  <img src="docs/images/tray.png" width="214" align="top" alt="托盘右键菜单">
 </p>
 
 点「**删除**」只移除选中的穗穗。想关闭所有穗穗并退出 ManSuiCat，点菜单底部分隔线下的「**退出**」即可。
@@ -55,7 +56,8 @@ open -a ManSuiCat
 - **分化**会先预留一个名额，播放约 1.6 秒的五帧分身动画，再弹出一只自由活动的满穗。拖走或删除原角色会取消这次分化。已暂停的角色会立即分化。
 - **跟随鼠标**只影响当前角色。手动指定动作会关闭发起者的跟随。双人动作需要同一段平面上有空闲同伴，抛起还需要足够的上方空间。
 - **全局缩放**有 20% 到 120% 共六档。**全局上限**可选 1 至 20 只。调低上限会移除超出的桌宠，保留选中的一只。
-- 右键点菜单栏或系统托盘图标可以暂停、修改设置、关闭自动克隆或退出。配置较低的电脑可以先把上限调到两只，再适当缩小角色。
+- 右键点菜单栏或系统托盘图标，可以调整全局缩放和上限、切换语言或退出。从托盘或任意一只满穗的菜单选择「**语言**」，所有菜单和动作名称都会随之切换。支持 21 种语言，重启后保留选择。
+- Windows 上，满穗会在鼠标所在的屏幕出现。按住拖动可以换屏，自主活动和跟随鼠标留在当前屏。
 
 ## 从源码运行
 

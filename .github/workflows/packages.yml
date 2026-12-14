@@ -3,6 +3,7 @@ name: Package checks
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
     paths: ['src/**', 'win/**', 'mac/**', 'assets/**', '.github/workflows/packages.yml']
   pull_request:
   workflow_dispatch:
@@ -27,6 +28,7 @@ jobs:
           $env:JAVA_HOME = $env:JAVA_HOME_17_X64
           $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
           .\win\run.ps1 -BuildOnly
+          .\win\test-motion.ps1
           if (!(Get-Command makensis -ErrorAction SilentlyContinue)) {
             choco install nsis -y --no-progress
             $env:PATH += ";${env:ProgramFiles(x86)}\NSIS"
@@ -41,6 +43,14 @@ jobs:
       - name: Check both editions without system Java
         shell: pwsh
         run: .\win\test-package.ps1
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          name: windows
+          path: dist/release/ManSuiCat-*-windows-x64-*
+          if-no-files-found: error
+          retention-days: 2
 
   macos:
     runs-on: macos-15
@@ -65,3 +75,43 @@ jobs:
           ditto -x -k "$archive" extracted
           codesign --verify --deep --strict extracted/ManSuiCat.app
           ./mac/test-motion.sh extracted/ManSuiCat.app
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          name: macos
+          path: dist/release/ManSuiCat-*-macos-arm64.zip
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [windows, macos]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist/release
+          merge-multiple: true
+      - name: Publish the tested packages and their checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          version="${tag#v}"
+          for log in CHANGELOG.zh-CN.md CHANGELOG.md; do
+            awk -v version="$version" '/^## / {if (p) exit; p=($2==version); next} p' "$log"
+          done > notes.md
+          test -s notes.md
+          cd dist/release
+          prefix="ManSuiCat-$version"
+          files=("$prefix-macos-arm64.zip" "$prefix-windows-x64-portable.zip" "$prefix-windows-x64-setup.exe")
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release create "$tag" --verify-tag --title "ManSuiCat $tag" --notes-file ../../notes.md "${files[@]}" SHA256SUMS.txt
