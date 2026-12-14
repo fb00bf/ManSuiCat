@@ -1,0 +1,61 @@
+ManSuiCat — credits, licenses and upstream source code
+======================================================
+
+The accompanying LICENSE covers original ManSuiCat code. The components and
+artwork listed below retain their respective copyrights and license terms.
+
+Desktop mascot engine and resources
+-----------------------------------
+ManSuiCat adapts the engine recovered from Neurolings.jar. Credits go to Yuki
+Yamada of Group Finity, the Shimeji-ee Group, Kilkakon, TigerHix and the other
+contributors credited in SHIMEJI-LICENSE.txt and the original readme.txt.
+https://kilkakon.com/shimeji/
+
+The original Neuroling Collection readme2.txt credits APG, Paccha, [promote.]
+and @dalekcraft for the original characters, configuration and fixes. These
+historical readmes document the upstream package. For current installation
+and controls, see ManSuiCat's README.
+
+The ManSui animation frames come from the Man Sui Virtual Companion resource
+pack. The application and tray icons derive from the portrait supplied for
+ManSuiCat. Rights to the artwork remain with the respective rights holders.
+The project's MIT license does not grant rights to the artwork.
+
+Shared Java libraries
+---------------------
+OpenJDK Nashorn 15.6, Oracle and other contributors
+GNU GPL version 2 with the Classpath exception. See NASHORN-LICENSE.txt,
+NASHORN-ADDITIONAL_LICENSE_INFO.txt, NASHORN-double-conversion.txt and
+NASHORN-joni.txt for the license and third-party notices.
+https://github.com/openjdk/nashorn/tree/release-15.6
+
+ASM 7.3.1, INRIA and France Telecom
+The asm, asm-analysis, asm-commons, asm-tree and asm-util modules use the
+BSD 3-Clause license in ASM-LICENSE.txt.
+https://asm.ow2.io/
+
+Windows only
+------------
+Java Native Access 5.13.0, JNA Development Team
+Distributed under the Apache License 2.0. See JNA-Apache-2.0.txt and
+JNA-libffi-LICENSE.txt for the bundled native library.
+https://github.com/java-native-access/jna/tree/5.13.0
+
+NSIS, copyright 1999–2026 Contributors
+The Windows installer and launcher use NSIS. Its distribution terms,
+including separate compression module licenses, are available at
+https://nsis.sourceforge.io/License
+
+OpenJDK 17 in the prebuilt packages
+-----------------------------------
+The bundled runtime contains its own legal directory with the GNU GPL
+version 2, the Classpath exception and component-specific notices. The
+runtime's release file identifies its version and included modules.
+
+macOS arm64 uses a runtime linked from Amazon Corretto 17.0.21.1.2.
+https://github.com/corretto/corretto-17/tree/17.0.21.1.2
+
+Windows x64 uses Azul Zulu 17.70.201 CA, OpenJDK 17.0.21.1+2.
+See the runtime's DISCLAIMER and legal directory for vendor notices.
+https://www.azul.com/downloads/
+https://github.com/openjdk/jdk17u/tree/jdk-17.0.21.1%2B2

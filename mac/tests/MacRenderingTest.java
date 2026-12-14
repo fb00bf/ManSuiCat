@@ -1,0 +1,244 @@
+package com.group_finity.mascot.mac;
+
+import com.group_finity.mascot.Manager;
+import com.group_finity.mascot.environment.DesktopLayout;
+import com.group_finity.mascot.image.ImagePairLoader;
+import com.group_finity.mascot.image.ImagePairs;
+import com.group_finity.mascot.image.MascotImage;
+import java.awt.Dimension;
+import java.awt.EventQueue;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import javax.swing.JWindow;
+import org.mansui.macos.DisplayWorkArea;
+
+/** Run from the isolated pack used by test-motion.sh. */
+public final class MacRenderingTest {
+    private static void check(boolean ok, String detail) {
+        if (!ok) throw new AssertionError(detail);
+    }
+
+    private static MascotImage load(String name, double scale) throws Exception {
+        ImagePairLoader.load(name, null, new Point(61, 128), scale, ImagePairLoader.Filter.NEAREST_NEIGHBOUR);
+        return ImagePairs.getImage(name, false);
+    }
+
+    private static BufferedImage pixels(MascotImage image) {
+        return ((MacTranslucentWindow.Sprite) image.getImage()).pixels();
+    }
+
+    private static void checkPack() throws Exception {
+        int enhanced = 0;
+        String capture = System.getenv("MANSUI_TEST_CAPTURE");
+        Path output = capture == null ? null : Files.createDirectories(Path.of(capture));
+        try (var files = Files.list(Path.of("img/Neuron"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".png")).toList()) {
+                String name = "/Neuron/" + file.getFileName();
+                var left = load(name, 1);
+                var right = ImagePairs.getImage(name, true);
+                check(name.startsWith("/Neuron/shime") || name.startsWith("/Neuron/run"), name);
+                var a = pixels(left);
+                var b = pixels(right);
+                check(a.getWidth() == 256 && a.getHeight() == 256 && a.isAlphaPremultiplied(), name);
+                check(left.getSize().equals(new Dimension(128, 128)) && left.getSize().equals(right.getSize()), name);
+                check(left.getCenter().equals(new Point(61, 128)) && right.getCenter().equals(new Point(67, 128)), name);
+                int solid = 0, blended = 0;
+                for (int y = 0; y < 256; y++) {
+                    for (int x = 0; x < 256; x++) {
+                        int pixel = a.getRGB(x, y);
+                        check(pixel == b.getRGB(255 - x, y), name);
+                        int alpha = pixel >>> 24;
+                        check(alpha == 0 || alpha > 8, name);
+                        if (alpha == 255) solid++;
+                        if (alpha > 0 && alpha < 255) blended++;
+                    }
+                }
+                check(solid > 100 && blended > 100, "Missing content or soft edges in " + name);
+                if (output != null) {
+                    // Snapshot the renderer's cache for visual inspection. Never overwrite a pack.
+                    try (var out = Files.newOutputStream(output.resolve(file.getFileName()),
+                            java.nio.file.StandardOpenOption.CREATE_NEW)) {
+                        ImageIO.write(a, "png", out);
+                    }
+                }
+                enhanced++;
+            }
+        }
+        check(enhanced == 54, "Unexpected sprite count " + enhanced);
+        var standing = pixels(ImagePairs.getImage("/Neuron/shime1.png", false));
+        check(standing.getRGB(50, 58) == 0 && standing.getRGB(20, 124) == 0
+                && standing.getRGB(88, 252) == 0, "Standing pose has stray pixels");
+        var climbing = pixels(ImagePairs.getImage("/Neuron/shime13.png", false));
+        check(climbing.getRGB(209, 217) == 0, "Climbing pose has stray pixels");
+        var small = load("Neuron/shime1.png", 0.7);
+        check(small.getSize().width == 90 && pixels(small).getWidth() == 180, "Fractional scale");
+        System.out.println("Retina rendering passed for " + enhanced + " poses and mirrors");
+    }
+
+    private static void checkWindowPolling() {
+        var env = new MacEnvironment() {
+            final int[] frame = {100, 42, 100, 100, 480, 320};
+            int scans;
+            boolean dragging;
+
+            @Override protected DesktopLayout captureLayout() {
+                return new DesktopLayout(Map.of("screen", new Rectangle(0, 0, 1800, 1169)), List.of());
+            }
+
+            @Override int sampleWindow(int[] result, boolean required) {
+                if (!required && !dragging) return -1;
+                scans++;
+                System.arraycopy(frame, 0, result, 0, frame.length);
+                return frame[1] == 0 ? 0 : 1;
+            }
+        };
+        env.tick();
+        var first = env.getActiveIE();
+        check(first.isVisible() && first.getDleft() == 0, "First window moved on discovery");
+        for (int i = 0; i < 25; i++) env.tick();
+        check(env.scans > 1 && env.scans <= 8, "Unexpected idle scan count " + env.scans);
+        env.dragging = true;
+        env.frame[2] += 12;
+        env.tick();
+        check(first == env.getActiveIE() && first.getDleft() == 12, "Drag did not bypass idle polling");
+        env.dragging = false;
+        env.frame[3] += 6;
+        env.tick();
+        check(first.getDleft() == 0 && first.getDtop() == 6, "Movement did not resume full-rate sampling");
+        env.tick();
+        env.tick();
+        check(first.getDtop() == 0, "Idle cache replayed a movement");
+        env.frame[1]++;
+        for (int i = 0; i < 4; i++) env.tick();
+        var second = env.getActiveIE();
+        check(!first.isVisible() && second.isVisible() && second != first && second.getDtop() == 0,
+                "Replacement window retained an old border");
+        env.frame[1] = 0;
+        for (int i = 0; i < 4; i++) env.tick();
+        check(!second.isVisible() && second.getWidth() == 0, "Missing window remained active");
+        System.out.println("Idle polling, drag sampling and window replacement passed");
+    }
+
+    private static void checkTopContact(MacTranslucentWindow view, JWindow window) throws Exception {
+        DisplayWorkArea.capture();
+        var screen = DisplayWorkArea.windowBounds();
+        int physicalTop = window.getGraphicsConfiguration().getBounds().y;
+        for (int percent : Manager.SCALE_PERCENTAGES) {
+            ImagePairs.rescale(percent / 100.0, java.util.List.of());
+            for (int id : new int[]{5, 20, 21, 23, 24, 25}) {
+                var pose = ImagePairs.getImage("/Neuron/shime" + id + ".png", false);
+                int size = pose.getSize().height;
+                // A window 109 points below the menu bar overlapped the crawl by 19 points at 100%.
+                boolean crawling = id == 20 || id == 21;
+                int trim = crawling ? (int) Math.round(19 * percent / 100.0) : pose.getPadding().top();
+                int x = screen.x + screen.width / 2;
+                // With the cursor at the physical top, a 20% dragged frame fits inside the menu bar.
+                int y = id == 5 ? physicalTop + (int) Math.round(120 * percent / 100.0) - size : screen.y - trim;
+                var logical = new Rectangle(x, y, size, size);
+                view.present(logical, pose.getImage());
+                Thread.sleep(40);
+                EventQueue.invokeAndWait(() -> {
+                    var expected = new Rectangle(x, screen.y, size, size - trim);
+                    check(window.getBounds().equals(expected) && window.getLocationOnScreen().equals(expected.getLocation()),
+                            "Menu-bar displacement " + window.getBounds() + " instead of " + expected);
+                    var pixels = pixels(pose);
+                    var result = new BufferedImage(size * 2, expected.height * 2, BufferedImage.TYPE_INT_ARGB_PRE);
+                    var g = result.createGraphics();
+                    g.scale(2, 2);
+                    window.getContentPane().paint(g);
+                    g.dispose();
+                    int edge = crawling ? result.getHeight() - 1 : 0;
+                    boolean touches = false;
+                    for (int col = 0; col < result.getWidth(); col++) {
+                        if ((result.getRGB(col, edge) >>> 24) >= 128) touches = true;
+                    }
+                    check(touches, "Visible gap for pose " + id + " at " + percent + "%");
+                    for (int row = 0; row < result.getHeight(); row++) {
+                        for (int col = 0; col < result.getWidth(); col++) {
+                            check(result.getRGB(col, row) == pixels.getRGB(col, row + trim * 2),
+                                    "Clipped or stretched pose at menu bar");
+                        }
+                    }
+                });
+            }
+        }
+        System.out.println("Live screen-top and window-top contact passed at all six scales");
+    }
+
+    private static void checkWindow() throws Exception {
+        MacTranslucentWindow[] holder = new MacTranslucentWindow[1];
+        EventQueue.invokeAndWait(() -> holder[0] = new MacTranslucentWindow());
+        var view = holder[0];
+        var window = (JWindow) view.asComponent();
+        var frames = new ArrayList<MascotImage>();
+        for (int i : new int[]{1, 2, 3, 12, 13, 14, 5}) {
+            frames.add(ImagePairs.getImage("/Neuron/shime" + i + ".png", false));
+        }
+        var target = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB_PRE);
+        try {
+            EventQueue.invokeAndWait(() -> {
+                check(Boolean.FALSE.equals(window.getRootPane().getClientProperty("apple.awt.draggableWindowBackground")),
+                        "Native dragging must be disabled");
+                check(!window.isOpaque() && !window.getContentPane().isOpaque(), "Window is opaque");
+                window.getContentPane().setSize(128, 128);
+                for (var frame : frames) {
+                    view.setImage(frame.getImage());
+                    var g = target.createGraphics();
+                    g.scale(2, 2);
+                    window.getContentPane().paint(g);
+                    g.dispose();
+                    var expected = pixels(frame);
+                    for (int y = 0; y < 256; y++) {
+                        for (int x = 0; x < 256; x++) {
+                            check(target.getRGB(x, y) == expected.getRGB(x, y), "Stale pixels after frame change");
+                        }
+                    }
+                }
+            });
+            if (Boolean.getBoolean("mansui.test.live")) {
+                checkTopContact(view, window);
+                for (int i = 0; i < 50; i++) {
+                    var bounds = new Rectangle(80 + i * 3, 100 + i * 5, 128, 128);
+                    var sprite = frames.get(i % frames.size()).getImage();
+                    // A burst while the EDT is busy must commit only the latest location.
+                    EventQueue.invokeAndWait(() -> {
+                        view.present(new Rectangle(0, 0, 128, 128), sprite);
+                        view.present(bounds, sprite);
+                    });
+                    Thread.sleep(40);
+                    EventQueue.invokeAndWait(() -> check(window.isShowing() && window.getBounds().equals(bounds),
+                            "Stale position " + window.getBounds() + " instead of " + bounds));
+                }
+                // A native relocation invalidates the duplicate-pose fast path.
+                var resting = window.getBounds();
+                var still = frames.get(49 % frames.size()).getImage();
+                EventQueue.invokeAndWait(() -> window.setLocation(40, 100));
+                Thread.sleep(40);
+                view.present(resting, still);
+                Thread.sleep(40);
+                EventQueue.invokeAndWait(() -> check(window.getBounds().equals(resting),
+                        "Static pose was not repaired after a native move: " + window.getBounds() + " vs " + resting));
+                view.present(null, null);
+                EventQueue.invokeAndWait(() -> check(!window.isVisible(), "Hidden pose not respected"));
+                System.out.println("Live window position and visibility tests passed");
+            }
+        } finally {
+            view.dispose();
+            EventQueue.invokeAndWait(() -> check(!window.isDisplayable(), "Window not disposed"));
+        }
+        System.out.println("Transparent frame replacement passed");
+    }
+
+    public static void main(String[] args) throws Exception {
+        checkWindowPolling();
+        checkPack();
+        checkWindow();
+    }
+}

@@ -1,0 +1,38 @@
+#!/bin/bash
+set -euo pipefail
+
+show_error() {
+    printf '%s\n' "$1" >&2
+    /usr/bin/osascript - "$1" <<'APPLESCRIPT' || true
+on run argv
+    display alert "ManSuiCat无法启动" message (item 1 of argv) as critical
+end run
+APPLESCRIPT
+    exit 1
+}
+
+resources="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+state="${MANSUI_DATA_DIR:-$HOME/Library/Application Support/ManSuiCat}"
+java_home="$resources/runtime"
+if [[ -d "$java_home" ]]; then
+    [[ -x "$java_home/bin/java" ]] || show_error '内置 Java 运行环境不完整，请重新安装 ManSuiCat。'
+elif ! java_home="$(/usr/libexec/java_home -F -v 17 2>/dev/null)" || [[ ! -x "$java_home/bin/java" ]]; then
+    show_error '请安装与这台 Mac 芯片匹配的 Java 17 后再打开。'
+fi
+
+mkdir -p "$state/conf" || show_error '无法创建设置目录。'
+state="$(cd -- "$state" && pwd -P)"
+previous="$HOME/Library/Application Support/ManSuiCompanion/conf/settings.properties"
+if [[ -z "${MANSUI_DATA_DIR:-}" && ! -e "$state/conf/settings.properties" && -f "$previous" ]]; then
+    cp -n -- "$previous" "$state/conf/settings.properties"
+fi
+if [[ -f "$state/launcher.log" && "$(stat -f %z "$state/launcher.log")" -ge 262144 ]]; then
+    mv -f -- "$state/launcher.log" "$state/launcher.log.1"
+fi
+
+cd -- "$resources/pack"
+exec "$java_home/bin/java" -Dapple.awt.UIElement=true -Dapple.awt.application.name=ManSuiCat -Xdock:name=ManSuiCat \
+    -Xdock:icon="$resources/AppIcon.icns" -Dmansui.data.dir="$state" \
+    -Dmansui.dock.library="$resources/../Frameworks/libDockGeometry.dylib" \
+    -cp "$resources/java/ManSuiCat.jar:$resources/java/deps/*" \
+    com.group_finity.mascot.Main >> "$state/launcher.log" 2>&1
