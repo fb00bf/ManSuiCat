@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".local/win-package"
 DEPS = ROOT / ".local/deps"
 OUT = ROOT / "dist/release"
-JRE = "zulu25.38.201-ca-jre25.0.5.1-win_x64"
-JRE_SHA256 = "6c2c84c1541ea2db58bf15387454b21911505ede8d02cfcb7afba2de680ae379"
+JRE = "zulu17.70.201-ca-jre17.0.21.1-win_x64"
+JRE_SHA256 = "7ac4b62ed405c724dfd5731442f77a655d0bfc8dd3e92921702292280aa75f55"
 
 
 def fetch(dest, url, expected):

@@ -46,7 +46,7 @@ The Windows installer and launcher use NSIS. Its distribution terms,
 including separate compression module licenses, are available at
 https://nsis.sourceforge.io/License
 
-OpenJDK in the prebuilt packages
+OpenJDK 17 in the prebuilt packages
 -----------------------------------
 The bundled runtime contains its own legal directory with the GNU GPL
 version 2, the Classpath exception and component-specific notices. The
@@ -55,7 +55,7 @@ runtime's release file identifies its version and included modules.
 macOS arm64 uses a runtime linked from Amazon Corretto 17.0.21.1.2.
 https://github.com/corretto/corretto-17/tree/17.0.21.1.2
 
-Windows x64 uses Azul Zulu 25.38.201 CA, OpenJDK 25.0.5.1+2.
+Windows x64 uses Azul Zulu 17.70.201 CA, OpenJDK 17.0.21.1+2.
 See the runtime's DISCLAIMER and legal directory for vendor notices.
 https://www.azul.com/downloads/
-https://github.com/openjdk/jdk25u/tree/jdk-25.0.5.1%2B2
+https://github.com/openjdk/jdk17u/tree/jdk-17.0.21.1%2B2

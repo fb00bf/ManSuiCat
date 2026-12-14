@@ -92,7 +92,7 @@ function Test-PetLauncher([string]$Root) {
                     Write-Host "Testing runtime from $testRoot"
                     Push-Location (Join-Path $testRoot 'app\pack')
                     try {
-                        $diagnostic = Start-Process -FilePath (Join-Path $testRoot 'runtime\bin\java.exe') -ArgumentList '-cp "..\ManSuiCat.jar;..\deps\*" com.group_finity.mascot.Main' -NoNewWindow -PassThru
+                        $diagnostic = Start-Process -FilePath (Join-Path $testRoot 'runtime\bin\java.exe') -ArgumentList '-Djava.home=..\..\runtime -cp "..\ManSuiCat.jar;..\deps\*" com.group_finity.mascot.Main' -NoNewWindow -PassThru
                         if (!$diagnostic.WaitForExit(6000)) { $diagnostic.Kill() } else { Write-Host "Exit code $($diagnostic.ExitCode)" }
                     } finally { Pop-Location }
                 }
