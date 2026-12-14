@@ -32,14 +32,18 @@ Section
     StrCmp $2 "0" 0 failed
     SetOutPath "$EXEDIR\app\pack"
     ExecWait '"$PLUGINSDIR\jre\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main' $2
+    StrCpy $3 0
+    IfErrors 0 +2
+    StrCpy $3 1
     RMDir "$PLUGINSDIR\jre"
-    StrCmp $2 0 success failed
+    StrCmp $3 1 failed
+    SetErrorLevel $2
+    Goto done
 normal:
     SetOutPath "$EXEDIR\app\pack"
     IfErrors failed
     Exec '"$EXEDIR\runtime\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
     IfErrors failed
-success:
     SetErrorLevel 0
     Goto done
 failed:
