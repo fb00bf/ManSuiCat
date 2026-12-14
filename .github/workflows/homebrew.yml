@@ -1,12 +1,8 @@
 name: Homebrew install
 
+# Optional diagnostic only. Release checks run locally on Apple silicon.
 on:
-  push:
-    branches: [main]
-    paths: ['Casks/mansuicat.rb']
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   contents: read
@@ -24,11 +20,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          gh release download --repo "$REPO" --pattern 'ManSuiCat-*' --pattern 'SHA256SUMS.txt'
+          tag=$(gh release view --repo "$REPO" --json tagName -q '.tagName')
+          gh release download "$tag" --repo "$REPO" --pattern 'ManSuiCat-*' --pattern 'SHA256SUMS.txt'
           shasum -a 256 -c SHA256SUMS.txt
+          echo "VERSION=${tag#v}" >> "$GITHUB_ENV"
       - name: Install the latest release with Homebrew
         run: |
           brew tap fb00bf/mansuicat https://github.com/fb00bf/ManSuiCat.git && brew install --cask fb00bf/mansuicat/mansuicat
+          test "$(plutil -extract CFBundleShortVersionString raw -o - /Applications/ManSuiCat.app/Contents/Info.plist)" = "$VERSION"
           codesign --verify --strict --deep /Applications/ManSuiCat.app
           /Applications/ManSuiCat.app/Contents/Resources/runtime/bin/java --version
       - name: Uninstall the Cask

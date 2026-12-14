@@ -102,6 +102,8 @@
 
 Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
+**Mac 首次打开**　如果系统提示无法验证开发者，请先核对来源和校验值。确认可信后，在访达中尝试打开 ManSuiCat，再到「系统设置 → 隐私与安全性」找到 ManSuiCat，按提示选择「仍要打开」。如果按钮已消失，可重新尝试打开应用。若系统报告恶意软件或文件已损坏，请停止安装。参见 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
+
 ### 通过 Homebrew 安装
 
 在 Apple 芯片的 Mac 上，已安装 [Homebrew](https://brew.sh/zh-cn/) 的用户可以直接运行下方命令。它使用本仓库提供的 [Cask](Casks/mansuicat.rb)。若已手动安装，请先退出并把旧的 `ManSuiCat.app` 移到其他目录备份，避免同名冲突。

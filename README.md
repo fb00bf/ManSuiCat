@@ -102,6 +102,8 @@ See all ten menu actions and the split animation in the Mac build. **Crawl** ada
 
 Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
+**First launch on Mac** · If macOS cannot verify the developer, check the source and checksum first. If you trust this copy, try opening ManSuiCat in Finder, then go to **System Settings → Privacy & Security** and choose **Open Anyway** for ManSuiCat. If the button has disappeared, try opening the app again. Stop if macOS reports malware or a damaged file. See [Apple’s guide](https://support.apple.com/en-us/102445).
+
 ### Install with Homebrew
 
 On Apple silicon Macs with [Homebrew](https://brew.sh/), run the following commands to install this repository’s [Cask](Casks/mansuicat.rb) and launch the app. If you previously installed manually, quit and move the old app out of Applications first to prevent a name conflict.
