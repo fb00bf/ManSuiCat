@@ -1,0 +1,34 @@
+name: Homebrew install
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - name: Check published downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release download --repo "$REPO" --pattern 'ManSuiCat-*' --pattern 'SHA256SUMS.txt'
+          shasum -a 256 -c SHA256SUMS.txt
+      - name: Install the latest release with Homebrew
+        run: |
+          brew tap fb00bf/mansuicat https://github.com/fb00bf/ManSuiCat.git && brew install --cask fb00bf/mansuicat/mansuicat
+          codesign --verify --strict --deep /Applications/ManSuiCat.app
+          /Applications/ManSuiCat.app/Contents/Resources/runtime/bin/java --version
+      - name: Uninstall the Cask
+        run: |
+          brew uninstall --cask fb00bf/mansuicat/mansuicat
+          test ! -e /Applications/ManSuiCat.app
