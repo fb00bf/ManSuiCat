@@ -39,6 +39,9 @@ implements Serializable {
     private volatile boolean disposed;
     private volatile boolean paused;
     private volatile boolean followingMouse;
+    private volatile boolean glass;
+    private volatile int normalOpacity = 100;
+    private volatile int glassOpacity = 80;
     private boolean contextPress;
     private boolean dragging = false;
     private final MascotEnvironment environment = NativeFactory.getInstance().newMascotEnvironment(this);
@@ -315,6 +318,23 @@ implements Serializable {
 
     public void setPaused(boolean paused) {
         this.paused = paused;
+    }
+
+    public boolean supportsGlass() { return window.supportsGlass(); }
+
+    public boolean isGlass() { return glass; }
+
+    public int opacity(boolean forGlass) { return forGlass ? glassOpacity : normalOpacity; }
+
+    /** A menu pauses motion, so apply appearance directly to the displayed frame. */
+    public void setAppearance(boolean useGlass, int opacity) {
+        if (disposed || (useGlass && !supportsGlass())) return;
+        int percent = Math.max(10, Math.min(100, opacity));
+        if (useGlass == glass && opacity(useGlass) == percent) return;
+        if (useGlass) glassOpacity = percent;
+        else normalOpacity = percent;
+        glass = useGlass;
+        window.setAppearance(useGlass, percent);
     }
 
     public boolean isFollowingMouse() {

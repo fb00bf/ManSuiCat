@@ -4,13 +4,13 @@ Use a clean checkout with network access for the first build. Release downloads 
 
 ## Apple silicon
 
-With the Xcode Command Line Tools installed, run from an arm64 terminal.
+Use the macOS 26 SDK or newer to build release packages. Run from an arm64 terminal.
 
 ```sh
 ./mac/package.sh
 ```
 
-The script checks the pinned Corretto 17 archive, builds an app with a trimmed Java runtime, signs it locally, and tests an extracted copy of the ZIP. On a logged-in desktop, `MANSUI_TEST_LIVE=true ./mac/package.sh` also checks real windows, menus and repeated launches. This build has no Developer ID signature or Apple notarization.
+Development builds with older SDKs support Normal only. The release script requires the Liquid Glass library in the extracted app and checks that it loads on macOS 26 and later. It also checks the pinned Corretto 17 archive, builds an app with a trimmed Java runtime, signs it locally, and tests an extracted copy of the ZIP. On a logged-in desktop, `MANSUI_TEST_LIVE=true ./mac/package.sh` also checks real windows, menus and repeated launches. This build has no Developer ID signature or Apple notarization.
 
 ## Windows x64
 

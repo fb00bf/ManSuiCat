@@ -30,7 +30,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 public final class Main {
     public static final String NAME = "ManSuiCat";
-    public static final String VERSION = "0.8.0";
+    public static final String VERSION = "0.9.0";
     private static final String PACK = "Neuron";
     private static final Logger log = Logger.getLogger(Main.class.getName());
     private static final Main instance = new Main();

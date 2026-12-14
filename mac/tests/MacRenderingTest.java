@@ -237,6 +237,10 @@ public final class MacRenderingTest {
     }
 
     public static void main(String[] args) throws Exception {
+        if (Boolean.getBoolean("mansui.requireGlass") && Integer.parseInt(System.getProperty("os.version").split("[.]")[0]) >= 26) {
+            check(Glass.AVAILABLE, "Packaged Liquid Glass library could not load");
+            System.out.println("Liquid Glass library loaded on macOS " + System.getProperty("os.version"));
+        }
         checkWindowPolling();
         checkPack();
         checkWindow();

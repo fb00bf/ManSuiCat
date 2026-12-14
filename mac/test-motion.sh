@@ -26,7 +26,8 @@ test_java=("$runtime/bin/java" -Dapple.awt.UIElement=true -Djava.util.logging.co
 "${test_java[@]}" com.group_finity.mascot.CompanionActionsTest
 "${test_java[@]}" com.group_finity.mascot.PetActionTest
 "${test_java[@]}" -Dmansui.test.live="${MANSUI_TEST_LIVE:-false}" com.group_finity.mascot.PetMenuTest
-"${test_java[@]}" -Dmansui.test.live="${MANSUI_TEST_LIVE:-false}" com.group_finity.mascot.mac.MacRenderingTest
+"${test_java[@]}" -Dmansui.test.live="${MANSUI_TEST_LIVE:-false}" \
+    -Dmansui.requireGlass="${MANSUI_REQUIRE_GLASS:-false}" com.group_finity.mascot.mac.MacRenderingTest
 if [[ "${MANSUI_TEST_IDLE:-false}" == true ]]; then
     "${test_java[@]}" com.group_finity.mascot.IdleProfile
 fi

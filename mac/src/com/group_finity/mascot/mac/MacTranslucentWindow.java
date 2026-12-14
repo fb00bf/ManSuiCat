@@ -30,6 +30,29 @@ final class MacTranslucentWindow implements TranslucentWindow {
     private Sprite sprite;
     private int cropTop;
     private boolean changed;
+    private boolean glass, overlay;
+    private int opacity = 100;
+
+    @Override public boolean supportsGlass() { return Glass.AVAILABLE; }
+
+    @Override public void setAppearance(boolean useGlass, int percent) {
+        if (!EventQueue.isDispatchThread()) {
+            EventQueue.invokeLater(() -> setAppearance(useGlass, percent));
+            return;
+        }
+        if (disposed) return;
+        glass = useGlass && supportsGlass();
+        opacity = Math.max(10, Math.min(100, percent));
+        refreshMaterial();
+    }
+
+    private void refreshMaterial() {
+        boolean shown = glass && sprite != null && window.isDisplayable()
+                && Glass.show(window, sprite.pixels(), cropTop, opacity);
+        if (overlay && !shown) Glass.clear(window);
+        overlay = shown;
+        window.getContentPane().repaint();
+    }
 
     MacTranslucentWindow() {
         var root = window.getRootPane();
@@ -45,7 +68,7 @@ final class MacTranslucentWindow implements TranslucentWindow {
                 Graphics2D g = (Graphics2D) graphics.create();
                 try {
                     // Replace the complete frame, including transparent pixels, in one draw.
-                    g.setComposite(AlphaComposite.Src);
+                    g.setComposite(AlphaComposite.Src.derive(overlay ? 0.01f : opacity / 100f));
                     BufferedImage pixels = sprite.pixels();
                     if (pixels.getWidth() != getWidth()) {
                         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
@@ -120,7 +143,7 @@ final class MacTranslucentWindow implements TranslucentWindow {
     @Override
     public void updateImage() {
         if (changed) {
-            window.getContentPane().repaint();
+            refreshMaterial();
             changed = false;
         }
     }
@@ -128,7 +151,10 @@ final class MacTranslucentWindow implements TranslucentWindow {
     @Override
     public void dispose() {
         disposed = true;
-        EventQueue.invokeLater(window::dispose);
+        EventQueue.invokeLater(() -> {
+            if (overlay) Glass.clear(window);
+            window.dispose();
+        });
     }
 
     @Override

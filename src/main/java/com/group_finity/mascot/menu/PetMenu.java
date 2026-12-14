@@ -41,6 +41,7 @@ public final class PetMenu extends JDialog {
     private final JButton language = new JButton(text("language"));
     private final JButton split = new JButton(text("split"));
     private final JButton actions = new JButton(text("actions"));
+    private final JButton appearance = new JButton(text("appearance"));
     private final JButton scale = new JButton(text("scale"));
     private final JToggleButton follow = new JToggleButton(text("follow"));
     private final JTextField input = new JTextField(2);
@@ -102,7 +103,7 @@ public final class PetMenu extends JDialog {
         menuWidth = Math.max(204, Math.max(fm.stringWidth(text("scale")) + 96,
                 fm.stringWidth(text("limit")) + fm.stringWidth(text("unit")) + 106));
         menuWidth = Math.max(menuWidth, fm.stringWidth(text("language")) + fm.stringWidth(MenuText.name(tag)) + 62);
-        for (var item : new AbstractButton[]{split, remove, actions, follow, language, quit}) {
+        for (var item : new AbstractButton[]{split, remove, actions, appearance, follow, language, quit}) {
             menuWidth = Math.max(menuWidth, fm.stringWidth(item.getText()) + 52);
         }
         split.addActionListener(e -> {
@@ -129,6 +130,9 @@ public final class PetMenu extends JDialog {
             body.add(row(split));
             body.add(row(remove));
             body.add(row(actions));
+            appearance.setName("appearance");
+            appearance.addActionListener(e -> toggleSubmenu(appearance));
+            body.add(row(appearance));
             body.add(row(follow));
         }
         body.add(row(scale));
@@ -161,7 +165,10 @@ public final class PetMenu extends JDialog {
                 g.dispose();
             }
         };
-        body.setOpaque(false);
+        // Every child is inset inside the fully painted part of the rounded
+        // panel. End child repaints here so Swing buffers the gradient and the
+        // highlight together instead of clearing a strip in the native window.
+        body.setOpaque(true);
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
         body.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         return body;
@@ -182,7 +189,7 @@ public final class PetMenu extends JDialog {
                     g.setColor(model.isPressed() ? new Color(0xEEAE3D) : new Color(0xFFCC62));
                     g.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 12, 12);
                 }
-                if (item == actions || item == scale || item == language) {
+                if (item == actions || item == appearance || item == scale || item == language) {
                     int x = c.getWidth() - 19, y = c.getHeight() / 2;
                     g.setColor(INK);
                     g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -198,12 +205,26 @@ public final class PetMenu extends JDialog {
                     g.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                     g.drawPolyline(new int[]{x, x + 4, x + 12}, new int[]{y, y + 4, y - 5}, 3);
                 }
+                if (item instanceof OpacityChoice choice) {
+                    var fm = g.getFontMetrics();
+                    String value = choice.percent();
+                    g.setColor(model.isSelected() ? AMBER : INK);
+                    g.drawString(value, c.getWidth() - 36 - fm.stringWidth(value),
+                            (c.getHeight() - fm.getHeight()) / 2 + fm.getAscent());
+                }
                 g.setColor(item.isEnabled() ? INK : new Color(0x998978));
                 var fm = g.getFontMetrics();
                 g.drawString(item.getText(), 11, (c.getHeight() - fm.getHeight()) / 2 + fm.getAscent());
                 g.dispose();
             }
         });
+        if (item instanceof JButton button) {
+            // Aqua pulses the dialog's default button every 50 ms. These are
+            // menu items, so let Enter activate only the focused row instead.
+            button.setDefaultCapable(false);
+            button.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "pressed");
+            button.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, true), "released");
+        }
         item.setRolloverEnabled(true);
         item.setOpaque(false);
         item.setContentAreaFilled(false);
@@ -214,6 +235,52 @@ public final class PetMenu extends JDialog {
         item.setMaximumSize(item.getPreferredSize());
         item.setAlignmentX(Component.CENTER_ALIGNMENT);
         return item;
+    }
+
+    private final class OpacityChoice extends JButton {
+        final boolean glass;
+        private double remainder;
+
+        OpacityChoice(boolean glass) {
+            super(text(glass ? "glass" : "normal"));
+            this.glass = glass;
+            setName(glass ? "glass" : "normal");
+            setToolTipText(text("opacityHint"));
+            addActionListener(e -> choose(0));
+            addMouseWheelListener(e -> {
+                e.consume();
+                double rotation = e.getPreciseWheelRotation();
+                if (rotation == 0) return;
+                // Trackpads emit many sub-notch deltas. Keep them per mode and
+                // discard the old direction as soon as scrolling reverses.
+                if (rotation * remainder < 0) remainder = 0;
+                remainder += rotation;
+                int steps = (int) (remainder + Math.copySign(1e-8, remainder));
+                remainder -= steps;
+                if (Math.abs(remainder) < 1e-8) remainder = 0;
+                if (steps != 0) choose(-5 * steps);
+            });
+            sync();
+        }
+
+        String percent() { return pet.opacity(glass) + "%"; }
+
+        private void sync() {
+            setSelected(glass == pet.isGlass());
+            getAccessibleContext().setAccessibleName(getText() + " " + percent());
+            repaint();
+        }
+
+        private void choose(int change) {
+            if (closing || expanded != appearance || !attached()) return;
+            int current = pet.opacity(glass);
+            int next = Math.max(10, Math.min(100, current + change));
+            if (glass == pet.isGlass() && next == current) return;
+            pet.setAppearance(glass, next);
+            for (var child : getParent().getComponents()) {
+                if (child instanceof OpacityChoice choice) choice.sync();
+            }
+        }
     }
 
     private void toggleSubmenu(JButton parent) {
@@ -236,6 +303,9 @@ public final class PetMenu extends JDialog {
                 rows.add(row(choice));
                 choice.setFont(fontFor(option));
             }
+        } else if (parent == appearance) {
+            rows.add(row(new OpacityChoice(false)));
+            if (pet.supportsGlass()) rows.add(row(new OpacityChoice(true)));
         } else if (parent == scale) {
             for (int percent : Manager.SCALE_PERCENTAGES) {
                 JButton choice = new JButton(percent + "%");
@@ -262,7 +332,9 @@ public final class PetMenu extends JDialog {
         int width = parent == scale ? 92 : 146;
         for (var child : rows.getComponents()) {
             var button = (JButton) child;
-            width = Math.max(width, button.getFontMetrics(button.getFont()).stringWidth(button.getText()) + 52);
+            var fm = button.getFontMetrics(button.getFont());
+            int valueWidth = parent == appearance ? fm.stringWidth("100%") + 14 : 0;
+            width = Math.max(width, fm.stringWidth(button.getText()) + 52 + valueWidth);
         }
         for (var child : rows.getComponents()) {
             child.setPreferredSize(new Dimension(width, ROW_HEIGHT));
@@ -460,6 +532,7 @@ public final class PetMenu extends JDialog {
         button.setContentAreaFilled(false);
         button.setOpaque(false);
         button.setRolloverEnabled(true);
+        button.setDefaultCapable(false);
         button.setFocusable(false);
         button.addActionListener(e -> step(delta));
         return button;

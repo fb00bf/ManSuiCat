@@ -48,10 +48,19 @@ public final class PetMenuTest {
         return (JButton) find(menu, c -> c instanceof JButton b && text.equals(b.getText()));
     }
 
+    private static void checkMenuPainting(RootPaneContainer window) {
+        var panel = (JComponent) window.getContentPane();
+        check(panel.isOpaque() && panel.isDoubleBuffered(),
+                "A row repaint can clear a strip of the translucent window");
+        check(find(panel, c -> c instanceof JButton b && b.getHeight() > 0 && b.isDefaultCapable()) == null,
+                "Menu rows must not pulse as the dialog's default button");
+    }
+
     private static JWindow submenu(PetMenu menu, String text) {
         button(menu, text).doClick(0);
         var child = (JWindow) Arrays.stream(menu.getOwnedWindows())
                 .filter(Window::isDisplayable).findFirst().orElseThrow();
+        checkMenuPainting(child);
         if (menu.isShowing()) {
             check(child.isShowing() && menu.getBounds().intersects(child.getBounds()), "Submenu gap");
             var trigger = button(menu, text);
@@ -102,6 +111,7 @@ public final class PetMenuTest {
     }
 
     private static void checkRows(PetMenu menu, String... expected) {
+        checkMenuPainting(menu);
         Component[] rows = menu.getContentPane().getComponents();
         check(rows.length == expected.length, "Unexpected rows or separators");
         for (int i = 0; i < expected.length; i++) {
@@ -126,7 +136,7 @@ public final class PetMenuTest {
                 .map(JWindow.class::cast).findFirst().orElseThrow();
         PetMenu menu = open(source, pet, manager, false);
         check(menu.isFocusableWindow(), "Number entry cannot receive focus");
-        checkRows(menu, "分化", "删除", "动作", "跟随鼠标", "全局缩放", "limit", "divider", "语言", "退出");
+        checkRows(menu, "分化", "删除", "动作", "外观", "跟随鼠标", "全局缩放", "limit", "divider", "语言", "退出");
         check(button(menu, "退出").isEnabled(), "Quit unavailable while paused");
         check(button(menu, "更多…") == null && button(menu, "应用") == null, "Legacy menu actions");
         check(find(menu, c -> c instanceof JLabel l && (l.getText().contains("当前")
@@ -260,6 +270,82 @@ public final class PetMenuTest {
         }
     }
 
+    private static void scroll(JButton row, double rotation) {
+        var event = new MouseWheelEvent(row, MouseEvent.MOUSE_WHEEL, 0, 0, 1, 1, 1, 1, 0, false,
+                MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, (int) rotation, rotation);
+        row.dispatchEvent(event);
+        check(event.isConsumed(), "Wheel event fell through the appearance menu");
+    }
+
+    private static void checkAppearance() {
+        var manager = new Population();
+        var pet = new Mascot("Neuron");
+        var other = new Mascot("Neuron") {
+            @Override public boolean supportsGlass() { return false; }
+        };
+        pet.setManager(manager);
+        other.setManager(manager);
+        var source = new JWindow();
+        var menu = new PetMenu(source, pet, manager);
+        var options = submenu(menu, "外观");
+        // doClick alone never transfers keyboard focus. Reproduce the focus event
+        // that starts Aqua's 50 ms default-button pulse after a real click.
+        var trigger = button(menu, "外观");
+        var focus = new FocusEvent(trigger, FocusEvent.FOCUS_GAINED);
+        for (var listener : trigger.getFocusListeners()) listener.focusGained(focus);
+        check(menu.getRootPane().getDefaultButton() == null && !trigger.isDefaultCapable(),
+                "Focused appearance row can start the default-button animation");
+        var normal = button(options, "普通");
+        var glass = button(options, "液态玻璃");
+        check(normal.isSelected() && pet.opacity(false) == 100, "Normal default");
+        check((glass != null) == pet.supportsGlass(), "Glass capability");
+        scroll(normal, .4);
+        check(pet.opacity(false) == 100, "Fractional trackpad step");
+        scroll(normal, .6);
+        check(pet.opacity(false) == 95 && normal.getAccessibleContext().getAccessibleName().contains("95%"),
+                "Opacity did not refresh");
+        scroll(normal, 30);
+        check(pet.opacity(false) == 10, "Minimum opacity");
+        scroll(normal, -30);
+        check(pet.opacity(false) == 100, "Maximum opacity");
+        scroll(normal, 3);
+        if (glass != null) {
+            check(!glass.isSelected() && pet.opacity(true) == 80, "Glass default");
+            scroll(glass, -1);
+            check(glass.isSelected() && !normal.isSelected() && pet.isGlass()
+                    && pet.opacity(true) == 85, "Select glass by scrolling");
+            scroll(glass, 3);
+            normal.doClick(0);
+            check(!pet.isGlass() && normal.isSelected() && !glass.isSelected()
+                    && pet.opacity(false) == 85 && pet.opacity(true) == 70, "Appearance values were coupled");
+            glass.doClick(0);
+            check(pet.isGlass() && pet.opacity(true) == 70, "Select glass by click");
+        }
+        check(menu.isDisplayable() && options.isDisplayable(), "Opacity closed the menu");
+        for (boolean released : new boolean[]{false, true}) {
+            var key = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, released);
+            var binding = trigger.getInputMap().get(key);
+            var action = trigger.getActionMap().get(binding);
+            check(action != null, "Missing focused Enter action");
+            action.actionPerformed(new ActionEvent(trigger, ActionEvent.ACTION_PERFORMED, "Enter"));
+        }
+        check(menu.isDisplayable() && !options.isDisplayable(), "Enter did not collapse appearance");
+        menu.dispose();
+        menu = new PetMenu(source, pet, manager);
+        options = submenu(menu, "外观");
+        check(button(options, "普通").isSelected() == !pet.isGlass()
+                && pet.opacity(false) == 85, "Lost appearance after reopening the menu");
+        menu.dispose();
+        menu = new PetMenu(source, other, manager);
+        options = submenu(menu, "外观");
+        check(button(options, "液态玻璃") == null && button(options, "普通").isSelected()
+                && other.opacity(false) == 100, "Appearance leaked between pets or platforms");
+        menu.dispose();
+        pet.dispose();
+        other.dispose();
+        source.dispose();
+    }
+
     private static void checkLanguages() {
         var tags = MenuText.tags();
         check(tags.size() == 21 && tags.stream().distinct().count() == 21, "Missing or duplicate languages");
@@ -297,13 +383,27 @@ public final class PetMenuTest {
             tray.dispose();
             menu = new PetMenu(source, pet, manager);
             checkRows(menu, MenuText.get(tag, "split"), MenuText.get(tag, "remove"),
-                    MenuText.get(tag, "actions"), MenuText.get(tag, "follow"), MenuText.get(tag, "scale"),
+                    MenuText.get(tag, "actions"), MenuText.get(tag, "appearance"), MenuText.get(tag, "follow"),
+                    MenuText.get(tag, "scale"),
                     "limit", "divider", MenuText.get(tag, "language"), MenuText.get(tag, "quit"));
             var caption = (JLabel) find(menu, c -> c instanceof JLabel l && l.getLabelFor() != null);
             check(caption != null && MenuText.get(tag, "limit").equals(caption.getText())
                     && caption.getWidth() >= caption.getPreferredSize().width, "Clipped or wrong limit " + tag);
             check(arrow(menu, MenuText.get(tag, "increase")) != null
                     && arrow(menu, MenuText.get(tag, "decrease")) != null, "Limit arrows " + tag);
+            var looks = submenu(menu, MenuText.get(tag, "appearance"));
+            for (String key : new String[]{"normal", "glass"}) {
+                var item = button(looks, MenuText.get(tag, key));
+                if (key.equals("glass") && !pet.supportsGlass()) {
+                    check(item == null, "Unsupported glass menu on " + tag);
+                    continue;
+                }
+                check(item != null && key.equals(item.getName()) &&
+                        MenuText.get(tag, "opacityHint").equals(item.getToolTipText()), "Appearance row " + tag);
+                var fm = item.getFontMetrics(item.getFont());
+                check(fm.stringWidth(item.getText()) + fm.stringWidth("100%") + 48 <= item.getWidth(),
+                        "Clipped appearance label " + tag);
+            }
             var actions = submenu(menu, MenuText.get(tag, "actions"));
             for (var action : PetAction.values()) {
                 var label = MenuText.get(tag, action.name());
@@ -420,13 +520,14 @@ public final class PetMenuTest {
             LayoutFixture.set(NativeFactory.getInstance().getEnvironment(), new Rectangle(500, 1080, 800, 89));
             SwingUtilities.invokeAndWait(PetMenuTest::exercise);
             SwingUtilities.invokeAndWait(PetMenuTest::checkPairMenu);
+            SwingUtilities.invokeAndWait(PetMenuTest::checkAppearance);
             SwingUtilities.invokeAndWait(PetMenuTest::checkLanguages);
             if (Boolean.getBoolean("mansui.test.live")) {
                 SwingUtilities.invokeAndWait(PetMenuTest::checkTrayPosition);
                 checkPointerExit();
             }
             checkSilentChanges();
-            System.out.println("Pet and tray menus, 21 languages, action list, scale, limit and independent controls passed");
+            System.out.println("Pet and tray menus, 21 languages, action list, appearance, scale, limit and independent controls passed");
         } finally {
             SwingUtilities.invokeAndWait(() -> {
                 for (Window w : Window.getWindows()) w.dispose();

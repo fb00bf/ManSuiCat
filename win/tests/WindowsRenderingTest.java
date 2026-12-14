@@ -1,5 +1,6 @@
 package com.group_finity.mascot.win;
 
+import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.image.ImagePairLoader;
 import com.group_finity.mascot.image.ImagePairs;
 import com.group_finity.mascot.win.WindowsTranslucentWindow.Sprite;
@@ -68,6 +69,59 @@ public final class WindowsRenderingTest {
         }
     }
 
+    // Exercise the Windows draw path on the EDT without depending on screen capture.
+    private static void opacity() {
+        var pet = new Mascot("Neuron");
+        var other = new Mascot("Neuron");
+        var view = new WindowsTranslucentWindow();
+        try {
+            check(!pet.supportsGlass() && !pet.isGlass(), "Glass unavailable on Windows");
+            pet.setPaused(true);
+            pet.setAppearance(false, -10);
+            check(pet.opacity(false) == 10 && other.opacity(false) == 100, "Minimum and independent opacity");
+            pet.setAppearance(true, 50);
+            check(!pet.isGlass() && pet.opacity(false) == 10 && pet.opacity(true) == 80, "Unsupported glass");
+            pet.setAppearance(false, 120);
+            check(pet.opacity(false) == 100, "Maximum opacity");
+
+            var pixels = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB_PRE);
+            var ink = pixels.createGraphics();
+            ink.setColor(Color.ORANGE);
+            ink.fillRect(64, 0, 96, 256);
+            ink.setColor(new Color(255, 0, 0, 128));
+            ink.fillRect(160, 0, 96, 256);
+            ink.dispose();
+            view.setImage(new Sprite(pixels));
+            var surface = ((JWindow) view.asComponent()).getContentPane();
+            surface.setSize(128, 128);
+            for (int percent : new int[]{100, 125, 150, 175, 200}) {
+                double scale = percent / 100.0;
+                int edge = (int) (128 * scale);
+                var frame = new BufferedImage(edge, edge, BufferedImage.TYPE_INT_ARGB_PRE);
+                var g = frame.createGraphics();
+                g.setColor(Color.CYAN);
+                g.fillRect(0, 0, edge, edge);
+                g.scale(scale, scale);
+                for (int value : new int[]{100, 50, 10, 85, 100}) {
+                    view.setAppearance(false, value);
+                    surface.paint(g);
+                    check(frame.getRGB(0, 0) == 0, "Previous frame survived");
+                    int center = frame.getRGB(edge / 2, edge / 2) >>> 24;
+                    int soft = frame.getRGB(3 * edge / 4, edge / 2) >>> 24;
+                    check(Math.abs(center - value * 2.55) <= 1 && Math.abs(soft - value * 1.28) <= 1,
+                            "Opacity " + value + " at " + percent + "% DPI: " + center + " / " + soft);
+                }
+                g.dispose();
+            }
+            check(pixels.getRGB(128, 128) == Color.ORANGE.getRGB(), "Shared sprite changed");
+        } finally {
+            view.dispose();
+            pet.dispose();
+            other.dispose();
+        }
+        System.out.println("Stationary Windows opacity and per-pet limits passed at five DPI scales");
+    }
+
     // Compare only the test window with a known background. Allow for antialiasing
     // near the outline and a one-pixel difference in monitor scaling.
     private static boolean matches(BufferedImage actual, Sprite pose) {
@@ -122,6 +176,7 @@ public final class WindowsRenderingTest {
     public static void main(String[] args) throws Exception {
         coordinates();
         pack();
+        EventQueue.invokeAndWait(WindowsRenderingTest::opacity);
         var desktop = GraphicsEnvironment.getLocalGraphicsEnvironment();
         var env = new WindowsEnvironment();
         env.init();

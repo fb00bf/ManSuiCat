@@ -27,11 +27,27 @@ Choose **Split** to give her a friend. Once the new pet lands, put both on the s
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/images/macos/actions-en-GB.png" alt="Pet menu showing all ten actions with Pet the cat highlighted"><br><strong>Pet menu · Actions</strong></td>
-    <td align="center" width="50%"><img src="docs/images/macos/tray-en-GB.png" alt="Mac menu bar controls with all six pet sizes"><br><strong>Menu bar · Pet size</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/appearance-en-GB.png" alt="Appearance menu with Normal at 100% and Liquid Glass selected at 80%"><br><strong>Pet menu · Appearance</strong></td>
   </tr>
 </table>
 
 If the menu opens in Chinese, choose **语言 → English** on a pet or the tray icon. All menus and action names switch together. The app remembers your choice across launches and supports 21 languages.
+
+## Appearance and opacity
+
+Right-click a pet and open **Appearance**. Click a look to switch to it, or scroll over its row with a mouse or trackpad to change opacity. Each step adjusts opacity by 5 percentage points, from 10% to 100%. Lower values let more of your desktop show through.
+
+Each pet remembers both levels until you quit. **Split** always creates a new pet in **Normal at 100%** and leaves the original unchanged.
+
+These Mac screenshots use the same pose and background. Compare the light along her bangs and the colors that show through her hair.
+
+**Normal** · Windows and macOS · 100% by default
+
+<img src="docs/images/macos/normal.png" width="100%" alt="Normal at 10%, 25%, 40%, 60%, 80% and 100% opacity against the same sunset">
+
+**Liquid Glass** · macOS 26 and later · 80% by default
+
+<img src="docs/images/macos/liquid-glass.png" width="100%" alt="Liquid Glass at 10%, 25%, 40%, 60%, 80% and 100% opacity with the sunset shining through her hair">
 
 ## In motion
 
@@ -67,6 +83,13 @@ See all ten menu actions and the split animation in the Mac build. **Crawl** ada
 - **Remove** dismisses one pet. **Quit** closes the app. Reopening the app or left-clicking the tray icon leaves existing pets alone.
 - **Multiple displays on Windows** are supported. Man Sui starts on the screen with your pointer. Drag her to another display to move her there. Roaming and following stay on the current display.
 
+<details>
+<summary>See the pet size controls in the Mac menu bar</summary>
+
+<img src="docs/images/macos/tray-en-GB.png" width="548" alt="See the pet size controls in the Mac menu bar">
+
+</details>
+
 ## Install
 
 **All three [v0.8.0 downloads](https://github.com/fb00bf/ManSuiCat/releases/tag/v0.8.0) include Java 17 and the character assets.** No system Java installation is needed.
@@ -79,7 +102,14 @@ See all ten menu actions and the split animation in the Mac build. **Crawl** ada
 
 Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
-### Install with Homebrew
+#<details>
+<summary>See the pet size controls in the Mac menu bar</summary>
+
+<img src="docs/images/macos/tray-en-GB.png" width="548" alt="See the pet size controls in the Mac menu bar">
+
+</details>
+
+## Install with Homebrew
 
 On Apple silicon Macs with [Homebrew](https://brew.sh/), run the following commands to install this repository’s [Cask](Casks/mansuicat.rb) and launch the app. If you previously installed manually, quit and move the old app out of Applications first to prevent a name conflict.
 
@@ -111,7 +141,7 @@ Use JDK 17. The [character frames and configuration](src/embedded) are included.
 
 ### macOS
 
-Install the Xcode Command Line Tools. From the repository root, build and run the tests, then quit any previous version before installing.
+Install the Xcode Command Line Tools. Building Liquid Glass requires the macOS 26 SDK or later. From the repository root, build and run the tests, then quit any previous version before installing.
 
 ```sh
 ./mac/build.sh

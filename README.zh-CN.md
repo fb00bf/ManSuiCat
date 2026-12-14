@@ -27,11 +27,27 @@
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/images/macos/actions-zh-CN.png" alt="满穗右键菜单展开十个动作，选中逗猫"><br><strong>右键穗穗 · 动作</strong></td>
-    <td align="center" width="50%"><img src="docs/images/macos/tray-zh-CN.png" alt="Mac 菜单栏图标的右键菜单，展开全局缩放选项"><br><strong>右键菜单栏图标 · 全局缩放</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/appearance-zh-CN.png" alt="外观子菜单中普通为 100%，当前选中液态玻璃 80%"><br><strong>右键穗穗 · 外观</strong></td>
   </tr>
 </table>
 
 右键穗穗、Mac 菜单栏图标或 Windows 托盘图标，选择 **语言**，就能在 21 种语言之间切换。菜单和动作名称会一起更新，重启后也会保留选择。
+
+## 外观与透明度
+
+右键穗穗，打开 **外观**。点击名称切换模式，把指针移到对应行上，用滚轮或触控板调节。数字越小，背景透得越多。每次调整 5 个百分点，最低 10%，最高 100%。
+
+每只穗穗都单独记住两种模式的数值，直到退出应用。**分化** 后，新穗穗从 **普通 100%** 开始，原来那只保持不变。
+
+下图在 Mac 上实拍。上下两排使用相同的姿势和背景，沿着发梢和脸颊看，最容易发现玻璃的高光和透色。
+
+**普通** · Windows 和 macOS，默认 100%
+
+<img src="docs/images/macos/normal.png" width="100%" alt="普通模式，同一背景下不透明度从左至右为 10%、25%、40%、60%、80% 和 100%">
+
+**液态玻璃** · macOS 26 及以上，默认 80%
+
+<img src="docs/images/macos/liquid-glass.png" width="100%" alt="液态玻璃模式，同一背景下不透明度为 10%、25%、40%、60%、80% 和 100%，头发透出晚霞的颜色">
 
 ## 动作图鉴
 
@@ -66,6 +82,13 @@
 - **全局缩放** 提供 20% 到 120% 六档。**全局上限** 可设为 1 至 20 只。调低上限会移除多出的穗穗，保留选中的一只。
 - **删除** 只移除选中的穗穗。**退出** 会关闭整个应用。已有穗穗时，重复启动或左键点击托盘图标不会增加数量。
 - **Windows 多屏** 用户可以把鼠标移到想让穗穗出现的屏幕，再打开应用。拖动可以换屏，自主活动和跟随鼠标都留在当前屏幕。
+
+<details>
+<summary>查看菜单栏的全局缩放选项</summary>
+
+<img src="docs/images/macos/tray-zh-CN.png" width="548" alt="查看菜单栏的全局缩放选项">
+
+</details>
 
 ## 下载安装
 
@@ -111,7 +134,7 @@ open -a ManSuiCat
 
 ### macOS
 
-安装 Xcode 命令行工具。在仓库根目录构建并测试，安装前先退出旧版。
+安装 Xcode 命令行工具。构建液态玻璃功能需要 macOS 26 或更高版本的 SDK。在仓库根目录构建并测试，安装前先退出旧版。
 
 ```sh
 ./mac/build.sh

@@ -52,6 +52,12 @@ clang=(/usr/bin/xcrun clang "-mmacosx-version-min=$minimum" -O2 -Wall -Wextra -f
 "${clang[@]}" -I"$java_home/include" -I"$java_home/include/darwin" -dynamiclib -framework AppKit -framework ApplicationServices \
     -install_name @rpath/libDockGeometry.dylib "$here/native/DockGeometry.m" -o "$lib"
 /usr/bin/codesign --force --sign - "$lib"
+if [[ "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -ge 26 ]]; then
+    "$here/build-glass.sh" "$contents/Frameworks/libManSuiGlass.dylib"
+elif [[ -n "${MANSUI_PACKAGE_JDK:-}" ]]; then
+    echo '打包需要 macOS 26 或更高版本的 SDK。' >&2
+    exit 1
+fi
 test_classpath="$stage/tests:$resources/java/ManSuiCat.jar:$resources/java/deps/*"
 "$java_home/bin/javac" --release 17 -encoding UTF-8 -cp "$test_classpath" -d "$stage/tests" \
     "$project"/src/test/java/*.java "$here"/tests/*.java

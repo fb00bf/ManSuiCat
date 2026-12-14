@@ -62,9 +62,18 @@ public final class PopulationTest {
         parent.setAnchor(new Point(x, area.getBottom()));
         group.add(parent);
         group.setLimit(2, parent);
+        parent.setAppearance(false, 35);
+        if (parent.supportsGlass()) parent.setAppearance(true, 55);
         require(group.split(parent), "Manual split should work with automatic births disabled");
         animate(group, parent);
         Mascot child = group.latest;
+        require(!child.isGlass() && child.opacity(false) == 100 && child.opacity(true) == 80,
+                "A new pet must start in Normal at full opacity with fresh glass settings");
+        child.setAppearance(false, 20);
+        require(parent.isGlass() == parent.supportsGlass() && parent.opacity(false) == 35
+                && (!parent.supportsGlass() || parent.opacity(true) == 55), "Split changed the parent's appearance");
+        parent.setAppearance(false, 100);
+        require(child.opacity(false) == 20 && !child.isGlass(), "Changing the parent affected the child");
         require(child != parent && child.getImageSet().equals(parent.getImageSet()), "Wrong split target");
         require(child.getAnchor().distance(parent.getAnchor()) < 40, "Did not start inside final split frame");
         require(!group.canAdd() && !group.split(parent), "Multiple births in same tick");
@@ -100,13 +109,17 @@ public final class PopulationTest {
         require(hangingBounds.y + survivor.getImage().getPadding().top() == 599, "Missing hanging contact");
         require(group.split(survivor), "Hanging split");
         animate(group, survivor);
+        require(!group.latest.isGlass() && group.latest.opacity(false) == 100, "Hanging split inherited appearance");
         require(group.latest.getAnchor().y == hangingBounds.getMaxY() - 1, "Incorrect hanging split origin");
         group.latest.dispose();
         settings.setProperty("Breeding", "true");
+        survivor.setAppearance(false, 45);
         survivor.setAnchor(new Point(250, 1169));
         survivor.setBehavior(app.getConfiguration("Neuron").buildBehavior("SplitIntoTwo"));
         for (int i = 0; i < 40; i++) survivor.tick();
         require(group.getCount() == 2, "Automatic birth was blocked below cap");
+        require(!group.latest.isGlass() && group.latest.opacity(false) == 100 && survivor.opacity(false) == 45,
+                "Automatic birth must start in Normal and preserve the parent's opacity");
         survivor.setBehavior(app.getConfiguration("Neuron").buildBehavior("SplitIntoTwo"));
         for (int i = 0; i < 40; i++) survivor.tick();
         require(group.getCount() == 2, "Automatic birth exceeded cap");

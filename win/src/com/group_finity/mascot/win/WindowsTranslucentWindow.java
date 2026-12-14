@@ -24,6 +24,7 @@ final class WindowsTranslucentWindow implements TranslucentWindow {
     private final AtomicReference<Frame> pending = new AtomicReference<>();
     private volatile boolean disposed;
     private Sprite sprite;
+    private AlphaComposite paint = AlphaComposite.Src;
 
     WindowsTranslucentWindow() {
         // AWT owns the layered window and scales its backing surface for the
@@ -37,7 +38,7 @@ final class WindowsTranslucentWindow implements TranslucentWindow {
                 var g = (Graphics2D) graphics.create();
                 try {
                     // Replace transparent pixels too, so the previous pose leaves no hit area.
-                    g.setComposite(AlphaComposite.Src);
+                    g.setComposite(paint);
                     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                             RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                     g.drawImage(sprite.pixels(), 0, 0, getWidth(), getHeight(), null);
@@ -63,6 +64,17 @@ final class WindowsTranslucentWindow implements TranslucentWindow {
             return;
         }
         TranslucentWindow.super.present(frame.bounds(), frame.image());
+    }
+
+    @Override public void setAppearance(boolean glass, int opacity) {
+        if (disposed || glass) return;
+        if (!EventQueue.isDispatchThread()) {
+            EventQueue.invokeLater(() -> setAppearance(false, opacity));
+            return;
+        }
+        // Keep the shared sprite unchanged. SRC replaces the previous frame, including its alpha.
+        paint = AlphaComposite.Src.derive(opacity / 100f);
+        updateImage();
     }
 
     @Override public Component asComponent() { return window; }

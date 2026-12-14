@@ -37,6 +37,7 @@ file="ManSuiCat-$version-macos-arm64.zip"
 unpacked="$stage/unpacked/ManSuiCat.app"
 /usr/bin/codesign --verify --deep --strict "$unpacked"
 "$unpacked/Contents/Resources/runtime/bin/java" --version
-"$here/test-motion.sh" "$unpacked"
+test -s "$unpacked/Contents/Frameworks/libManSuiGlass.dylib"
+MANSUI_REQUIRE_GLASS=true "$here/test-motion.sh" "$unpacked"
 mv -f -- "$stage/$file" "$release/$file"
 /usr/bin/shasum -a 256 "$release/$file"

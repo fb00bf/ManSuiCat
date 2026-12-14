@@ -2,6 +2,12 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README.md)
 
+## 0.9.0
+
+- Right-click a pet and choose **Appearance**. Scroll over **Normal** on Windows or macOS, or **Liquid Glass** on macOS 26 and later, to change opacity from 10% to 100% in 5-point steps.
+- Each pet remembers separate opacity levels for both looks during the session. **Split** always gives you a new pet in Normal at 100% and leaves the original unchanged.
+- Fixed flickering highlights and brief transparent gaps when moving between menu items on macOS.
+
 ## 0.8.0
 
 - The Windows installer lets you choose a folder and remembers it for updates. The desktop pet now renders at high DPI and stays above the taskbar.
