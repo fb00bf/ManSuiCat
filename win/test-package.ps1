@@ -22,6 +22,12 @@ using System.Runtime.InteropServices;
 public static class PetWindows {
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
     private static extern int GetLongPathName(string path, StringBuilder dest, int len);
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    private static extern int GetShortPathName(string path, StringBuilder dest, int len);
+    public static string ShortPath(string path) {
+        var result = new StringBuilder(32768);
+        return GetShortPathName(path, result, result.Capacity) > 0 ? result.ToString() : path;
+    }
     public static string LongPath(string path) {
         var result = new StringBuilder(32768);
         return GetLongPathName(path, result, result.Capacity) > 0 ? result.ToString() : path;
@@ -82,10 +88,12 @@ function Test-PetLauncher([string]$Root) {
                 }
                 if ($env:GITHUB_ACTIONS -eq 'true') {
                     Get-Process -Name javaw -ErrorAction SilentlyContinue | Format-List Id,Path,MainWindowTitle | Out-Host
-                    Push-Location (Join-Path $Root 'app\pack')
+                    $testRoot = [PetWindows]::ShortPath($Root)
+                    Write-Host "Testing runtime from $testRoot"
+                    Push-Location (Join-Path $testRoot 'app\pack')
                     try {
-                        $diagnostic = Start-Process -FilePath (Join-Path $Root 'runtime\bin\java.exe') -ArgumentList '-cp "..\ManSuiCat.jar;..\deps\*" com.group_finity.mascot.Main' -NoNewWindow -PassThru
-                        if (!$diagnostic.WaitForExit(5000)) { $diagnostic.Kill() }
+                        $diagnostic = Start-Process -FilePath (Join-Path $testRoot 'runtime\bin\java.exe') -ArgumentList '-cp "..\ManSuiCat.jar;..\deps\*" com.group_finity.mascot.Main' -NoNewWindow -PassThru
+                        if (!$diagnostic.WaitForExit(6000)) { $diagnostic.Kill() } else { Write-Host "Exit code $($diagnostic.ExitCode)" }
                     } finally { Pop-Location }
                 }
                 throw "No visible pet in $Root"
