@@ -102,14 +102,7 @@ See all ten menu actions and the split animation in the Mac build. **Crawl** ada
 
 Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
-#<details>
-<summary>See the pet size controls in the Mac menu bar</summary>
-
-<img src="docs/images/macos/tray-en-GB.png" width="548" alt="See the pet size controls in the Mac menu bar">
-
-</details>
-
-## Install with Homebrew
+### Install with Homebrew
 
 On Apple silicon Macs with [Homebrew](https://brew.sh/), run the following commands to install this repository’s [Cask](Casks/mansuicat.rb) and launch the app. If you previously installed manually, quit and move the old app out of Applications first to prevent a name conflict.
 
