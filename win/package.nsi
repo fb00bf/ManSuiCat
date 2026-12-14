@@ -24,10 +24,9 @@ Section
     GetFullPathName /SHORT $0 "$EXEDIR"
     StrCmp $0 "" 0 +2
     StrCpy $0 "$EXEDIR"
-    ClearErrors
     SetOutPath "$0\app\pack"
     IfErrors failed
-    Exec '"$0\runtime\bin\javaw.exe" "-Djava.home=$0\runtime" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
+    Exec '"$0\runtime\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
     IfErrors failed
     SetErrorLevel 0
     Goto done

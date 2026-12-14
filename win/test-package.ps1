@@ -116,7 +116,7 @@ function Test-PetLauncher([string]$Root) {
     }
 }
 
-$temp = Join-Path $env:TEMP ("ManSuiCat " + [char]0x6EE1 + [char]0x7A57 + " " + [guid]::NewGuid())
+$temp = Join-Path $env:TEMP ("ManSuiCat Test " + [guid]::NewGuid())
 $uninstall = Join-Path $install 'Uninstall.exe'
 try {
     Expand-Archive -LiteralPath $zip[0].FullName -DestinationPath $temp
