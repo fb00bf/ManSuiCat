@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v0.8.0</a> · <a href="CHANGELOG.md">Changelog</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v0.9.0</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
 </p>
 
 ## Meet Man Sui
@@ -92,15 +92,15 @@ See all ten menu actions and the split animation in the Mac build. **Crawl** ada
 
 ## Install
 
-**All three [v0.8.0 downloads](https://github.com/fb00bf/ManSuiCat/releases/tag/v0.8.0) include Java 17 and the character assets.** No system Java installation is needed.
+**All three [v0.9.0 downloads](https://github.com/fb00bf/ManSuiCat/releases/tag/v0.9.0) include Java 17 and the character assets.** No system Java installation is needed.
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows x64 | [EXE installer · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-setup.exe) | Choose an install folder, then open ManSuiCat from Start |
-| Windows x64 | [Portable ZIP · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-portable.zip) | Extract the entire folder, then double-click `ManSuiCat.exe` |
-| Apple silicon · macOS 11+ | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-macos-arm64.zip) | Unzip and drag `ManSuiCat.app` to Applications |
+| Windows x64 | [EXE installer · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-setup.exe) | Choose an install folder, then open ManSuiCat from Start |
+| Windows x64 | [Portable ZIP · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-portable.zip) | Extract the entire folder, then double-click `ManSuiCat.exe` |
+| Apple silicon · macOS 11+ | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-macos-arm64.zip) | Unzip and drag `ManSuiCat.app` to Applications |
 
-Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
 ### Install with Homebrew
 

@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v0.8.0</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v0.9.0</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
 </p>
 
 ## 和穗穗玩
@@ -92,15 +92,15 @@
 
 ## 下载安装
 
-**[v0.8.0](https://github.com/fb00bf/ManSuiCat/releases/tag/v0.8.0) 的三个版本都自带 Java 17 和角色素材。** 没装过 Java 也能直接使用。
+**[v0.9.0](https://github.com/fb00bf/ManSuiCat/releases/tag/v0.9.0) 的三个版本都自带 Java 17 和角色素材。** 没装过 Java 也能直接使用。
 
 | 系统 | 下载 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | [EXE 安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-setup.exe) | 选择安装目录，安装后从开始菜单打开 |
-| Windows x64 | [ZIP 免安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-windows-x64-portable.zip) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
-| macOS 11 及以上 · Apple 芯片 | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/ManSuiCat-0.8.0-macos-arm64.zip) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
+| Windows x64 | [EXE 安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-setup.exe) | 选择安装目录，安装后从开始菜单打开 |
+| Windows x64 | [ZIP 免安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-windows-x64-portable.zip) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
+| macOS 11 及以上 · Apple 芯片 | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/ManSuiCat-0.9.0-macos-arm64.zip) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
 
-Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v0.8.0/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v0.9.0/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
 ### 通过 Homebrew 安装
 
