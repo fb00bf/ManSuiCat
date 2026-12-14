@@ -26,8 +26,13 @@ try {
     if ($LASTEXITCODE) { throw 'Test compilation failed.' }
     foreach ($test in $tests) {
         Write-Host "Running $test"
-        & java '-Dmansui.data.dir=.' '-Djava.util.logging.config.file=conf/logging.properties' "-Dmansui.test.live=$($Live.IsPresent)" -cp $classpath $test
-        if ($LASTEXITCODE) { throw "Failed $test" }
+        $output = & java '-Dmansui.data.dir=.' '-Djava.util.logging.config.file=conf/logging.properties' "-Dmansui.test.live=$($Live.IsPresent)" -cp $classpath $test 2>&1
+        $output | Out-Host
+        if ($LASTEXITCODE) {
+            $detail = $output | Select-String -Pattern 'Exception|Error|Caused by' | Select-Object -First 4
+            if ($env:GITHUB_ACTIONS -eq 'true') { Write-Host "::error title=${test}::$($detail -join ' ')" }
+            throw "Failed $test"
+        }
     }
 } finally {
     Pop-Location

@@ -27,8 +27,24 @@ jobs:
         run: |
           $env:JAVA_HOME = $env:JAVA_HOME_17_X64
           $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
-          .\win\run.ps1 -BuildOnly
+          try { .\win\run.ps1 -BuildOnly }
+          catch {
+            Write-Host "::error title=Windows build::$($_.Exception.Message)"
+            throw
+          }
+      - name: Check motion, displays and menus
+        if: github.event_name != 'release'
+        shell: pwsh
+        run: |
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
           .\win\test-motion.ps1
+      - name: Package installer and portable ZIP
+        if: github.event_name != 'release'
+        shell: pwsh
+        run: |
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
           if (!(Get-Command makensis -ErrorAction SilentlyContinue)) {
             choco install nsis -y --no-progress
             $env:PATH += ";${env:ProgramFiles(x86)}\NSIS"
@@ -42,7 +58,12 @@ jobs:
         run: gh release download $env:TAG --pattern "*-windows-x64-*" --dir dist/release
       - name: Check both editions without system Java
         shell: pwsh
-        run: .\win\test-package.ps1
+        run: |
+          try { .\win\test-package.ps1 }
+          catch {
+            Write-Host "::error title=Windows package verification::$($_.Exception.Message)"
+            throw
+          }
 
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && github.ref_type == 'tag'
