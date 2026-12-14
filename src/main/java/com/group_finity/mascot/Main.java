@@ -30,7 +30,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 public final class Main {
     public static final String NAME = "ManSuiCat";
-    public static final String VERSION = "0.9.0";
+    public static final String VERSION = "1.0.0";
     private static final String PACK = "Neuron";
     private static final Logger log = Logger.getLogger(Main.class.getName());
     private static final Main instance = new Main();
@@ -193,6 +193,7 @@ public final class Main {
         try {
             languageBundle = language(tag);
             properties.setProperty("Language", tag);
+            EventQueue.invokeLater(com.group_finity.mascot.settings.SettingsWindow::languageChanged);
             updateConfigFile();
         } catch (IOException ex) {
             log.log(Level.WARNING, "Cannot load language " + tag, ex);

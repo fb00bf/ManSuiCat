@@ -4,6 +4,7 @@ import com.group_finity.mascot.Main;
 import com.group_finity.mascot.Manager;
 import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.PetAction;
+import com.group_finity.mascot.settings.SettingsWindow;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.EnumMap;
@@ -98,12 +99,13 @@ public final class PetMenu extends JDialog {
         body.setFocusable(true);
         setContentPane(body);
         JButton remove = new JButton(text("remove"));
+        JButton settings = new JButton(text("settings"));
         JButton quit = new JButton(text("quit"));
         var fm = getFontMetrics(menuFont);
         menuWidth = Math.max(204, Math.max(fm.stringWidth(text("scale")) + 96,
                 fm.stringWidth(text("limit")) + fm.stringWidth(text("unit")) + 106));
         menuWidth = Math.max(menuWidth, fm.stringWidth(text("language")) + fm.stringWidth(MenuText.name(tag)) + 62);
-        for (var item : new AbstractButton[]{split, remove, actions, appearance, follow, language, quit}) {
+        for (var item : new AbstractButton[]{split, remove, actions, appearance, follow, language, settings, quit}) {
             menuWidth = Math.max(menuWidth, fm.stringWidth(item.getText()) + 52);
         }
         split.addActionListener(e -> {
@@ -114,6 +116,10 @@ public final class PetMenu extends JDialog {
         remove.addActionListener(e -> {
             dispose();
             if (attached()) pet.dispose();
+        });
+        settings.addActionListener(e -> {
+            dispose();
+            SettingsWindow.open();
         });
         quit.addActionListener(e -> {
             dispose();
@@ -139,6 +145,7 @@ public final class PetMenu extends JDialog {
         body.add(limitRow());
         body.add(divider());
         body.add(row(language));
+        body.add(row(settings));
         body.add(row(quit));
         showLimit(manager.getLimit());
         updateActions();

@@ -73,7 +73,7 @@ cp -- "$here/ManSuiCat" "$resources/launch.sh"
 
 if [[ -n "${MANSUI_PACKAGE_JDK:-}" ]]; then
     "$java_home/bin/jlink" --output "$resources/runtime" --strip-debug --no-header-files --no-man-pages \
-        --compress=2 --add-modules java.desktop,java.logging,java.scripting,jdk.dynalink,jdk.unsupported
+        --compress=2 --add-modules java.desktop,java.logging,java.scripting,jdk.dynalink,jdk.unsupported,jdk.crypto.ec
     cp -- "$java_home"/{LICENSE,ADDITIONAL_LICENSE_INFO,ASSEMBLY_EXCEPTION,version.txt} "$resources/runtime/"
     "$resources/runtime/bin/java" -cp "$test_classpath" NashornCompatibility
     "$resources/runtime/bin/java" -Dmansui.dock.library="$lib" -cp "$test_classpath" org.mansui.macos.DisplayWorkAreaTest

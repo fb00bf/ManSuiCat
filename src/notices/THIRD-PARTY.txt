@@ -6,6 +6,10 @@ artwork listed below retain their respective copyrights and license terms.
 
 Desktop mascot engine and resources
 -----------------------------------
+We thank the Neuro desktop pet team for the code in Neurolings.jar,
+Bilibili creator 乐观者之说 for granting permission for this adaptation,
+and artist 杂食咸鱼 for the character artwork.
+
 ManSuiCat adapts the engine recovered from Neurolings.jar. Credits go to Yuki
 Yamada of Group Finity, the Shimeji-ee Group, Kilkakon, TigerHix and the other
 contributors credited in SHIMEJI-LICENSE.txt and the original readme.txt.

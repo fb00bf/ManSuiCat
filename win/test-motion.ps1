@@ -10,6 +10,8 @@ $tests = @(
     'NashornCompatibility',
     'com.group_finity.mascot.PlatformTraversalTest',
     'com.group_finity.mascot.PopulationTest',
+    'com.group_finity.mascot.settings.LoginItemTest',
+    'com.group_finity.mascot.settings.ReleaseClientTest',
     'com.group_finity.mascot.FollowMouseTest',
     'com.group_finity.mascot.CompanionActionsTest',
     'com.group_finity.mascot.PetActionTest',

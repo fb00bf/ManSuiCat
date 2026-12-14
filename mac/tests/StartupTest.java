@@ -88,7 +88,8 @@ public final class StartupTest {
                 for (var listener : icon.getMouseListeners()) listener.mouseReleased(event);
                 var tray = Arrays.stream(Window.getWindows()).filter(w -> w instanceof PetMenu && w.isShowing())
                         .map(PetMenu.class::cast).findFirst().orElseThrow();
-                if (tray.getContentPane().getComponentCount() != 5 || PetMenu.isOpenFor(original)) {
+                if (tray.getContentPane().getComponentCount() != 6 || button(tray, "Settings") == null
+                        || PetMenu.isOpenFor(original)) {
                     throw new AssertionError("Unexpected tray controls or paused pet");
                 }
                 button(tray, MenuText.get("en-GB", "language")).doClick(0);
@@ -107,7 +108,8 @@ public final class StartupTest {
             }
             EventQueue.invokeAndWait(() -> {
                 var menu = new PetMenu(new JPanel(), original, manager);
-                if (button(menu, "语言") == null || button(menu, "动作") == null || button(menu, "退出") == null) {
+                if (button(menu, "语言") == null || button(menu, "动作") == null
+                        || button(menu, "设置") == null || button(menu, "退出") == null) {
                     throw new AssertionError("Tray language did not update the pet menu");
                 }
                 System.out.println("Single instance, tray, language persistence and pet menu passed. Testing exit.");

@@ -22,6 +22,8 @@ test_java=("$runtime/bin/java" -Dapple.awt.UIElement=true -Djava.util.logging.co
     -Dmansui.dock.library="$contents/Frameworks/libDockGeometry.dylib" -cp "$classpath")
 "${test_java[@]}" com.group_finity.mascot.PlatformTraversalTest
 "${test_java[@]}" com.group_finity.mascot.PopulationTest
+"${test_java[@]}" com.group_finity.mascot.settings.LoginItemTest
+"${test_java[@]}" com.group_finity.mascot.settings.ReleaseClientTest
 "${test_java[@]}" com.group_finity.mascot.FollowMouseTest
 "${test_java[@]}" com.group_finity.mascot.CompanionActionsTest
 "${test_java[@]}" com.group_finity.mascot.PetActionTest

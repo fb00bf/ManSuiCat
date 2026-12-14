@@ -33,6 +33,18 @@
 
 右键穗穗、Mac 菜单栏图标或 Windows 托盘图标，选择 **语言**，就能在 21 种语言之间切换。菜单和动作名称会一起更新，重启后也会保留选择。
 
+## 设置
+
+右键穗穗，选择「语言」下方的 **设置**。也可以从 Windows 托盘或 Mac 菜单栏图标打开。关闭设置后，穗穗会继续活动。
+
+<p align="center">
+  <img src="docs/images/macos/settings-zh-CN.png" width="480" alt="满穗设置窗口，开机自启动处于关闭状态，当前版本 v1.0.0，右侧为检查更新按钮">
+</p>
+
+- **系统控制**　开机自启动默认关闭。开启后，下次登录当前账户时，穗穗会自动出现。移动或移除应用前，请先关闭该选项。
+- **版本与更新**　点「检查更新」才会连接 GitHub。发现新版本后，点击更新会先下载并核对 SHA-256。Mac 版会替换应用并重启，Windows 安装版会打开安装向导，免安装版会打开下载目录，解压 ZIP 后即可使用。
+- **从旧版升级**　v0.9.0 及以前的版本请先通过下方安装包或 Homebrew 升级。通过 Homebrew 安装的用户建议继续用 Homebrew 更新，以便同步版本记录。
+
 ## 外观与透明度
 
 右键穗穗，打开 **外观**。点击名称切换模式，把指针移到对应行上，用滚轮或触控板调节。数字越小，背景透得越多。每次调整 5 个百分点，最低 10%，最高 100%。
@@ -125,7 +137,7 @@ open -a ManSuiCat
 
 </details>
 
-## 开发与致谢
+## 开发
 
 [后续计划](docs/roadmap.md) · [打包流程](docs/packaging.md) · [Windows 构建说明](win/README.md)
 
@@ -163,4 +175,14 @@ open /Applications/ManSuiCat.app
 
 [公共引擎](src/README.md)负责动画、菜单和移动。[mac](mac) 和 [win](win) 分别实现两端的窗口和边界检测。[Pack.java](src/build/Pack.java) 选取满穗的 54 张动作帧和对应 XML。[Icons.java](src/build/Icons.java) 使用同一张头像生成托盘图片和 Windows 图标。
 
-本项目使用 CFR 0.152 从原版 Neurolings.jar 还原引擎并进行修改。感谢 Group Finity 的 Yuki Yamada、[Kilkakon](https://kilkakon.com/shimeji/) 和 Shimeji-ee 贡献者。原引擎许可与署名见 [SHIMEJI-LICENSE.txt](src/SHIMEJI-LICENSE.txt)。新增的独立代码使用 [MIT 许可](LICENSE)。角色素材、应用图标与第三方依赖分别保留各自权利，详见[第三方许可与署名](src/notices/THIRD-PARTY.txt)。
+## 致谢
+
+| 贡献者 | 致谢 |
+| --- | --- |
+| **Neuro 桌宠团队** | 感谢团队提供的桌宠引擎代码，ManSuiCat 在此基础上继续开发。 |
+| **乐观者之说** | 感谢这位 B 站 UP 主授予本项目二次创作许可。[在 B 站搜索《点击领取满穗桌宠》](https://search.bilibili.com/all?keyword=点击领取满穗桌宠) |
+| **杂食咸鱼** | 感谢画师为满穗绘制的角色美术。 |
+
+也感谢 Group Finity 的 Yuki Yamada、[Kilkakon](https://kilkakon.com/shimeji/) 和 Shimeji-ee 的贡献者。
+
+项目使用 CFR 0.152 从 Neurolings.jar 还原引擎并进行修改。参见[原引擎许可与署名](src/SHIMEJI-LICENSE.txt)和[第三方许可](src/notices/THIRD-PARTY.txt)。[MIT 许可](LICENSE)适用于独立新增的代码，角色素材与应用图标的权利归各自权利人所有。

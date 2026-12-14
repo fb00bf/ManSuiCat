@@ -4,7 +4,7 @@
 
 ## 已发布
 
-v0.9.0 提供自带 Java 17 的 Windows x64 安装版和免安装版，以及 Apple 芯片 Mac 的 ZIP 和项目自有 Homebrew Cask。Mac 在本机打包和验证。Windows 优先使用 GitHub Actions，含排队在内最多等 20 分钟。超时后立即通知维护者，转到 Windows 实机验证。详见[打包流程](packaging.md)。
+v1.0.0 新增设置窗口、开机自启动与手动检查更新。项目提供自带 Java 17 的 Windows x64 安装版和免安装版，以及 Apple 芯片 Mac 的 ZIP 和项目自有 Homebrew Cask。Mac 在本机打包和验证。Windows 优先使用 GitHub Actions，含排队在内最多等 20 分钟。超时后立即通知维护者，转到 Windows 实机验证。详见[打包流程](packaging.md)。
 
 ## 桌面体验
 

@@ -58,6 +58,7 @@ SectionEnd
 !include "x64.nsh"
 !define APPDIR "$LOCALAPPDATA\Programs\ManSuiCat"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ManSuiCat"
+!define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 Var OldDir
 VIAddVersionKey "FileDescription" "ManSuiCat Setup"
 OutFile "ManSuiCatInstaller.exe"
@@ -172,6 +173,14 @@ Section
     ; Keep the previous installation intact until its replacement is ready.
     ${If} $OldDir != ""
     ${AndIf} $OldDir != $INSTDIR
+        ; Preserve an existing opt-in when the user moves this installation.
+        SetRegView 64
+        ReadRegStr $0 HKCU "${RUN_KEY}" "ManSuiCat"
+        ${If} $0 == '"$OldDir\ManSuiCat.exe"'
+            WriteRegStr HKCU "${RUN_KEY}" "ManSuiCat" '"$INSTDIR\ManSuiCat.exe"'
+        ${EndIf}
+        SetRegView 32
+        ClearErrors
         !insertmacro RemovePackage
     ${EndIf}
     Goto done
@@ -189,6 +198,14 @@ Section "Uninstall"
         Abort
     ${EndIf}
     Delete "$SMPROGRAMS\ManSuiCat.lnk"
+    ; A portable copy can have its own registration. Never remove that entry.
+    SetRegView 64
+    ReadRegStr $0 HKCU "${RUN_KEY}" "ManSuiCat"
+    ${If} $0 == '"$OldDir\ManSuiCat.exe"'
+        DeleteRegValue HKCU "${RUN_KEY}" "ManSuiCat"
+    ${EndIf}
+    SetRegView 32
+    ClearErrors
     DeleteRegKey HKCU "${KEY}"
     !insertmacro RemovePackage
 SectionEnd

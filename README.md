@@ -33,6 +33,18 @@ Choose **Split** to give her a friend. Once the new pet lands, put both on the s
 
 If the menu opens in Chinese, choose **语言 → English** on a pet or the tray icon. All menus and action names switch together. The app remembers your choice across launches and supports 21 languages.
 
+## Settings
+
+Right-click a pet and choose **Settings** below **Language**. You can also open it from the Windows tray or the Mac menu bar. Closing Settings leaves your pets on the desktop.
+
+<p align="center">
+  <img src="docs/images/macos/settings-en-GB.png" width="480" alt="ManSuiCat settings with Launch at login off, version 1.0.0 and a Check for updates button">
+</p>
+
+- **System** · Launch at login is off by default. Turn it on to start ManSuiCat the next time you sign in to this account. Turn it off before moving or removing the app.
+- **Version &amp; updates** · Select **Check for updates** to contact GitHub. If you choose to update, ManSuiCat verifies the download against the release SHA-256 checksum. The Mac app replaces itself and restarts. Windows opens the setup wizard or, for portable copies, the folder containing the ZIP to extract.
+- **Upgrading from v0.9.0 or earlier** · Use the downloads below or Homebrew for this first upgrade. For Homebrew installations, keep using Homebrew to keep the recorded version in sync.
+
 ## Appearance and opacity
 
 Right-click a pet and open **Appearance**. Click a look to switch to it, or scroll over its row with a mouse or trackpad to change opacity. Each step adjusts opacity by 5 percentage points, from 10% to 100%. Lower values let more of your desktop show through.
@@ -125,7 +137,7 @@ Choose **Quit** from the pet menu first. Normal removal keeps preferences.
 
 </details>
 
-## Development and credits
+## Development
 
 [Roadmap](docs/roadmap.md) · [Packaging](docs/packaging.md) · [Windows build notes](win/README.md)
 
@@ -163,4 +175,14 @@ Use `-BuildOnly` to compile without launching. See the [Windows build notes](win
 
 The [shared engine](src/README.md) handles animation, menus and movement. [mac](mac) and [win](win) implement platform windows and geometry. [Pack.java](src/build/Pack.java) selects the 54 Man Sui frames and matching XML. [Icons.java](src/build/Icons.java) prepares the tray image and Windows icon from a shared source.
 
-The engine was adapted from the original Neurolings.jar using CFR 0.152. Thanks to Yuki Yamada of Group Finity, [Kilkakon](https://kilkakon.com/shimeji/) and the Shimeji-ee contributors. See the [engine license](src/SHIMEJI-LICENSE.txt) and the [MIT license for independent additions](LICENSE). The character artwork, app icon and third-party dependencies have separate rights. See the [third-party notices and credits](src/notices/THIRD-PARTY.txt).
+## Acknowledgments
+
+| Contributor | Contribution |
+| --- | --- |
+| **Neuro desktop pet team** | The desktop companion code that ManSuiCat builds on. |
+| **乐观者之说** | The Bilibili creator who gave us permission to make this adaptation. [Find the original video on Bilibili](https://search.bilibili.com/all?keyword=点击领取满穗桌宠) |
+| **杂食咸鱼** | The artist behind Man Sui’s character illustrations. |
+
+We also thank Yuki Yamada of Group Finity, [Kilkakon](https://kilkakon.com/shimeji/) and the Shimeji-ee contributors.
+
+We adapted the engine from Neurolings.jar using CFR 0.152. See the [engine license](src/SHIMEJI-LICENSE.txt) and [third-party notices](src/notices/THIRD-PARTY.txt). The [MIT license](LICENSE) applies to independent code additions. The character art and app icon remain with their respective rights holders.

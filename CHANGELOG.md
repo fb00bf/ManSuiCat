@@ -2,6 +2,14 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README.md)
 
+## 1.0.0
+
+- Open Settings below Language from a pet or the tray. The window supports all 21 menu languages.
+- Launch at login is optional and off by default.
+- Check for updates on demand. ManSuiCat verifies downloads with SHA-256. Mac restarts with the new app, Windows setup opens an installer, and portable Windows users get a ZIP to extract.
+- For the first upgrade from v0.9.0 or earlier, download this release or use Homebrew.
+- Thanks to the Neuro desktop pet team for the code, 乐观者之说 for permission to adapt the work, and 杂食咸鱼 for the illustrations.
+
 ## 0.9.0
 
 - Right-click a pet and choose **Appearance**. Scroll over **Normal** on Windows or macOS, or **Liquid Glass** on macOS 26 and later, to change opacity from 10% to 100% in 5-point steps.
