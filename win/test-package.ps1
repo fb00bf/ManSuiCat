@@ -20,6 +20,12 @@ using System;
 using System.Text;
 using System.Runtime.InteropServices;
 public static class PetWindows {
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    private static extern int GetLongPathName(string path, StringBuilder dest, int len);
+    public static string LongPath(string path) {
+        var result = new StringBuilder(32768);
+        return GetLongPathName(path, result, result.Capacity) > 0 ? result.ToString() : path;
+    }
     private delegate bool Visitor(IntPtr window, IntPtr arg);
     [DllImport("user32.dll")] static extern bool EnumWindows(Visitor callback, IntPtr arg);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr handle);
@@ -44,8 +50,8 @@ public static class PetWindows {
 '@
 
 function Get-PetProcess([string]$Root) {
-    $binary = Join-Path $Root 'runtime\bin\javaw.exe'
-    Get-Process -Name javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $binary }
+    $binary = [PetWindows]::LongPath((Join-Path $Root 'runtime\bin\javaw.exe'))
+    Get-Process -Name javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and [PetWindows]::LongPath($_.Path) -eq $binary }
 }
 
 function Start-PetLauncher([string]$Root) {
@@ -69,7 +75,21 @@ function Test-PetLauncher([string]$Root) {
             Start-Sleep -Milliseconds 250
             $processes = @(Get-PetProcess $Root)
             if ($processes.Count -eq 1 -and [PetWindows]::Visible($processes[0].Id)) { break }
-            if ([DateTime]::UtcNow -gt $timeout) { throw "No visible pet in $Root" }
+            if ([DateTime]::UtcNow -gt $timeout) {
+                Write-Host "Matching Java processes: $($processes.Count), lock file: $(Test-Path (Join-Path $state 'ManSuiCat.lock'))"
+                foreach ($candidate in $processes) {
+                    Write-Host "Window: $($candidate.MainWindowTitle) ($($candidate.Id))"
+                }
+                if ($env:GITHUB_ACTIONS -eq 'true') {
+                    Get-Process -Name javaw -ErrorAction SilentlyContinue | Format-List Id,Path,MainWindowTitle | Out-Host
+                    Push-Location (Join-Path $Root 'app\pack')
+                    try {
+                        $diagnostic = Start-Process -FilePath (Join-Path $Root 'runtime\bin\java.exe') -ArgumentList '-cp "..\ManSuiCat.jar;..\deps\*" com.group_finity.mascot.Main' -NoNewWindow -PassThru
+                        if (!$diagnostic.WaitForExit(5000)) { $diagnostic.Kill() }
+                    } finally { Pop-Location }
+                }
+                throw "No visible pet in $Root"
+            }
         } while ($true)
         if (!(Test-Path (Join-Path $state 'ManSuiCat.lock'))) { throw 'Unexpected state directory.' }
         Start-PetLauncher $Root
