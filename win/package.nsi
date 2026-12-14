@@ -19,9 +19,14 @@ AutoCloseWindow true
 Section
     IfFileExists "$EXEDIR\app\pack\conf\settings.properties" 0 failed
     IfFileExists "$EXEDIR\app\ManSuiCat.jar" 0 failed
-    SetOutPath "$EXEDIR\app\pack"
+    ; Java 17's Windows launcher resolves java.dll using the active ANSI code
+    ; page. A short path also works with CJK folders on an English Windows host.
+    GetFullPathName /SHORT $0 "$EXEDIR"
+    StrCmp $0 "" 0 +2
+    StrCpy $0 "$EXEDIR"
+    SetOutPath "$0\app\pack"
     IfErrors failed
-    Exec '"$EXEDIR\runtime\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
+    Exec '"$0\runtime\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
     IfErrors failed
     SetErrorLevel 0
     Goto done
