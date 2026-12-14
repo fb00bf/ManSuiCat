@@ -23,10 +23,12 @@ Section
     IfErrors failed
     Exec '"$EXEDIR\runtime\bin\javaw.exe" -cp "${CLASSPATH}" com.group_finity.mascot.Main'
     IfErrors failed
-    Quit
+    SetErrorLevel 0
+    Goto done
 failed:
     MessageBox MB_ICONSTOP "Cannot start ManSuiCat. Please extract the entire ZIP or reinstall the app."
     SetErrorLevel 1
+done:
 SectionEnd
 
 !else
