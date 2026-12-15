@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v1.0.0</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v1.0.1</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.0/ManSuiCat-1.0.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.0/ManSuiCat-1.0.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.0/ManSuiCat-1.0.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
 </p>
 
 ## 和穗穗玩
@@ -38,10 +38,10 @@
 右键穗穗，选择「语言」下方的 **设置**。也可以从 Windows 托盘或 Mac 菜单栏图标打开。关闭设置后，穗穗会继续活动。
 
 <p align="center">
-  <img src="docs/images/macos/settings-zh-CN.png" width="480" alt="满穗设置窗口，开机自启动处于关闭状态，当前版本 v1.0.0，右侧为检查更新按钮">
+  <img src="docs/images/macos/settings-zh-CN.png" width="480" alt="满穗设置窗口，开机自启动处于开启状态，当前版本 v1.0.1，右侧为检查更新按钮">
 </p>
 
-- **系统控制**　开机自启动默认关闭。开启后，下次登录当前账户时，穗穗会自动出现。移动或移除应用前，请先关闭该选项。
+- **系统控制**　开机自启动默认关闭。开启后，下次登录当前账户时，穗穗会自动出现。在 macOS 13 及以上系统中，可在「系统设置 → 通用 → 登录项 → 登录时打开」看到 **ManSuiCat**。从系统设置切回满穗时，开关会同步刷新。移动或移除应用前，请先关闭该选项。
 - **版本与更新**　点「检查更新」才会连接 GitHub。发现新版本后，点击更新会先下载并核对 SHA-256。Mac 版会替换应用并重启，Windows 安装版会打开安装向导，免安装版会打开下载目录，解压 ZIP 后即可使用。
 - **从旧版升级**　v0.9.0 及以前的版本请先通过下方安装包或 Homebrew 升级。通过 Homebrew 安装的用户建议继续用 Homebrew 更新，以便同步版本记录。
 
@@ -104,15 +104,15 @@
 
 ## 下载安装
 
-**[v1.0.0](https://github.com/fb00bf/ManSuiCat/releases/tag/v1.0.0) 的三个版本都自带 Java 17 和角色素材。** 没装过 Java 也能直接使用。
+**[v1.0.1](https://github.com/fb00bf/ManSuiCat/releases/tag/v1.0.1) 的三个版本都自带 Java 17 和角色素材。** 没装过 Java 也能直接使用。
 
 | 系统 | 下载 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | [EXE 安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.0/ManSuiCat-1.0.0-windows-x64-setup.exe) | 选择安装目录，安装后从开始菜单打开 |
-| Windows x64 | [ZIP 免安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.0/ManSuiCat-1.0.0-windows-x64-portable.zip) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
-| macOS 11 及以上 · Apple 芯片 | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.0/ManSuiCat-1.0.0-macos-arm64.zip) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
+| Windows x64 | [EXE 安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-setup.exe) | 选择安装目录，安装后从开始菜单打开 |
+| Windows x64 | [ZIP 免安装版 · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-portable.zip) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
+| macOS 11 及以上 · Apple 芯片 | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-macos-arm64.zip) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
 
-Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.0/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
 **Mac 首次打开**　如果系统提示无法验证开发者，请先核对来源和校验值。确认可信后，在访达中尝试打开 ManSuiCat，再到「系统设置 → 隐私与安全性」找到 ManSuiCat，按提示选择「仍要打开」。如果按钮已消失，可重新尝试打开应用。若系统报告恶意软件或文件已损坏，请停止安装。参见 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
 
