@@ -2,6 +2,13 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README.md)
 
+## 1.1.0
+
+- Settings opens on the display where you used the pet or tray menu, even if the window was already open on another display.
+- Man Sui now sits on the edge of a window, the Dock or the Windows taskbar with her legs dangling over it. Her feet stay visible at the bottom of the screen.
+- On Windows, gently drop Man Sui onto a window with just enough room to crawl and she’ll stay on the ledge. A quick throw still carries her past it.
+- Fixed a brief flicker on macOS when picking up Man Sui, swinging her legs or switching animation frames.
+
 ## 1.0.1
 
 - On macOS 13 and later, **Launch at login** now lists **ManSuiCat** under **Open at Login**. macOS notifications also show the app name.

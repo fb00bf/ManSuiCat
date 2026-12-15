@@ -23,7 +23,14 @@ final class MacTranslucentWindow implements TranslucentWindow {
     record Sprite(BufferedImage pixels, int topPadding) implements NativeImage {}
     private record Frame(Rectangle bounds, NativeImage image, int crop) {}
 
-    private final JWindow window = new JWindow();
+    private final JWindow window = new JWindow() {
+        @Override public void paint(Graphics graphics) {
+            // Window.paint clears translucent windows before painting their children.
+            // macOS can present that clear as a blank frame. The sprite is the
+            // entire window and already replaces transparent pixels with Src.
+            getContentPane().paint(graphics);
+        }
+    };
     private final AtomicReference<Frame> pending = new AtomicReference<>();
     private volatile Frame submitted;
     private volatile boolean disposed;
@@ -51,7 +58,7 @@ final class MacTranslucentWindow implements TranslucentWindow {
                 && Glass.show(window, sprite.pixels(), cropTop, opacity);
         if (overlay && !shown) Glass.clear(window);
         overlay = shown;
-        window.getContentPane().repaint();
+        window.repaint();
     }
 
     MacTranslucentWindow() {

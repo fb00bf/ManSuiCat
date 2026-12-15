@@ -35,7 +35,7 @@ If the menu opens in Chinese, choose **语言 → English** on a pet or the tray
 
 ## Settings
 
-Right-click a pet and choose **Settings** below **Language**. You can also open it from the Windows tray or the Mac menu bar. Closing Settings leaves your pets on the desktop.
+Right-click a pet and choose **Settings** below **Language**. You can also open it from the Windows tray or the Mac menu bar. On a multi-monitor setup, Settings opens on the same display as the menu. Closing Settings leaves your pets on the desktop.
 
 <p align="center">
   <img src="docs/images/macos/settings-en-GB.png" width="480" alt="ManSuiCat settings with Launch at login on, version 1.0.1 and a Check for updates button">

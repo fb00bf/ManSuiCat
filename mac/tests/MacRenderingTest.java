@@ -152,7 +152,7 @@ public final class MacRenderingTest {
                     var result = new BufferedImage(size * 2, expected.height * 2, BufferedImage.TYPE_INT_ARGB_PRE);
                     var g = result.createGraphics();
                     g.scale(2, 2);
-                    window.getContentPane().paint(g);
+                    window.paint(g);
                     g.dispose();
                     int edge = crawling ? result.getHeight() - 1 : 0;
                     boolean touches = false;
@@ -172,13 +172,33 @@ public final class MacRenderingTest {
         System.out.println("Live screen-top and window-top contact passed at all six scales");
     }
 
+    private static void checkFrameHandoff(MacTranslucentWindow view, JWindow window) {
+        // Use one buffer as both the old frame and the source of the next frame.
+        // Any clear before the draw erases the source. Halving opacity on each
+        // pass distinguishes an actual replacement from a skipped draw.
+        var frame = new BufferedImage(128, 128, BufferedImage.TYPE_INT_ARGB_PRE);
+        frame.setRGB(64, 64, 0xffffffff);
+        view.setImage(new MacTranslucentWindow.Sprite(frame, 0));
+        view.setAppearance(false, 50);
+        var g = frame.createGraphics();
+        try {
+            window.paint(g);
+            check((frame.getRGB(64, 64) >>> 24) == 128, "Window cleared before painting the next pose");
+            window.update(g);
+            check((frame.getRGB(64, 64) >>> 24) == 64, "Window cleared before updating the next pose");
+        } finally {
+            g.dispose();
+            view.setAppearance(false, 100);
+        }
+    }
+
     private static void checkWindow() throws Exception {
         MacTranslucentWindow[] holder = new MacTranslucentWindow[1];
         EventQueue.invokeAndWait(() -> holder[0] = new MacTranslucentWindow());
         var view = holder[0];
         var window = (JWindow) view.asComponent();
         var frames = new ArrayList<MascotImage>();
-        for (int i : new int[]{1, 2, 3, 12, 13, 14, 5}) {
+        for (int i : new int[]{1, 2, 3, 12, 13, 14, 31, 32, 33, 32, 5}) {
             frames.add(ImagePairs.getImage("/Neuron/shime" + i + ".png", false));
         }
         var target = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB_PRE);
@@ -187,12 +207,14 @@ public final class MacRenderingTest {
                 check(Boolean.FALSE.equals(window.getRootPane().getClientProperty("apple.awt.draggableWindowBackground")),
                         "Native dragging must be disabled");
                 check(!window.isOpaque() && !window.getContentPane().isOpaque(), "Window is opaque");
+                window.setSize(128, 128);
                 window.getContentPane().setSize(128, 128);
+                checkFrameHandoff(view, window);
                 for (var frame : frames) {
                     view.setImage(frame.getImage());
                     var g = target.createGraphics();
                     g.scale(2, 2);
-                    window.getContentPane().paint(g);
+                    window.paint(g);
                     g.dispose();
                     var expected = pixels(frame);
                     for (int y = 0; y < 256; y++) {
