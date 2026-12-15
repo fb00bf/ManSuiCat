@@ -439,24 +439,50 @@ public final class PetMenuTest {
         return (JDialog) windows.get(0);
     }
 
+    private static Rectangle workArea(GraphicsConfiguration config) {
+        var bounds = config.getBounds();
+        var insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
+        return new Rectangle(bounds.x + insets.left, bounds.y + insets.top,
+                bounds.width - insets.left - insets.right, bounds.height - insets.top - insets.bottom);
+    }
+
+    private static JDialog openSettings(PetMenu menu, GraphicsConfiguration config) {
+        var work = workArea(config);
+        menu.open(new Point(work.x + 120, work.y + 160));
+        button(menu, "设置").doClick(0);
+        var dialog = settingsWindow();
+        check(!menu.isDisplayable(), "Settings left the menu open");
+        check(work.contains(dialog.getBounds()), "Settings outside " + work + ": " + dialog.getBounds());
+        return dialog;
+    }
+
     private static void checkSettingsWindow() {
+        var screens = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+        for (int i = 0; i < screens.length; i++) {
+            checkSettingsWindow(screens[i].getDefaultConfiguration(),
+                    screens[(i + 1) % screens.length].getDefaultConfiguration());
+        }
+    }
+
+    private static void checkSettingsWindow(GraphicsConfiguration here, GraphicsConfiguration next) {
         var manager = new Population();
         var pet = new Mascot("Neuron");
         pet.setManager(manager);
-        var source = new JWindow();
+        var source = new JWindow(here);
         try {
-            var menu = new PetMenu(source, pet, manager);
-            menu.open(new Point(120, 160));
-            button(menu, "设置").doClick(0);
-            check(!menu.isDisplayable() && !PetMenu.isOpenFor(pet), "Settings left the pet menu open");
-            var dialog = settingsWindow();
+            var dialog = openSettings(new PetMenu(source, pet, manager), here);
+            check(!PetMenu.isOpenFor(pet), "Settings left the pet paused");
             check(!dialog.isModal(), "Settings must allow continued pet interaction");
-            var tray = PetMenu.tray(source.getGraphicsConfiguration(), manager);
-            tray.open(new Point(120, 160));
-            button(tray, "设置").doClick(0);
-            check(!tray.isDisplayable() && settingsWindow() == dialog, "Tray did not reuse the settings window");
+            var work = workArea(here);
+            dialog.setLocation(work.x + 20, work.y + 20);
+            var moved = dialog.getLocation();
+            check(openSettings(PetMenu.tray(here, manager), here) == dialog
+                    && moved.equals(dialog.getLocation()), "Same-screen reopen lost the user's position");
+            check(openSettings(PetMenu.tray(next, manager), next) == dialog, "Tray replaced the settings window");
+            check(openSettings(new PetMenu(source, pet, manager), here) == dialog, "Pet replaced the settings window");
             dialog.dispatchEvent(new WindowEvent(dialog, WindowEvent.WINDOW_CLOSING));
             check(!dialog.isShowing() && pet.getManager() == manager, "Closing settings affected the pet");
+            openSettings(PetMenu.tray(here, manager), here).dispose();
         } finally {
             source.dispose();
             pet.dispose();
@@ -467,9 +493,7 @@ public final class PetMenuTest {
         for (var device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
             var config = device.getDefaultConfiguration();
             var bounds = config.getBounds();
-            var insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
-            var work = new Rectangle(bounds.x + insets.left, bounds.y + insets.top,
-                    bounds.width - insets.left - insets.right, bounds.height - insets.top - insets.bottom);
+            var work = workArea(config);
             var tray = PetMenu.tray(config, new Population());
             tray.open(new Point(bounds.x + bounds.width - 1, bounds.y + bounds.height - 1));
             check(tray.isShowing() && work.contains(tray.getBounds()),

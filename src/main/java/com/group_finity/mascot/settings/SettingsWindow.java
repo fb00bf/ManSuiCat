@@ -37,25 +37,40 @@ public final class SettingsWindow extends JDialog {
     private boolean loginBusy;
     private String candidate;
 
-    public static void open() {
+    public static void open(GraphicsConfiguration screen) {
         if (!EventQueue.isDispatchThread()) {
-            EventQueue.invokeLater(SettingsWindow::open);
+            EventQueue.invokeLater(() -> open(screen));
             return;
         }
-        languageChanged();
-        if (current == null) current = new SettingsWindow();
+        var previous = current == null ? null : current.getBounds();
+        if (current != null && current.needsTranslation()) current.dispose();
+        if (current == null) current = new SettingsWindow(screen);
+        current.place(screen, previous);
         current.setVisible(true);
         current.toFront();
         current.requestFocus();
     }
 
     public static void languageChanged() {
-        if (current != null && current.state != State.INSTALLING
-                && !current.tag.equals(Main.getInstance().getLanguageTag())) {
-            var location = current.getLocation();
-            current.dispose();
-            open();
-            current.setLocation(location);
+        if (current != null && current.needsTranslation()) open(current.getGraphicsConfiguration());
+    }
+
+    private boolean needsTranslation() {
+        return state != State.INSTALLING && !tag.equals(Main.getInstance().getLanguageTag());
+    }
+
+    private void place(GraphicsConfiguration screen, Rectangle previous) {
+        // Swing bounds and insets are already in the target display's logical coordinates.
+        var bounds = screen.getBounds();
+        var insets = getToolkit().getScreenInsets(screen);
+        int left = bounds.x + insets.left, top = bounds.y + insets.top;
+        int dx = Math.max(0, bounds.width - insets.left - insets.right - getWidth());
+        int dy = Math.max(0, bounds.height - insets.top - insets.bottom - getHeight());
+        if (previous != null && bounds.contains(previous.getCenterX(), previous.getCenterY())) {
+            setLocation(Math.max(left, Math.min(previous.x, left + dx)),
+                    Math.max(top, Math.min(previous.y, top + dy)));
+        } else {
+            setLocation(left + dx / 2, top + dy / 2);
         }
     }
 
@@ -65,8 +80,8 @@ public final class SettingsWindow extends JDialog {
         super.dispose();
     }
 
-    private SettingsWindow() {
-        super((Frame) null, false);
+    private SettingsWindow(GraphicsConfiguration screen) {
+        super((Frame) null, "", false, screen);
         setName("settingsWindow");
         setTitle(Main.NAME + "  ·  " + text("settings"));
         setResizable(false);
@@ -102,7 +117,6 @@ public final class SettingsWindow extends JDialog {
         sections.add(card("updates", text("version") + "  v" + Main.VERSION, button, status));
         if (tag.startsWith("ar")) applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         pack();
-        setLocationRelativeTo(null);
         login(null);
     }
 

@@ -118,8 +118,9 @@ public final class PetMenu extends JDialog {
             if (attached()) pet.dispose();
         });
         settings.addActionListener(e -> {
+            var screen = getGraphicsConfiguration();
             dispose();
-            SettingsWindow.open();
+            SettingsWindow.open(screen);
         });
         quit.addActionListener(e -> {
             dispose();
