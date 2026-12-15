@@ -2,6 +2,12 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README.md)
 
+## 1.0.1
+
+- On macOS 13 and later, **Launch at login** now lists **ManSuiCat** under **Open at Login**. macOS notifications also show the app name.
+- In-place upgrades migrate an enabled v1.0.0 login item once macOS confirms the new one. New installations still start with the switch off.
+- Settings refreshes the switch when you return from System Settings and tells you when approval is needed. macOS 11 and 12 keep the existing launch method. Windows startup behavior is unchanged.
+
 ## 1.0.0
 
 - Open Settings below Language from a pet or the tray. The window supports all 21 menu languages.

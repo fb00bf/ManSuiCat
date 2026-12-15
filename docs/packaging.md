@@ -14,6 +14,15 @@ MANSUI_TEST_LIVE=true ./mac/package.sh
 
 Development builds with older SDKs support Normal only. The release script requires the Liquid Glass library in the extracted app and checks that it loads on macOS 26 and later. It also checks the pinned Corretto 17 archive, builds an app with a trimmed Java runtime, signs it locally, and tests an extracted copy of the ZIP. Live tests also check real windows, menus and repeated launches. This build has no Developer ID signature or Apple notarization.
 
+### Verify launch at login on a Mac
+
+Use a test account and the installed app. The automated tests do not sign out of macOS.
+
+1. On macOS 13 or later, start with **Launch at login** off. Turn it on and look for **ManSuiCat** under **Open at Login** in System Settings. If approval is required, check that the app prompts for it and shows the switch as off until approved.
+2. Disable or remove the item in System Settings. Reopen ManSuiCat settings and confirm the switch is off. Turn it back on, quit the app, then sign out and back in. Confirm exactly one pet appears. Repeat with the switch off and confirm no pet appears.
+3. Upgrade v1.0.0 in place with launch at login enabled. Confirm the native item is active before the old `org.mansui.cat.login.plist` is removed. Repeat the sign-in check. Upgrade again from a copy with startup disabled and confirm it stays off.
+4. On macOS 11 and 12, repeat the sign-in checks using the existing per-user LaunchAgent.
+
 ## Windows x64
 
 [Package checks](../.github/workflows/packages.yml) builds and tests both Windows editions on GitHub Actions after changes to Windows, shared sources, assets or the workflow on `main` and pull requests. For a release commit without a run, trigger it once with `gh workflow run packages.yml --ref main` or select the branch in Actions. A successful run keeps the `windows` artifact for two days.

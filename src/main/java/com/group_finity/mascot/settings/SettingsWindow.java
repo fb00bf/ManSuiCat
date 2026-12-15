@@ -3,6 +3,8 @@ package com.group_finity.mascot.settings;
 import com.group_finity.mascot.Main;
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -32,6 +34,7 @@ public final class SettingsWindow extends JDialog {
     private final JButton button = new ActionButton();
     private enum State { CHECK, CHECKING, AVAILABLE, INSTALLING, MANUAL, READY }
     private State state = State.CHECK;
+    private boolean loginBusy;
     private String candidate;
 
     public static void open() {
@@ -82,6 +85,14 @@ public final class SettingsWindow extends JDialog {
         toggle.setName("launch");
         toggle.getAccessibleContext().setAccessibleName(text("launch"));
         toggle.addActionListener(e -> login(toggle.isSelected()));
+        if (LoginItem.usesNativeLogin()) {
+            addWindowFocusListener(new WindowAdapter() {
+                @Override public void windowGainedFocus(WindowEvent event) {
+                    // Refresh once on return from macOS System Settings, without polling.
+                    if (!loginBusy) login(null);
+                }
+            });
+        }
         button.setName("check");
         button.addActionListener(e -> click());
         button.setText(text("check"));
@@ -157,15 +168,16 @@ public final class SettingsWindow extends JDialog {
     }
 
     private void login(Boolean desired) {
+        loginBusy = true;
         toggle.setEnabled(false);
-        work(() -> {
-            if (desired != null) LoginItem.setEnabled(desired);
-            return LoginItem.enabled();
-        }, value -> {
-            toggle.setSelected(value);
+        work(() -> LoginItem.configure(desired), value -> {
+            loginBusy = false;
+            boolean approval = value.needsApproval();
+            toggle.setSelected(value.active());
             toggle.setEnabled(true);
-            note(loginStatus, "", false);
+            note(loginStatus, approval ? text("loginApproval") : "", approval);
         }, () -> {
+            loginBusy = false;
             toggle.setSelected(Boolean.FALSE.equals(desired));
             toggle.setEnabled(desired != null);
             note(loginStatus, text("loginError"), true);

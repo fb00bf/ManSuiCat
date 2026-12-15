@@ -69,7 +69,7 @@ icon="$project/assets/ManSuiCat.jpg"
 "$java_home/bin/java" -Djava.awt.headless=true "$project/src/build/Icons.java" "$icon" "$resources" mac
 cp -- "$here/Info.plist" "$contents/"
 cp -- "$here/ManSuiCat" "$resources/launch.sh"
-"${clang[@]}" -framework Foundation "$here/native/Launcher.m" -o "$contents/MacOS/ManSuiCat"
+"${clang[@]}" -framework Foundation -framework ServiceManagement "$here/native/Launcher.m" -o "$contents/MacOS/ManSuiCat"
 
 if [[ -n "${MANSUI_PACKAGE_JDK:-}" ]]; then
     "$java_home/bin/jlink" --output "$resources/runtime" --strip-debug --no-header-files --no-man-pages \

@@ -32,6 +32,7 @@ fi
 
 cd -- "$resources/pack"
 exec "$java_home/bin/java" -Dapple.awt.UIElement=true -Dapple.awt.application.name=ManSuiCat -Xdock:name=ManSuiCat \
+    -Dmansui.login.mode="${1:-}" \
     -Xdock:icon="$resources/AppIcon.icns" -Dmansui.data.dir="$state" \
     -Dmansui.dock.library="$resources/../Frameworks/libDockGeometry.dylib" \
     -cp "$resources/java/ManSuiCat.jar:$resources/java/deps/*" \

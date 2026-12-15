@@ -13,7 +13,8 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/mansui-motion.XXXXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 classpath="$work:$java/ManSuiCat.jar:$java/deps/*"
 "$jdk/bin/javac" --release 17 -encoding UTF-8 -cp "$classpath" -d "$work" "$project"/src/test/java/*.java \
-    "$project/mac/tests/MacRenderingTest.java" "$project/mac/tests/IdleProfile.java" "$project/mac/tests/StartupTest.java"
+    "$project/mac/tests/MacRenderingTest.java" "$project/mac/tests/IdleProfile.java" "$project/mac/tests/StartupTest.java" \
+    "$project/mac/tests/MacLoginItemTest.java"
 cd "$work"
 ln -s "$contents/Resources/pack/img" img
 cp -R "$contents/Resources/pack/conf" conf
@@ -23,6 +24,7 @@ test_java=("$runtime/bin/java" -Dapple.awt.UIElement=true -Djava.util.logging.co
 "${test_java[@]}" com.group_finity.mascot.PlatformTraversalTest
 "${test_java[@]}" com.group_finity.mascot.PopulationTest
 "${test_java[@]}" com.group_finity.mascot.settings.LoginItemTest
+"${test_java[@]}" com.group_finity.mascot.settings.MacLoginItemTest
 "${test_java[@]}" com.group_finity.mascot.settings.ReleaseClientTest
 "${test_java[@]}" com.group_finity.mascot.FollowMouseTest
 "${test_java[@]}" com.group_finity.mascot.CompanionActionsTest

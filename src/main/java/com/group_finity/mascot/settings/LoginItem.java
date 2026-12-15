@@ -6,6 +6,13 @@ import java.nio.file.Path;
 
 /** The OS registration is the source of truth. New installations never opt in implicitly. */
 public abstract class LoginItem {
+    enum Status {
+        ENABLED, DISABLED, REQUIRES_APPROVAL, LEGACY_PENDING_APPROVAL;
+
+        boolean active() { return this == ENABLED || this == LEGACY_PENDING_APPROVAL; }
+        boolean needsApproval() { return this == REQUIRES_APPROVAL || this == LEGACY_PENDING_APPROVAL; }
+    }
+
     final String entry;
 
     LoginItem(String entry) {
@@ -22,13 +29,39 @@ public abstract class LoginItem {
         }
     }
 
-    public static boolean enabled() throws IOException {
-        return current().registered();
+    /** A null request reads the effective state and can finish a previously approved migration. */
+    static synchronized Status configure(Boolean desired) throws IOException {
+        return current().apply(desired);
     }
 
-    public static synchronized void setEnabled(boolean enabled) throws IOException {
-        current().update(enabled);
+    public static boolean enabled() throws IOException {
+        return configure(null).active();
     }
+
+    public static void setEnabled(boolean enabled) throws IOException {
+        if (configure(enabled).needsApproval()) throw new IOException("Login item requires approval");
+    }
+
+    static boolean usesNativeLogin() {
+        return "native".equals(System.getProperty("mansui.login.mode"));
+    }
+
+    Status apply(Boolean desired) throws IOException {
+        if (desired != null) update(desired);
+        return registered() ? Status.ENABLED : Status.DISABLED;
+    }
+
+    public static synchronized void migrateIfNeeded() {
+        if (!usesNativeLogin()) return;
+        try {
+            current().migrate();
+        } catch (IOException e) {
+            // Never prevent the pet from launching if the OS refuses migration.
+            System.err.println("Login item migration: " + e.getMessage());
+        }
+    }
+
+    void migrate() throws IOException {}
 
     abstract String read() throws IOException;
     abstract void create() throws IOException;

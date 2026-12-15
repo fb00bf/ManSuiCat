@@ -384,7 +384,7 @@ public final class PetMenuTest {
                     && tag.equals(app.getProperties().getProperty("Language")), "Language did not change " + tag);
             for (String key : new String[]{"system", "launch", "updates", "version", "check", "checking", "latest",
                     "new", "update", "download", "downloading", "retry", "error", "failed", "loginError",
-                    "manual", "installing", "restart", "ready"}) {
+                    "loginApproval", "manual", "installing", "restart", "ready"}) {
                 String text = SettingsText.get(tag, key);
                 check(!text.isBlank() && !text.equals(key), "Missing settings text " + tag + " " + key);
             }

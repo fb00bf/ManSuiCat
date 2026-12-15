@@ -5,6 +5,7 @@ import com.group_finity.mascot.config.Configuration;
 import com.group_finity.mascot.config.Entry;
 import com.group_finity.mascot.menu.MenuText;
 import com.group_finity.mascot.menu.PetMenu;
+import com.group_finity.mascot.settings.LoginItem;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -30,7 +31,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 public final class Main {
     public static final String NAME = "ManSuiCat";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.0.1";
     private static final String PACK = "Neuron";
     private static final Logger log = Logger.getLogger(Main.class.getName());
     private static final Main instance = new Main();
@@ -139,6 +140,7 @@ public final class Main {
         createMascot();
         SystemTray.getSystemTray().add(icon);
         manager.start();
+        LoginItem.migrateIfNeeded();
     }
 
     boolean loadConfiguration(String imageSet) {
