@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v1.0.1</a> · <a href="CHANGELOG.md">Changelog</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v1.1.0</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
 </p>
 
 ## Meet Man Sui
@@ -38,7 +38,7 @@ If the menu opens in Chinese, choose **语言 → English** on a pet or the tray
 Right-click a pet and choose **Settings** below **Language**. You can also open it from the Windows tray or the Mac menu bar. On a multi-monitor setup, Settings opens on the same display as the menu. Closing Settings leaves your pets on the desktop.
 
 <p align="center">
-  <img src="docs/images/macos/settings-en-GB.png" width="480" alt="ManSuiCat settings with Launch at login on, version 1.0.1 and a Check for updates button">
+  <img src="docs/images/macos/settings-en-GB.png" width="480" alt="ManSuiCat settings with Launch at login on, version 1.1.0 and a Check for updates button">
 </p>
 
 - **System** · Launch at login is off by default. Turn it on to start ManSuiCat the next time you sign in to this account. On macOS 13 or later, look for **ManSuiCat** in **System Settings → General → Login Items → Open at Login**. Return to ManSuiCat settings to refresh the switch after a change. Turn it off before moving or removing the app.
@@ -104,15 +104,15 @@ See all ten menu actions and the split animation in the Mac build. **Crawl** ada
 
 ## Install
 
-**All three [v1.0.1 downloads](https://github.com/fb00bf/ManSuiCat/releases/tag/v1.0.1) include Java 17 and the character assets.** No system Java installation is needed.
+**All three [v1.1.0 downloads](https://github.com/fb00bf/ManSuiCat/releases/tag/v1.1.0) include Java 17 and the character assets.** No system Java installation is needed.
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows x64 | [EXE installer · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-setup.exe) | Choose an install folder, then open ManSuiCat from Start |
-| Windows x64 | [Portable ZIP · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-windows-x64-portable.zip) | Extract the entire folder, then double-click `ManSuiCat.exe` |
-| Apple silicon · macOS 11+ | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/ManSuiCat-1.0.1-macos-arm64.zip) | Unzip and drag `ManSuiCat.app` to Applications |
+| Windows x64 | [EXE installer · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-setup.exe) | Choose an install folder, then open ManSuiCat from Start |
+| Windows x64 | [Portable ZIP · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-portable.zip) | Extract the entire folder, then double-click `ManSuiCat.exe` |
+| Apple silicon · macOS 11+ | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-macos-arm64.zip) | Unzip and drag `ManSuiCat.app` to Applications |
 
-Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v1.0.1/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
 **First launch on Mac** · If macOS cannot verify the developer, check the source and checksum first. If you trust this copy, try opening ManSuiCat in Finder, then go to **System Settings → Privacy & Security** and choose **Open Anyway** for ManSuiCat. If the button has disappeared, try opening the app again. Stop if macOS reports malware or a damaged file. See [Apple’s guide](https://support.apple.com/en-us/102445).
 
