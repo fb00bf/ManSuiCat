@@ -14,10 +14,10 @@ public class MascotImage {
     private final Padding padding;
     private final int[] leftInset, rightInset;
 
-    public record Padding(int left, int right, int top) {
+    public record Padding(int left, int right, int top, int bottom) {
         private static Padding measure(BufferedImage pixels, Dimension size, int[] leftInset, int[] rightInset) {
             int w = pixels.getWidth(), h = pixels.getHeight();
-            int left = w, right = w, top = h;
+            int left = w, right = w, top = h, bottom = 0;
             java.util.Arrays.fill(leftInset, size.width);
             java.util.Arrays.fill(rightInset, size.width);
             // Ignore faint interpolation fringes. Each mirrored frame has its own contour.
@@ -32,15 +32,17 @@ public class MascotImage {
                 left = Math.min(left, first);
                 right = Math.min(right, w - last - 1);
                 top = Math.min(top, y);
+                bottom = h - y - 1;
                 int row = y * size.height / h;
                 leftInset[row] = Math.min(leftInset[row], first * size.width / w);
                 rightInset[row] = Math.min(rightInset[row], (w - last - 1) * size.width / w);
             }
-            if (top == h) return new Padding(0, 0, 0);
+            if (top == h) return new Padding(0, 0, 0, 0);
             // Logical points can differ from raster pixels on a Retina display.
             return new Padding((int) Math.ceil(left * (double) size.width / w),
                     (int) Math.ceil(right * (double) size.width / w),
-                    (int) Math.ceil(top * (double) size.height / h));
+                    (int) Math.ceil(top * (double) size.height / h),
+                    bottom * size.height / h);
         }
     }
 
@@ -53,7 +55,7 @@ public class MascotImage {
         this.size = size;
         leftInset = new int[size.height];
         rightInset = new int[size.height];
-        this.padding = pixels == null ? new Padding(0, 0, 0)
+        this.padding = pixels == null ? new Padding(0, 0, 0, 0)
                 : Padding.measure(pixels, size, leftInset, rightInset);
         this.image = pixels == null ? image : NativeFactory.getInstance().newNativeImage(pixels, padding.top());
     }
@@ -73,6 +75,11 @@ public class MascotImage {
 
     public Padding getPadding() {
         return padding;
+    }
+
+    /** The XML anchor is the seat for dangling poses and the feet for standing poses. */
+    public int heightAboveLedge() {
+        return center.y - padding.top();
     }
 
     public NativeImage getImage() {

@@ -163,7 +163,8 @@ final class WindowTraversalTest {
         for (String name : new String[]{"Stand", "Sit", "SitAndDangleLegs", "Sprawl", "Walk", "Run", "Creep"}) {
             motion(name, Map.of("TargetX", "1050"));
             pet.tick();
-            require(pet.getBounds().getMaxY() == 300 && pet.getAnchor().y == 300, name + " inside title bar");
+            require(pet.getBounds().y + pet.getImage().getCenter().y == 300 && pet.getAnchor().y == 300,
+                    name + " lost its ledge anchor");
         }
         pet.setAnchor(new Point(800, 300));
         motion("Sit", Map.of());

@@ -21,6 +21,11 @@ public abstract class Environment {
 
     protected abstract Area getWorkArea();
 
+    /** Lower edge available to the visible parts of a pose hanging below the floor. */
+    protected int displayBottom(Area work) {
+        return work.getBottom();
+    }
+
     public abstract Area getActiveIE();
 
     public abstract String getActiveIETitle();

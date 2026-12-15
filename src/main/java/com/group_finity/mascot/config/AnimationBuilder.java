@@ -105,14 +105,12 @@ public class AnimationBuilder {
         return hotspot;
     }
 
-    // On a window ledge the canvas bottom aligns with the ledge, even for
-    // poses whose XML anchor is higher (e.g. dangling legs).
     boolean fitsAboveLedge(int space) {
         for (Pose pose : poses) {
             var pair = pose.getImage();
             if (pair == null) return false;
             var image = pair.getImage(false);
-            if (image.getSize().height - image.getPadding().top() > space) return false;
+            if (image.heightAboveLedge() > space) return false;
         }
         return !poses.isEmpty();
     }

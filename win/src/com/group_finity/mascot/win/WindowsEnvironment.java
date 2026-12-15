@@ -87,6 +87,17 @@ class WindowsEnvironment extends Environment {
         return new DesktopLayout(screens, List.of());
     }
 
+    @Override protected int displayBottom(Area work) {
+        // The taskbar is a ledge. Only the monitor's physical edge clips the feet.
+        var area = work.toRectangle();
+        for (var display : displays) {
+            if (display.work.equals(area)) {
+                return display.pixels.y + (int) Math.round(display.pixels.height / display.sy);
+            }
+        }
+        return super.displayBottom(work);
+    }
+
     private Display displayFor(Rectangle pixels) {
         Display best = null;
         long largest = 0;

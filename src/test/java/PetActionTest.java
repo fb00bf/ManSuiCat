@@ -122,10 +122,6 @@ public final class PetActionTest {
             step(55);
             check(pet.getAnchor().x != edge && pet.getAnchor().y == 39, "Stuck at upper corner");
         }
-        place(250, 1169, true);
-        play(DANGLE);
-        step(10);
-        check(pet.getBounds().getMaxY() == 1169, "Dangling legs below screen");
         place(500, 39, true);
         options(EnumSet.of(CRAWL));
         play(CRAWL);
@@ -139,6 +135,36 @@ public final class PetActionTest {
         w.setVisible(true);
         w.set(r);
         w.set(r);
+    }
+
+    private static void seating(int x, int y, boolean screenBottom) throws Exception {
+        var config = Main.getInstance().getConfiguration("Neuron");
+        for (boolean right : new boolean[]{false, true}) {
+            place(x, y, right);
+            play(SIT);
+            step(1);
+            pose("shime11");
+            check(pet.getBounds().getMaxY() == y, "Normal sitting position");
+            int head = pet.getBounds().y + pet.getImage().getPadding().top();
+            // The automatic sequence begins on frame 30. The menu skips straight to the swing.
+            pet.setBehavior(config.buildBehavior("SitWhileDanglingLegs"));
+            for (int tick = 0; tick <= 40; tick++) {
+                if (tick == 1) play(DANGLE);
+                step(1);
+                if (tick == 0) pose("shime30");
+                if (tick == 1) pose("shime32");
+                var bounds = pet.getBounds();
+                var image = pet.getImage();
+                check(pet.getAnchor().equals(new Point(x, y)) && pet.isLookRight() == right, "Seat moved");
+                if (screenBottom) {
+                    check(bounds.getMaxY() - image.getPadding().bottom() == y, "Feet clipped or floating");
+                } else {
+                    check(bounds.y + image.getCenter().y == y && bounds.getMaxY() - image.getPadding().bottom() > y,
+                            "Legs did not hang over the ledge");
+                    check(Math.abs(bounds.y + image.getPadding().top() - head) <= 4, "Raised sitting pose");
+                }
+            }
+        }
     }
 
     private static void ledges() {
@@ -167,7 +193,11 @@ public final class PetActionTest {
         check(pet.getAnchor().y == 300, "Window jump did not return to ledge");
         window(148);
         place(600, 148, false);
-        options(EnumSet.of(SIT, WATCH, CRAWL));
+        options(EnumSet.of(SIT, DANGLE, WATCH, CRAWL));
+        play(DANGLE);
+        step(8);
+        pose("shime31");
+        check(pet.getEnvironment().windowPoseFits(), "Dangling pose measured from the feet");
         play(SIT);
         step(2);
         pose("shime11");
@@ -211,6 +241,11 @@ public final class PetActionTest {
                 group.setScalePercent(scale);
                 floor();
                 climbing();
+                seating(250, 1169, true);
+                seating(700, 1080, false);
+                window(300);
+                seating(700, 300, false);
+                pet.getEnvironment().getActiveIE().setVisible(false);
             }
             group.setScalePercent(100);
             ledges();

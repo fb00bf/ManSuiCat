@@ -189,6 +189,8 @@ public final class WindowsRenderingTest {
             work.setBounds(work.x + insets.left, work.y + insets.top,
                     work.width - insets.left - insets.right, work.height - insets.top - insets.bottom);
             check(work.equals(screens.get(device.getIDstring())), "Taskbar mismatch on " + device.getIDstring());
+            check(env.displayBottom(env.nearest(work.x, work.y)) == work.y + work.height + insets.bottom,
+                    "Missing space for legs over taskbar on " + device.getIDstring());
             if (Boolean.getBoolean("mansui.test.live")) live(device, work);
         }
         System.out.println("Windows coordinates, work areas, 54 high-resolution poses and mirrors passed");

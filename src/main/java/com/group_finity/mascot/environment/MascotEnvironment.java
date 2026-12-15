@@ -156,7 +156,7 @@ public class MascotEnvironment {
     }
 
     private static int visibleHeight(MascotImage frame) {
-        return frame == null ? Integer.MAX_VALUE : frame.getSize().height - frame.getPadding().top();
+        return frame == null ? Integer.MAX_VALUE : frame.heightAboveLedge();
     }
 
     public boolean canStandAboveWindow(int x) {
@@ -234,9 +234,9 @@ public class MascotEnvironment {
                 Math.min(bounds.x, work.getRight() - bounds.width + padding.right()));
         if (work.getTopBorder().isOn(mascot.getAnchor())) {
             bounds.y = work.getTop() - padding.top();
-        } else if (work.getBottomBorder().isOn(mascot.getAnchor())) {
-            // Dangling-leg frames use a raised seat anchor. Keep the feet visible.
-            bounds.y = Math.min(bounds.y, work.getBottom() - bounds.height);
+        } else if (bounds.y + bounds.height > work.getBottom() && getFloor().isOn(mascot.getAnchor())) {
+            // Let legs swing over a ledge. Lift only enough to keep the feet on the display.
+            bounds.y = Math.min(bounds.y, impl.displayBottom(work) - bounds.height + padding.bottom());
         }
         return bounds;
     }
@@ -255,9 +255,9 @@ public class MascotEnvironment {
             }
         }
         if (!w.isVisible()) return keepOnScreen(bounds);
-        if (w.getTopBorder().isOn(p) && canStandAboveWindow(p.x)) {
-            bounds.y = w.getTop() - bounds.height;
-        } else if (w.contains(p.x, p.y) && p.y != groundAt(p.x, p.y)) {
+        // The pose is already anchored at the seat or feet on a window ledge.
+        if (w.getTopBorder().isOn(p) && canStandAboveWindow(p.x)) return keepOnScreen(bounds);
+        if (w.contains(p.x, p.y) && p.y != groundAt(p.x, p.y)) {
             var padding = mascot.getImage().getPadding();
             int direction = mascot.isLookRight() ? 1 : -1;
             if ((direction > 0 ? w.getLeftBorder() : w.getRightBorder()).isOn(p)) {

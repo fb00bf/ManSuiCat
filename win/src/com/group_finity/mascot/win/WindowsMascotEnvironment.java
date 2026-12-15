@@ -55,6 +55,16 @@ public final class WindowsMascotEnvironment extends MascotEnvironment {
         var area = getWorkArea();
         int x = Math.max(area.getLeft() + 1, Math.min(cursor.x, area.getRight() - 1));
         int y = Math.min(cursor.y + (int) Math.round(120 * Manager.scale()), area.getBottom());
+        // A pet held by the head can straddle a low window even with the pointer
+        // against the ceiling. Catch a placement here, before Falling starts below
+        // the ledge. A fling of half a body or more per tick keeps its momentum.
+        int top = getActiveIE().getTop();
+        if (area.contains(cursor.x, cursor.y) && cursor.y <= top && y >= top
+                && top - area.getTop() < bodyHeight() && canStandAboveWindow(x)
+                && Math.hypot(getCursor().getDx(), getCursor().getDy()) < bodyHeight() / 2.0) {
+            y = top;
+            pet.setImage(firstCrawlPose());
+        }
         pet.setAnchor(new Point(x, Math.max(area.getTop() + 1, y)));
     }
 

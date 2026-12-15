@@ -34,6 +34,77 @@ public final class WindowsScreensTest {
         check(actual.equals(screen), "Expected " + screen + ", got " + actual);
     }
 
+    private static void drop(Mascot pet, Rectangle window, int x, int y, int dx, boolean follow) throws Exception {
+        var active = DESKTOP.getActiveIE();
+        active.set(window);
+        active.set(window); // Stationary window, no previous displacement.
+        active.setVisible(true);
+        pet.setFollowingMouse(false);
+        pet.setAnchor(new Point(700, EXTERNAL.height));
+        pet.setBehavior(Main.getInstance().getConfiguration("Neuron").buildBehavior("StandUp"));
+        cursor(700, 830);
+        pet.getBehavior().mousePressed(button(MouseEvent.MOUSE_PRESSED, 700, 830));
+        pet.tick();
+        cursor(x, y);
+        pet.tick();
+        check(pet.isDragging(), "Missing drag before window drop");
+        DESKTOP.getCursor().setDx(dx);
+        pet.setFollowingMouse(follow);
+        pet.getBehavior().mouseReleased(button(MouseEvent.MOUSE_RELEASED, x, y));
+        check(!pet.isDragging(), "Still dragging after release");
+    }
+
+    private static void checkWindowDrops(Manager group) throws Exception {
+        var pet = new Mascot("Neuron");
+        group.add(pet);
+        int original = group.getScalePercent();
+        try {
+            for (int scale : Manager.SCALE_PERCENTAGES) {
+                group.setScalePercent(scale);
+                var pose = pet.getEnvironment().firstCrawlPose();
+                int height = pose.getSize().height - pose.getPadding().top();
+                for (var screen : new Rectangle[]{EXTERNAL, LAPTOP}) {
+                    int x = screen.x + 700;
+                    var window = new Rectangle(screen.x + 100, screen.y + height, 1400, 600);
+                    drop(pet, window, x, screen.y, 0, false);
+                    checkScreen(pet, screen);
+                    for (int tick = 0; tick < 70; tick++) {
+                        check(pet.getAnchor().y == window.y && pet.getEnvironment().windowPoseFits(),
+                                "Missed narrow ledge at " + scale + "%: " + pet.getAnchor());
+                        pet.tick();
+                    }
+                    check(pet.getAnchor().x != x, "Did not crawl after release");
+                    window.y--;
+                    drop(pet, window, x, screen.y, 0, false);
+                    pet.tick();
+                    check(pet.getAnchor().y > window.y, "Caught a gap shorter than the crawl pose");
+                }
+            }
+            // An 82 physical pixel gap at 150% display scaling. The hanging feet reach 72 points.
+            group.setScalePercent(60);
+            var window = new Rectangle(95, 55, 1400, 700);
+            drop(pet, window, 700, 4, 0, true);
+            cursor(1050, 4);
+            for (int tick = 0; tick < 70; tick++) {
+                check(pet.getAnchor().y == 55 && pet.getEnvironment().windowPoseFits(), "Follow clipped the roof");
+                pet.tick();
+            }
+            check(pet.getAnchor().x > 700, "Could not follow along the roof");
+            drop(pet, window, 700, 60, 0, false);
+            check(pet.getAnchor().y == 132, "Pulled a drop inside the window onto its top");
+            drop(pet, window, 50, 0, 0, false);
+            check(pet.getAnchor().y == 72, "Caught a drop outside the window");
+            drop(pet, window, 700, 0, 90, false);
+            pet.tick();
+            check(pet.getAnchor().x > 700 && pet.getAnchor().y > 55, "Intercepted a throw");
+            System.out.println("Dragged drops onto low windows passed on both displays at all six scales");
+        } finally {
+            pet.dispose();
+            DESKTOP.getActiveIE().setVisible(false);
+            group.setScalePercent(original);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         var main = Main.getInstance();
         check(main.loadConfiguration("Neuron"), "Missing pack");
@@ -44,6 +115,7 @@ public final class WindowsScreensTest {
             group.add(pet);
             DESKTOP.getComplexScreen().set(Map.of("external", EXTERNAL, "laptop", LAPTOP));
             DESKTOP.getActiveIE().setVisible(false);
+            checkWindowDrops(group);
             cursor(1000, 935); // Launched from the external taskbar.
             pet.setAnchor(new Point(-4000, -4000));
             pet.setBehavior(config.buildBehavior(null, pet));
