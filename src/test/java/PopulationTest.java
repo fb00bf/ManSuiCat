@@ -156,9 +156,16 @@ public final class PopulationTest {
         for (int percent : Manager.SCALE_PERCENTAGES) {
             group.setScalePercent(percent);
             for (var pet : group.members()) {
-                String frame = pet == child ? "shime4" : "shime1";
-                require(pet.getBounds().height == Math.round(1.28 * percent)
-                        && pet.getImage() == ImagePairs.getImage("/" + pet.getImageSet() + "/" + frame + ".png", pet.isLookRight()),
+                String frame = pet == child && lin.getImageSet().equals("LinPianpian") ? "fall2"
+                        : pet == child ? "shime4" : "shime1";
+                boolean posePreserved = pet.getImage() == ImagePairs.getImage(
+                        "/" + pet.getImageSet() + "/" + frame + ".png", pet.isLookRight());
+                if (pet == child && lin.getImageSet().equals("LinPianpian")) {
+                    posePreserved |= pet.getImage() == ImagePairs.getImage(
+                            "/LinPianpian/fall3.png", pet.isLookRight())
+                            || pet.getImage() == ImagePairs.getImage("/LinPianpian/fall4.png", pet.isLookRight());
+                }
+                require(pet.getBounds().height == Math.round(1.28 * percent) && posePreserved,
                         "Scale lost character pose for " + pet.getImageSet() + " at " + percent);
             }
         }

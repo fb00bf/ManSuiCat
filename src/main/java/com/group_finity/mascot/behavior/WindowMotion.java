@@ -106,7 +106,8 @@ public final class WindowMotion {
         Point p = pet.getAnchor();
         pet.setLookRight(direction > 0);
         pet.setAnchor(new Point(p.x + direction, p.y));
-        return start(pet, config, "WindowDrop", "Falling", "InitialVX", Integer.toString(direction * 5));
+        pet.setBehavior(new UserBehavior("WindowDrop", config.buildDrop(direction * 5), config, true));
+        return true;
     }
 
     private static boolean start(Mascot pet, Configuration config, String name, String motion,

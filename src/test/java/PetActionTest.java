@@ -50,6 +50,50 @@ public final class PetActionTest {
         }
     }
 
+    private static boolean lin() {
+        return "LinPianpian".equals(pet.getImageSet());
+    }
+
+    private static void walkingAndFalling() throws Exception {
+        var config = Main.getInstance().getConfiguration(pet.getImageSet());
+        place(800, 1080, false);
+        var walk = config.buildAction("Walk", Map.of("TargetX", "550"));
+        pet.setBehavior(new UserBehavior("Test", walk, config, true));
+        int ticks = lin() ? 4 : 6;
+        for (var name : new String[]{"shime1a", "shime2", lin() ? "walk3" : "shime1a", "shime3"}) {
+            hold(name, ticks);
+        }
+        check(Math.abs(800 - pet.getAnchor().x - ticks * 8 * Manager.scale()) < 1, "Wrong walking stride");
+
+        place(300, 220, true);
+        pet.setBehavior(config.buildBehavior("Fall"));
+        hold(lin() ? "fall2" : "shime4", 3);
+        for (int loop = 0; loop < 2; loop++) {
+            if (lin()) {
+                for (var frame : new String[]{"fall3", "fall2", "fall4", "fall3"}) hold(frame, 3);
+            } else {
+                hold("shime4", 12);
+            }
+        }
+        check(pet.getAnchor().x == 300 && pet.getAnchor().y > 220, "Incorrect free fall");
+        for (int i = 0; i < 300 && pet.getAnchor().y < 1169; i++) step(1);
+        check(pet.getAnchor().y == 1169, "Fall did not reach floor");
+        if (lin()) {
+            hold("land1", 3);
+            hold("land2", 3);
+            hold("shime1", 2);
+            place(300, 500, false);
+            var thrown = config.buildAction("Falling", Map.of("InitialVY", "-20"));
+            pet.setBehavior(new UserBehavior("Test", thrown, config, true));
+            hold("fall2", 3);
+            hold("fall3", 3);
+            check(pet.getAnchor().y < 500, "Throw lost its upward velocity");
+        } else {
+            hold("shime18", 3);
+            hold("shime19", 4);
+        }
+    }
+
     private static void dance() {
         var action = pet.getBehavior();
         var origin = new Point(pet.getAnchor());
@@ -69,7 +113,7 @@ public final class PetActionTest {
         place(700, 1080, true);
         options(EnumSet.range(EXCLUSIVE, JUMP));
         play(EXCLUSIVE);
-        if ("LinPianpian".equals(pet.getImageSet())) {
+        if (lin()) {
             dance();
         } else {
             step(55);
@@ -104,15 +148,18 @@ public final class PetActionTest {
         check(pet.isLookRight(), "Did not turn");
         pose("shime11");
         play(RUN);
-        for (int i = 1; i <= 4; i++) {
-            step(5);
-            pose("run" + i);
-        }
-        check(pet.getAnchor().x == 700 + Math.round(120 * Manager.scale()), "No running stride");
+        int ticks = lin() ? 3 : 5;
+        for (int i = 1; i <= 4; i++) hold("run" + i, ticks);
+        check(pet.getAnchor().x == 700 + Math.round(24 * ticks * Manager.scale()), "No running stride");
         int start = pet.getAnchor().x;
         play(CRAWL);
-        step(40);
-        pose("shime21");
+        if (lin()) {
+            for (var name : new String[]{"shime20", "crawl2", "shime21", "crawl4"}) hold(name, 5);
+            check(pet.getAnchor().x == start + Math.round(20 * Manager.scale()), "Wrong crawl speed");
+        } else {
+            step(40);
+            pose("shime21");
+        }
         check(pet.getAnchor().x > start, "Did not crawl");
         play(JUMP);
         step(1);
@@ -122,7 +169,7 @@ public final class PetActionTest {
         for (int i = 0; i < 60 && pet.getAnchor().y < 1080; i++) step(1);
         check(pet.getAnchor().y == 1080, "Jump did not land");
         step(1);
-        pose("shime18");
+        pose(lin() ? "land1" : "shime18");
         options(EnumSet.range(EXCLUSIVE, JUMP));
     }
 
@@ -132,14 +179,22 @@ public final class PetActionTest {
             // Start the automatic climb at a floor corner, then resume midway by menu.
             place(edge, 1169, edge > 0);
             pet.setBehavior(config.buildBehavior("ClimbAlongWall"));
-            if ("LinPianpian".equals(pet.getImageSet())) {
+            if (lin()) {
                 hold("cat-in1", 4);
                 hold("cat-in2", 4);
                 check(pet.getAnchor().equals(new Point(edge, 1169)), "Climbed before changing pose");
+                for (var frame : new String[]{"shime14", "shime12", "shime13", "climb4"}) {
+                    hold(frame, 5);
+                    var bounds = pet.getBounds();
+                    var padding = pet.getImage().getPadding();
+                    int grip = edge == 0 ? bounds.x + padding.left() : bounds.x + bounds.width - padding.right();
+                    check(grip == edge, "Lost wall contact on " + frame);
+                }
+            } else {
+                hold("shime14", 20);
+                hold("shime12", 4);
+                hold("shime13", 4);
             }
-            hold("shime14", 20);
-            hold("shime12", 4);
-            hold("shime13", 4);
             check(pet.getAnchor().x == edge && pet.getAnchor().y < 1169, "No lift from floor corner");
             place(edge, 600, edge > 0);
             options(EnumSet.of(CRAWL));
@@ -159,10 +214,24 @@ public final class PetActionTest {
             step(55);
             check(pet.getAnchor().x != edge && pet.getAnchor().y == 39, "Stuck at upper corner");
         }
+        if (lin()) {
+            place(0, 500, false);
+            var down = config.buildAction("ClimbWall", Map.of("TargetY", "800"));
+            pet.setBehavior(new UserBehavior("Test", down, config, true));
+            for (var frame : new String[]{"shime14", "climb4", "shime13", "shime12"}) hold(frame, 5);
+            check(pet.getAnchor().y == 500 + Math.round(20 * Manager.scale()), "Wrong descent");
+        }
         place(500, 39, true);
         options(EnumSet.of(CRAWL));
         play(CRAWL);
-        step(55);
+        if (lin()) {
+            for (var frame : new String[]{"shime25", "shime23", "shime24", "shime23"}) {
+                hold(frame, 5);
+                check(pet.getBounds().y + pet.getImage().getPadding().top() == 39, "Lost ceiling contact on " + frame);
+            }
+        } else {
+            step(55);
+        }
         check(pet.getAnchor().y == 39 && pet.getAnchor().x > 500, "Screen ceiling");
     }
 
@@ -204,7 +273,25 @@ public final class PetActionTest {
         }
     }
 
-    private static void ledges() {
+    private static void walkOffEdge(int edge, int top, String behavior) throws Exception {
+        place(edge + 8, top, false);
+        var config = Main.getInstance().getConfiguration(pet.getImageSet());
+        var walk = config.buildAction("Walk", Map.of("TargetX", Integer.toString(edge - 100)));
+        pet.setBehavior(new UserBehavior("Test", walk, config, true));
+        step(5);
+        var drop = pet.getBehavior();
+        check(drop.toString().equals("Behavior(" + behavior + ")"), "Did not leave ledge");
+        for (int i = 0; i < 80 && pet.getAnchor().y < 1169; i++) step(1);
+        check(pet.getAnchor().y == 1169 && pet.getAnchor().x < edge - 20, "Did not drop clear of ledge");
+        check((pet.getBehavior() == drop) == lin(), "Wrong landing behavior after " + behavior);
+        if (lin()) {
+            hold("land1", 3);
+            hold("land2", 3);
+            hold("shime1", 2);
+        }
+    }
+
+    private static void ledges() throws Exception {
         window(300);
         place(650, 1080, true);
         play(JUMP);
@@ -219,8 +306,8 @@ public final class PetActionTest {
             place(edge, 310, edge == 300);
             options(EnumSet.of(CRAWL));
             play(CRAWL);
-            step(55);
-            check(pet.getAnchor().y == 300 && pet.getAnchor().x != edge, "Window corner");
+            for (int i = 0; i < 55 && pet.getAnchor().x == edge; i++) step(1);
+            check(pet.getAnchor().y == 300 && pet.getAnchor().x > 300 && pet.getAnchor().x < 1300, "Window corner");
         }
         place(600, 300, true);
         options(EnumSet.range(EXCLUSIVE, JUMP));
@@ -228,6 +315,7 @@ public final class PetActionTest {
         step(1);
         for (int i = 0; i < 50 && pet.getAnchor().y < 300; i++) step(1);
         check(pet.getAnchor().y == 300, "Window jump did not return to ledge");
+        walkOffEdge(300, 300, "WindowDrop");
         window(148);
         place(600, 148, false);
         options(EnumSet.of(SIT, DANGLE, WATCH, CRAWL));
@@ -239,16 +327,25 @@ public final class PetActionTest {
         step(2);
         pose("shime11");
         check(pet.getBounds().getMaxY() == 148, "Low ledge sit");
-        // Lin's prone silhouette is taller than Mansui's. Leave room for crawling only.
-        int low = "LinPianpian".equals(pet.getImageSet()) ? 130 : 120;
+        // The gap must fit the tallest pose, including intermediate frames.
+        int low = 0;
+        var poses = lin() ? new String[]{"shime20", "crawl2", "shime21", "crawl4"} : new String[]{"shime20", "shime21"};
+        for (var name : poses) {
+            var image = ImagePairs.getImage("/" + pet.getImageSet() + "/" + name + ".png", true);
+            low = Math.max(low, 39 + image.heightAboveLedge());
+        }
         window(low);
         place(600, low, true);
         options(EnumSet.of(CRAWL));
         play(CRAWL);
-        step(42);
+        for (int i = 0; i < 42; i++) {
+            step(1);
+            check(pet.getEnvironment().windowPoseFits(), "Crawling pose clipped the screen");
+        }
         check(pet.getAnchor().x > 600 && pet.getBounds().getMaxY() == low, "Low ledge crawl");
-        window(90);
-        place(600, 90, true);
+        window(low - 1);
+        place(600, low - 1, true);
+        check(!pet.getEnvironment().canStandAboveWindow(600), "Accepted a gap shorter than a crawl pose");
         options(EnumSet.noneOf(PetAction.class));
         pet.getEnvironment().getActiveIE().setVisible(false);
     }
@@ -266,6 +363,7 @@ public final class PetActionTest {
         for (int i = 0; i < 250 && pet.getAnchor().y > 1080; i++) step(1);
         check(pet.getAnchor().y == 1080, "Dock top not reached");
         options(EnumSet.range(EXCLUSIVE, JUMP));
+        walkOffEdge(500, 1080, "PlatformDrop");
     }
 
     private static void exercise(String imageSet) throws Exception {
@@ -277,6 +375,7 @@ public final class PetActionTest {
             for (int scale : Manager.SCALE_PERCENTAGES) {
                 group.setScalePercent(scale);
                 floor();
+                walkingAndFalling();
                 climbing();
                 seating(250, 1169, true);
                 seating(700, 1080, false);

@@ -19,6 +19,7 @@ import com.group_finity.mascot.action.Select;
 import com.group_finity.mascot.action.Sequence;
 import com.group_finity.mascot.action.Stay;
 import com.group_finity.mascot.animation.Animation;
+import com.group_finity.mascot.animation.Pose;
 import com.group_finity.mascot.config.ActionRef;
 import com.group_finity.mascot.config.AnimationBuilder;
 import com.group_finity.mascot.config.Configuration;
@@ -47,7 +48,8 @@ implements IActionBuilder {
     private final String name;
     private final String className;
     private final Map<String, String> params = new LinkedHashMap<String, String>();
-    private final List<AnimationBuilder> animationBuilders = new ArrayList<AnimationBuilder>();
+    private List<AnimationBuilder> animationBuilders;
+    private boolean overridden;
     private final List<IActionBuilder> actionRefs = new ArrayList<IActionBuilder>();
     private final ResourceBundle schema;
 
@@ -58,9 +60,7 @@ implements IActionBuilder {
         this.className = actionNode.getAttribute(this.schema.getString("Class"));
         log.log(Level.INFO, "Read Start Operation({0})", this);
         this.getParams().putAll(actionNode.getAttributes());
-        for (Entry node : actionNode.selectChildren(this.schema.getString("Animation"))) {
-            this.getAnimationBuilders().add(new AnimationBuilder(this.schema, node, imageSet));
-        }
+        animationBuilders = readAnimations(actionNode, imageSet);
         for (Entry node : actionNode.getChildren()) {
             if (node.getName().equals(this.schema.getString("ActionReference"))) {
                 this.getActionRefs().add(new ActionRef(configuration, node));
@@ -70,6 +70,27 @@ implements IActionBuilder {
             this.getActionRefs().add(new ActionBuilder(configuration, node, imageSet));
         }
         log.log(Level.INFO, "Actions Finished Loading");
+    }
+
+    private List<AnimationBuilder> readAnimations(Entry action, String imageSet) throws IOException {
+        var animations = new ArrayList<AnimationBuilder>();
+        for (Entry node : action.selectChildren(schema.getString("Animation"))) {
+            animations.add(new AnimationBuilder(schema, node, imageSet));
+        }
+        return animations;
+    }
+
+    void overrideAnimations(Entry node, String imageSet) throws IOException, ConfigurationException {
+        if (overridden || animationBuilders.isEmpty() || !node.hasChild(schema.getString("Animation"))) {
+            throw new ConfigurationException("Duplicate or invalid animation override: " + name);
+        }
+        animationBuilders = readAnimations(node, imageSet);
+        overridden = true;
+    }
+
+    Pose motionPose(int tick) {
+        if (animationBuilders.size() != 1) throw new IllegalStateException("Expected one motion track: " + name);
+        return animationBuilders.get(0).frames().poseAt(tick);
     }
 
     public String toString() {
@@ -105,7 +126,7 @@ implements IActionBuilder {
                 return new Stay(this.schema, animations, variables);
             }
             if (this.type.equals(this.schema.getString("Animate"))) {
-                return new Animate(this.schema, animations, variables);
+                return new Animate(this.schema, animations, variables, overridden && "Bouncing".equals(name));
             }
             if (this.type.equals(this.schema.getString("Sequence"))) {
                 return new Sequence(this.schema, variables, actions.toArray(new Action[0]));

@@ -50,6 +50,11 @@ extends ActionBase {
     }
 
     @Override
+    public boolean defersFollowMouse() throws VariableException {
+        return currentAction < actions.length && getAction().defersFollowMouse();
+    }
+
+    @Override
     protected void tick() throws LostGroundException, VariableException {
         if (this.getAction().hasNext()) {
             this.getAction().next();

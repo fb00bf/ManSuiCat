@@ -62,7 +62,7 @@ final class PlatformMotion {
                     case DROP_LEFT, DROP_RIGHT -> {
                         // Carry enough lateral momentum for the body to clear the side.
                         int vx = hit == Contact.DROP_LEFT ? -5 : 5;
-                        var fall = config.buildAction("Falling", Map.of("InitialVX", Integer.toString(vx)));
+                        var fall = config.buildDrop(vx);
                         mascot.setBehavior(new UserBehavior("PlatformDrop", fall, config, true));
                     }
                     case LAND -> {

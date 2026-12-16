@@ -177,7 +177,7 @@ public final class WindowsRenderingTest {
     public static void main(String[] args) throws Exception {
         coordinates();
         pack("Neuron", 54);
-        pack("LinPianpian", 63);
+        pack("LinPianpian", 72);
         EventQueue.invokeAndWait(WindowsRenderingTest::opacity);
         var desktop = GraphicsEnvironment.getLocalGraphicsEnvironment();
         var env = new WindowsEnvironment();

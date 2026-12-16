@@ -36,6 +36,8 @@ public final class CompanionActionsTest {
         check(manager.availableActions(a).isEmpty() && manager.availableActions(b).isEmpty()
                 && !manager.play(b, PetAction.SIT), "Busy pet could be interrupted by another command");
         boolean close = false, poseSeen = false;
+        boolean lin = a.getImageSet().equals("LinPianpian") || b.getImageSet().equals("LinPianpian");
+        int approach = 2 * (int) Math.round((lin ? 35 : 23) * Manager.scale());
         int height = 0;
         for (int i = 0; i < 180 && (CompanionActions.busy(a) || CompanionActions.busy(b)); i++) {
             // Exercise both orders in the manager's frame list.
@@ -43,12 +45,21 @@ public final class CompanionActionsTest {
             else { a.tick(); b.tick(); }
             check(a.getImage() != null && b.getImage() != null,
                     command + " lost " + (a.getImage() == null ? a : b).getImageSet() + " at tick " + i);
+            if (i < 6) {
+                for (var pet : new Mascot[]{a, b}) {
+                    int ticks = pet.getImageSet().equals("LinPianpian") ? 2 : 4;
+                    check(showing(pet, "run" + (1 + i / ticks)), "Incorrect approach stride for " + pet.getImageSet());
+                }
+            }
             check(a.isLookRight() != b.isLookRight() && a.getAnchor().y == 1080, "Pair lost orientation or floor");
             check(b.getBounds().y + b.getBounds().height == b.getAnchor().y,
                     "Toss snapped to a window passing behind the guest");
             height = Math.max(height, 1080 - b.getAnchor().y);
             int separation = Math.abs(a.getAnchor().x - b.getAnchor().x);
-            boolean touching = separation <= Math.ceil((toss ? 50 : 72) * Manager.scale());
+            if (showing(a, "shime16") && showing(b, "shime16")) {
+                check(separation >= approach, "Partners overlapped before contact");
+            }
+            boolean touching = separation == (toss ? approach : 2 * Math.round(35 * Manager.scale()));
             close |= touching;
             poseSeen |= toss ? showing(a, "shime34") && showing(b, "shime16") && b.getAnchor().y < 1080
                     : touching && showing(a, "shime37") && showing(b, "shime37");
@@ -184,6 +195,14 @@ public final class CompanionActionsTest {
                     exercise(a, lin, toss);
                     exercise(lin, a, toss);
                 }
+            }
+            a.dispose();
+            var otherLin = new Mascot("LinPianpian");
+            group.add(otherLin);
+            for (int scale : Manager.SCALE_PERCENTAGES) {
+                group.setScalePercent(scale);
+                exercise(lin, otherLin, false);
+                exercise(lin, otherLin, true);
             }
             System.out.println("Same and mixed character contact, flight, independent settings, eligibility and interruption passed");
         } finally {

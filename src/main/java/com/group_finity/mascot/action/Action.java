@@ -11,4 +11,6 @@ public interface Action {
     public boolean hasNext() throws VariableException;
 
     public void next() throws LostGroundException, VariableException;
+
+    default boolean defersFollowMouse() throws VariableException { return false; }
 }

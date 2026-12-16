@@ -26,6 +26,46 @@ public final class FollowMouseTest {
         }
     }
 
+    private static void landing(Mascot pet, String source) throws Exception {
+        var config = Main.getInstance().getConfiguration(pet.getImageSet());
+        var env = pet.getEnvironment();
+        var cursor = env.getCursor();
+        cursor.set(new Point(900, 250));
+        cursor.setDx(0);
+        cursor.setDy(0);
+        pet.setFollowingMouse(true);
+        if ("WindowDrop".equals(source)) {
+            var window = env.getActiveIE();
+            window.setVisible(true);
+            var bounds = new Rectangle(180, 550, 120, 250);
+            window.set(bounds);
+            window.set(bounds);
+            pet.setAnchor(new Point(296, 550));
+            pet.setBehavior(config.buildBehavior("StandUp"));
+            advance(2, pet);
+            check(pet.getBehavior().toString().equals("Behavior(WindowDrop)"), "Did not walk off the window");
+        } else {
+            pet.setAnchor(new Point(300, 1020));
+            pet.setBehavior(config.buildBehavior(source));
+        }
+        for (int tick = 0; tick < 80 && pet.getAnchor().y < 1169; tick++) pet.tick();
+        check(pet.getAnchor().y == 1169, "Could not land from " + source + " at " + pet.getAnchor());
+        var atRest = new Point(pet.getAnchor());
+        if (pet.getImageSet().equals("LinPianpian")) {
+            for (var frame : new String[]{"land1", "land1", "land1", "land2", "land2", "land2", "shime1", "shime1"}) {
+                pet.tick();
+                check(pet.getImage() == ImagePairs.getImage("/LinPianpian/" + frame + ".png", pet.isLookRight())
+                        && pet.getAnchor().equals(atRest), "Pursuit interrupted " + frame + " after " + source);
+            }
+        }
+        pet.tick();
+        check(pet.getBehavior().toString().equals("Behavior(FollowMouse)"), "Late pursuit after " + source);
+        pet.tick();
+        check(pet.getAnchor().x > atRest.x, "Pursuit did not resume movement after " + source);
+        pet.setFollowingMouse(false);
+        env.getActiveIE().setVisible(false);
+    }
+
     public static void main(String[] args) throws Exception {
         Group group = new Group();
         try {
@@ -103,6 +143,10 @@ public final class FollowMouseTest {
             advance(130, lin);
             check(!mansui.isFollowingMouse() && lin.isFollowingMouse() && Math.abs(lin.getAnchor().x - 936) <= 5,
                     "Remaining follower did not move into the free position");
+            lin.setFollowingMouse(false);
+            for (var pet : new Mascot[]{mansui, lin}) {
+                for (var source : new String[]{"Fall", "Thrown", "WindowDrop"}) landing(pet, source);
+            }
             System.out.println("Independent and mixed pursuit, cursor jitter, split defaults and Dock traversal passed");
         } finally {
             group.disposeAll();

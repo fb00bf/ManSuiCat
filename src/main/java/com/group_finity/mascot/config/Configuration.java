@@ -6,6 +6,7 @@ import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.action.Action;
 import com.group_finity.mascot.action.ScreenClimb;
 import com.group_finity.mascot.action.Sequence;
+import com.group_finity.mascot.animation.Pose;
 import com.group_finity.mascot.behavior.Behavior;
 import com.group_finity.mascot.config.ActionBuilder;
 import com.group_finity.mascot.config.BehaviorBuilder;
@@ -37,6 +38,11 @@ public class Configuration {
     private final Map<String, BehaviorBuilder> behaviorBuilders = new LinkedHashMap<String, BehaviorBuilder>();
     private ResourceBundle schema;
 
+    // Older packs predate the optional character animation tags.
+    static String optionalTag(ResourceBundle schema, String key) {
+        return schema.containsKey(key) ? schema.getString(key) : key;
+    }
+
     public void load(Entry configurationNode, String imageSet) throws IOException, ConfigurationException {
         Locale locale;
         log.log(Level.INFO, "Start Reading Configuration File...");
@@ -63,6 +69,14 @@ public class Configuration {
                     throw new ConfigurationException(Main.getInstance().getLanguageBundle().getString("DuplicateActionErrorMessage") + ": " + action.getName());
                 }
                 this.getActionBuilders().put(action.getName(), action);
+            }
+            // Character files may replace the poses of a shared action, keeping
+            // its type, physics, border constraints and all behavior references.
+            for (Entry node : list.selectChildren(optionalTag(schema, "AnimationOverride"))) {
+                String name = node.getAttribute(schema.getString("Name"));
+                var action = actionBuilders.get(name);
+                if (action == null) throw new ConfigurationException("Unknown animation target: " + name);
+                action.overrideAnimations(node, imageSet);
             }
         }
         for (Entry list : configurationNode.selectChildren(this.schema.getString("BehaviourList"))) {
@@ -99,6 +113,13 @@ public class Configuration {
             return new Sequence(schema, new VariableMap(), buildAction("ClimbIntro", Map.of()), action);
         }
         return action;
+    }
+
+    /** Walking off a ledge carries horizontal momentum until the first contact. */
+    public Action buildDrop(int velocityX) throws ActionInstantiationException {
+        var fall = buildAction("Falling", Map.of("InitialVX", Integer.toString(velocityX)));
+        if (!actionBuilders.containsKey("LedgeLanding")) return fall;
+        return new Sequence(schema, new VariableMap(), fall, buildAction("LedgeLanding", Map.of()));
     }
 
     public void validate() throws ConfigurationException {
@@ -196,6 +217,11 @@ public class Configuration {
     public boolean fitsAboveLedge(String animation, int space) {
         var builder = actionBuilders.get(animation);
         return builder != null && builder.fitsAboveLedge(space);
+    }
+
+    /** Sample a single motion track without applying its velocity. */
+    public Pose motionPose(String name, int tick) {
+        return actionBuilders.get(name).motionPose(tick);
     }
 
     public ResourceBundle getSchema() {

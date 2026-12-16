@@ -27,7 +27,7 @@ public class AnimationBuilder {
     private static final Logger log = Logger.getLogger(AnimationBuilder.class.getName());
     private final String condition;
     private String imageSet = "";
-    private final List<Pose> poses = new ArrayList<Pose>();
+    private final Animation.Frames frames;
     private final List<Hotspot> hotspots = new ArrayList<Hotspot>();
     private final ResourceBundle schema;
 
@@ -38,8 +38,15 @@ public class AnimationBuilder {
         this.schema = schema;
         this.condition = animationNode.getAttribute(schema.getString("Condition")) == null ? "true" : animationNode.getAttribute(schema.getString("Condition"));
         log.log(Level.INFO, "Start Reading Animations");
+        var poses = new ArrayList<Pose>();
         for (Entry frameNode : animationNode.selectChildren(schema.getString("Pose"))) {
-            this.poses.add(this.loadPose(frameNode));
+            poses.add(this.loadPose(frameNode));
+        }
+        String loopFrom = animationNode.getAttribute(Configuration.optionalTag(schema, "LoopFrom"));
+        try {
+            this.frames = new Animation.Frames(poses, loopFrom == null ? 1 : Integer.parseInt(loopFrom));
+        } catch (IllegalArgumentException | ArithmeticException e) {
+            throw new IOException("Invalid animation timing in " + imageSet + ": " + e.getMessage(), e);
         }
         for (Entry frameNode : animationNode.selectChildren(schema.getString("Hotspot"))) {
             this.hotspots.add(this.loadHotspot(frameNode));
@@ -105,19 +112,21 @@ public class AnimationBuilder {
         return hotspot;
     }
 
+    Animation.Frames frames() { return frames; }
+
     boolean fitsAboveLedge(int space) {
-        for (Pose pose : poses) {
+        for (Pose pose : frames.poses()) {
             var pair = pose.getImage();
             if (pair == null) return false;
             var image = pair.getImage(false);
             if (image.heightAboveLedge() > space) return false;
         }
-        return !poses.isEmpty();
+        return true;
     }
 
     public Animation buildAnimation() throws AnimationInstantiationException {
         try {
-            return new Animation(Variable.parse(this.condition), this.poses.toArray(new Pose[0]), this.hotspots.toArray(new Hotspot[0]));
+            return new Animation(Variable.parse(this.condition), frames, this.hotspots.toArray(new Hotspot[0]));
         }
         catch (VariableException e) {
             throw new AnimationInstantiationException(Main.getInstance().getLanguageBundle().getString("FailedConditionEvaluationErrorMessage"), e);

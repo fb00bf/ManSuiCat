@@ -152,7 +152,8 @@ public class MascotEnvironment {
     }
 
     public MascotImage firstCrawlPose() {
-        return ImagePairs.getImage("/" + mascot.getImageSet() + "/shime20.png", mascot.isLookRight());
+        var crawl = Main.getInstance().getConfiguration(mascot.getImageSet()).motionPose("Creep", 0);
+        return ImagePairs.getImage(crawl.getImageName(), mascot.isLookRight());
     }
 
     private static int visibleHeight(MascotImage frame) {
@@ -162,10 +163,8 @@ public class MascotEnvironment {
     public boolean canStandAboveWindow(int x) {
         int space = windowHeadroom(x);
         if (space >= bodyHeight()) return true;
-        // All bundled Creep actions alternate these two frames. Check the taller
-        // silhouette at the current scale, so changing poses cannot lose support.
-        var second = ImagePairs.getImage("/" + mascot.getImageSet() + "/shime21.png", mascot.isLookRight());
-        return space > 0 && space >= Math.max(visibleHeight(firstCrawlPose()), visibleHeight(second));
+        // Intermediate poses can be taller than either end of a stride.
+        return space > 0 && Main.getInstance().getConfiguration(mascot.getImageSet()).fitsAboveLedge("Creep", space);
     }
 
     public boolean needsWindowCrawl() {

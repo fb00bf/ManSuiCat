@@ -141,7 +141,8 @@ implements Behavior {
     public synchronized void next() throws CantBeAliveException {
         block19: {
             try {
-                if (mascot.isFollowingMouse() && !(action instanceof FollowMouse)
+                // Let a character's landing settle, then resume before any long standing phase.
+                if (mascot.isFollowingMouse() && !(action instanceof FollowMouse) && !action.defersFollowMouse()
                         && FollowMouse.begin(mascot, configuration, name)) return;
                 if (this.getAction().hasNext()) {
                     Point from = mascot.getAnchor();

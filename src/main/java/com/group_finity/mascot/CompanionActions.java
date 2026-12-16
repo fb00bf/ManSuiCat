@@ -88,7 +88,7 @@ final class CompanionActions {
     private final Role lead, guest;
     private final FloorSpan stage;
     private final boolean toss;
-    private final int center, direction;
+    private final int center, direction, approachOffset;
     private int stride, time;
     private boolean together, finished;
 
@@ -99,6 +99,9 @@ final class CompanionActions {
         stage = floor;
         center = (actor.getAnchor().x + partner.getAnchor().x) / 2;
         direction = actor.getAnchor().x <= partner.getAnchor().x ? 1 : -1;
+        var characters = Main.getInstance().getCharacters();
+        approachOffset = Math.max(characters.byImageSet(actor.getImageSet()).hugApproachOffset(),
+                characters.byImageSet(partner.getImageSet()).hugApproachOffset());
     }
 
     private final class Role implements Behavior {
@@ -145,10 +148,14 @@ final class CompanionActions {
         }
 
         void pose(int x, int lift, String frame) {
+            poseImage(x, lift, "/" + pet.getImageSet() + "/" + frame + ".png");
+        }
+
+        void poseImage(int x, int lift, String key) {
             airborne = lift > 0;
             pet.setLookRight((this == lead) == (direction > 0));
             pet.setAnchor(new Point(x, stage.y() - lift));
-            pet.setImage(ImagePairs.getImage("/" + pet.getImageSet() + "/" + frame + ".png", pet.isLookRight()));
+            pet.setImage(ImagePairs.getImage(key, pet.isLookRight()));
         }
 
         boolean approach(int target) {
@@ -159,7 +166,8 @@ final class CompanionActions {
                 pose(target, 0, "shime15");
                 return true;
             }
-            pose(pet.getAnchor().x + Integer.signum(dx) * step, 0, "run" + (1 + (stride / 4) % 4));
+            var dash = Main.getInstance().getConfiguration(pet.getImageSet()).motionPose("Dash", stride);
+            poseImage(pet.getAnchor().x + Integer.signum(dx) * step, 0, dash.getImageName());
             return false;
         }
     }
@@ -184,8 +192,8 @@ final class CompanionActions {
         if (time < WINDUP || !toss) {
             int end = 2 * WINDUP + HUG_HOLD;
             double squeeze = Math.min(1, Math.min(time, end - time) / (double) WINDUP);
-            // The closed-eye frame leans inward by another 12 points per pet.
-            int offset = direction * scaled(squeeze < 1 ? REACH - 17 * squeeze : 35);
+            // Respect the wider reach of either partner before switching to the embrace.
+            int offset = direction * scaled(squeeze < 1 ? REACH - (REACH - approachOffset) * squeeze : 35);
             if (squeeze == 1) mid += scaled(2 * Math.sin((time - WINDUP) * 2 * Math.PI / HUG_HOLD));
             String pose = squeeze < 0.5 ? "shime15" : squeeze < 1 ? "shime16" : "shime37";
             lead.pose(mid - offset, 0, pose);
@@ -195,9 +203,9 @@ final class CompanionActions {
             double flight = Math.min(1, (time - WINDUP) / (double) FLIGHT);
             int height = Math.min(scaled(180), stage.headroom() - scaled(BODY));
             int lift = (int) Math.round(height * 4 * flight * (1 - flight));
-            lead.pose(mid - direction * scaled(23 + 17 * Math.min(1, flight * 3)), 0,
+            lead.pose(mid - direction * scaled(approachOffset + (REACH - approachOffset) * Math.min(1, flight * 3)), 0,
                     flight < 0.3 ? "shime34" : "shime15");
-            guest.pose(mid + direction * scaled(23 + 17 * flight), lift,
+            guest.pose(mid + direction * scaled(approachOffset + (REACH - approachOffset) * flight), lift,
                     flight < 0.35 ? "shime16" : flight < 0.65 ? "shime37" : flight < 1 ? "shime15" : "shime11");
             finished = time == WINDUP + FLIGHT + LANDING;
         }

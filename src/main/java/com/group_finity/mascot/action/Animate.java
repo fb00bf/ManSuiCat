@@ -13,9 +13,20 @@ import java.util.logging.Logger;
 public class Animate
 extends BorderedAction {
     private static final Logger log = Logger.getLogger(Animate.class.getName());
+    private final boolean finishBeforeFollow;
 
     public Animate(ResourceBundle schema, List<Animation> animations, VariableMap context) {
+        this(schema, animations, context, false);
+    }
+
+    public Animate(ResourceBundle schema, List<Animation> animations, VariableMap context, boolean finishBeforeFollow) {
         super(schema, animations, context);
+        this.finishBeforeFollow = finishBeforeFollow;
+    }
+
+    @Override
+    public boolean defersFollowMouse() throws VariableException {
+        return finishBeforeFollow && hasNext();
     }
 
     @Override
