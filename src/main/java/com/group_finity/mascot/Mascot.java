@@ -27,7 +27,7 @@ implements Serializable {
     private static final Logger log = Logger.getLogger(Mascot.class.getName());
     private static AtomicInteger lastId = new AtomicInteger();
     private final int id;
-    private String imageSet;
+    private final String imageSet;
     private final TranslucentWindow window = NativeFactory.getInstance().newTransparentWindow();
     private volatile Manager manager = null;
     private Point anchor = new Point(0, 0);
@@ -302,10 +302,6 @@ implements Serializable {
 
     public ArrayList<Hotspot> getHotspots() {
         return this.hotspots;
-    }
-
-    public void setImageSet(String set) {
-        this.imageSet = set;
     }
 
     public String getImageSet() {

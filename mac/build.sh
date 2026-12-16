@@ -9,8 +9,8 @@ dist="$project/dist"
 output="$dist/ManSuiCat.app"
 base='https://repo.maven.apache.org/maven2'
 
-if [[ ! -f "$legacy/img/Neuron/shime1.png" ]]; then
-    echo '请将 MANSUI_LEGACY_DIR 设为满穗原始素材所在目录。' >&2
+if [[ ! -f "$legacy/characters/catalog.properties" || ! -f "$legacy/characters/common/conf/actions.xml" ]]; then
+    echo '请将 MANSUI_LEGACY_DIR 设为包含 characters 目录的素材根目录。' >&2
     exit 1
 fi
 java_home="${MANSUI_PACKAGE_JDK:-$(/usr/libexec/java_home -F -v 17 2>/dev/null || true)}"
@@ -64,7 +64,7 @@ test_classpath="$stage/tests:$resources/java/ManSuiCat.jar:$resources/java/deps/
 "$java_home/bin/java" -cp "$test_classpath" NashornCompatibility
 "$java_home/bin/java" -Dmansui.dock.library="$lib" -cp "$test_classpath" org.mansui.macos.DisplayWorkAreaTest
 
-"$java_home/bin/java" "$project/src/build/Pack.java" "$project" "$legacy" "$resources"
+"$java_home/bin/java" -cp "$resources/java/ManSuiCat.jar" "$project/src/build/Pack.java" "$project" "$legacy" "$resources"
 icon="$project/assets/ManSuiCat.jpg"
 "$java_home/bin/java" -Djava.awt.headless=true "$project/src/build/Icons.java" "$icon" "$resources" mac
 cp -- "$here/Info.plist" "$contents/"

@@ -17,6 +17,7 @@ classpath="$work:$java/ManSuiCat.jar:$java/deps/*"
     "$project/mac/tests/MacLoginItemTest.java"
 cd "$work"
 ln -s "$contents/Resources/pack/img" img
+ln -s "$contents/Resources/pack/characters" characters
 cp -R "$contents/Resources/pack/conf" conf
 printf 'handlers=java.util.logging.ConsoleHandler\n.level=WARNING\n' > conf/logging.properties
 test_java=("$runtime/bin/java" -Dapple.awt.UIElement=true -Djava.util.logging.config.file=conf/logging.properties

@@ -1,6 +1,7 @@
 package com.group_finity.mascot;
 
 import com.group_finity.mascot.environment.LayoutFixture;
+import com.group_finity.mascot.image.ImagePairs;
 import java.awt.Point;
 import java.awt.Rectangle;
 
@@ -69,7 +70,9 @@ public final class FollowMouseTest {
             advance(380, a);
             check(a.isFollowingMouse() && Math.abs(a.getAnchor().x - 656) <= 5,
                     "Lost pursuit after cursor moved at " + a.getAnchor() + " " + a.getBehavior());
-            check(group.split(a) && !group.last.isFollowingMouse(), "Child inherited pursuit");
+            check(group.split(a), "Cannot split while following");
+            advance(41, a);
+            check(group.last != c && !group.last.isFollowingMouse() && a.isFollowingMouse(), "Child inherited pursuit");
             LayoutFixture.set(env, new Rectangle(500, 1080, 800, 89));
             a.setAnchor(new Point(350, 1169));
             a.setBehavior(config.buildBehavior("StandUp"));
@@ -79,7 +82,28 @@ public final class FollowMouseTest {
             env.getCursor().set(new Point(280, 600));
             advance(240, a);
             check(a.getAnchor().y == 1169 && a.getAnchor().x < 260, "Could not follow off Dock");
-            System.out.println("Independent pursuit, cursor jitter, split defaults and Dock traversal passed");
+            group.disposeAll();
+            check(app.loadConfiguration("LinPianpian"), "Lin Pianpian setup");
+            var mansui = new Mascot("Neuron");
+            var lin = new Mascot("LinPianpian");
+            env.getCursor().set(new Point(1000, 100));
+            for (var pet : new Mascot[]{mansui, lin}) {
+                group.add(pet);
+                pet.setAnchor(new Point(600, 1080));
+                pet.setBehavior(app.getConfiguration(pet.getImageSet()).buildBehavior("StandUp"));
+                pet.setFollowingMouse(true);
+            }
+            advance(130, mansui, lin);
+            check(mansui.getAnchor().x < 960 && lin.getAnchor().x > 1040, "Mixed followers shared a parking spot");
+            for (var pet : group.members()) {
+                check(pet.getImage() != null && pet.getImage() == ImagePairs.getImage(
+                        "/" + pet.getImageSet() + "/shime26.png", pet.isLookRight()), "Follower displayed the wrong character");
+            }
+            mansui.setFollowingMouse(false);
+            advance(130, lin);
+            check(!mansui.isFollowingMouse() && lin.isFollowingMouse() && Math.abs(lin.getAnchor().x - 936) <= 5,
+                    "Remaining follower did not move into the free position");
+            System.out.println("Independent and mixed pursuit, cursor jitter, split defaults and Dock traversal passed");
         } finally {
             group.disposeAll();
         }

@@ -17,8 +17,12 @@ public final class CompanionActionsTest {
 
     private static void stand(Mascot pet, int x, int y) throws Exception {
         pet.setAnchor(new Point(x, y));
-        pet.setBehavior(Main.getInstance().getConfiguration("Neuron").buildBehavior("StandUp"));
+        pet.setBehavior(Main.getInstance().getConfiguration(pet.getImageSet()).buildBehavior("StandUp"));
         pet.tick();
+    }
+
+    private static boolean showing(Mascot pet, String pose) {
+        return pet.getImage() == ImagePairs.getImage("/" + pet.getImageSet() + "/" + pose + ".png", pet.isLookRight());
     }
 
     private static void exercise(Mascot a, Mascot b, boolean toss) throws Exception {
@@ -31,23 +35,26 @@ public final class CompanionActionsTest {
         check(manager.availableActions(a).contains(command) && manager.play(a, command), "Pair failed to start");
         check(manager.availableActions(a).isEmpty() && manager.availableActions(b).isEmpty()
                 && !manager.play(b, PetAction.SIT), "Busy pet could be interrupted by another command");
-        boolean close = false;
+        boolean close = false, poseSeen = false;
         int height = 0;
         for (int i = 0; i < 180 && (CompanionActions.busy(a) || CompanionActions.busy(b)); i++) {
             // Exercise both orders in the manager's frame list.
             if (toss) { b.tick(); a.tick(); }
             else { a.tick(); b.tick(); }
-            check(a.getImage() != null && b.getImage() != null, "A participant disappeared");
+            check(a.getImage() != null && b.getImage() != null,
+                    command + " lost " + (a.getImage() == null ? a : b).getImageSet() + " at tick " + i);
             check(a.isLookRight() != b.isLookRight() && a.getAnchor().y == 1080, "Pair lost orientation or floor");
             check(b.getBounds().y + b.getBounds().height == b.getAnchor().y,
                     "Toss snapped to a window passing behind the guest");
             height = Math.max(height, 1080 - b.getAnchor().y);
             int separation = Math.abs(a.getAnchor().x - b.getAnchor().x);
-            close |= toss ? separation <= Math.ceil(50 * Manager.scale())
-                    : separation <= Math.ceil(72 * Manager.scale())
-                    && a.getImage() == ImagePairs.getImage("/Neuron/shime37.png", a.isLookRight());
+            boolean touching = separation <= Math.ceil((toss ? 50 : 72) * Manager.scale());
+            close |= touching;
+            poseSeen |= toss ? showing(a, "shime34") && showing(b, "shime16") && b.getAnchor().y < 1080
+                    : touching && showing(a, "shime37") && showing(b, "shime37");
         }
         check(!CompanionActions.busy(a) && !CompanionActions.busy(b) && close, "No contact or no release");
+        check(poseSeen, command + " did not use the correct poses for " + a.getImageSet() + " and " + b.getImageSet());
         check(b.isFollowingMouse() && !a.isFollowingMouse(), "Changed pursuit settings");
         check(b.getAnchor().y == 1080 && height == Math.round((toss ? 180 : 0) * Manager.scale()),
                 "Unexpected flight height " + height);
@@ -128,7 +135,7 @@ public final class CompanionActionsTest {
         try {
             Main app = Main.getInstance();
             app.getProperties().setProperty("MascotLimit", "10");
-            check(app.loadConfiguration("Neuron"), "Cannot load pack");
+            check(app.loadConfiguration("Neuron") && app.loadConfiguration("LinPianpian"), "Cannot load packs");
             var env = NativeFactory.getInstance().getEnvironment();
             Mascot a = new Mascot("Neuron"), b = new Mascot("Neuron"), c = new Mascot("Neuron");
             LayoutFixture.set(env, new Rectangle(500, 1080, 800, 89));
@@ -168,7 +175,17 @@ public final class CompanionActionsTest {
             a.tick();
             check(!CompanionActions.busy(a) && !CompanionActions.busy(b) && b.getAnchor().x == 1100,
                     "Interaction did not terminate on removal");
-            System.out.println("Two-pet contact, flight, independent settings, eligibility and interruption passed");
+            b.dispose();
+            var lin = new Mascot("LinPianpian");
+            group.add(lin);
+            for (int scale : Manager.SCALE_PERCENTAGES) {
+                group.setScalePercent(scale);
+                for (boolean toss : new boolean[]{false, true}) {
+                    exercise(a, lin, toss);
+                    exercise(lin, a, toss);
+                }
+            }
+            System.out.println("Same and mixed character contact, flight, independent settings, eligibility and interruption passed");
         } finally {
             group.disposeAll();
         }

@@ -125,7 +125,7 @@ final class PlatformMotion {
                 walk.next();
                 return;
             }
-            climb.next();
+            if (climb.hasNext()) climb.next();
             if (mascot.getAnchor().y > platform.getTop()) {
                 mascot.setAnchor(new Point(edge, mascot.getAnchor().y));
             } else {

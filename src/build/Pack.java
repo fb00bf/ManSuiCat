@@ -1,3 +1,4 @@
+import com.group_finity.mascot.CharacterCatalog;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -6,39 +7,44 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
 import org.w3c.dom.Element;
 
-/** Build the same single-character resource tree on both desktops with JDK 17. */
+/** Use the same registry as the running app. Copy only referenced sprites. */
 public final class Pack {
-    // ManSuiCat animates two real pets through CompanionActions. The old Cuddlex
-    // behaviors reference a different pair of characters and eleven extra images.
-    private static final Set<String> LEGACY_PAIR = Set.of(
-            "SitAffordance", "RunAffordance", "RunAffordance2", "BroadcastAffordance",
-            "HugAction", "HuggedAction", "HugEvil", "IHugYou", "IAmHugged",
-            "HurlAction", "HurledAction", "HurlEvil", "IHurlYou", "IAmHurled",
-            "HurlKnockback", "HurledKnockback", "HurledKnockback2");
-    private static final Pattern SPRITE = Pattern.compile(
-            "/(run[1-4]|shime([1-9]|[1-3][0-9]|4[0-6]|1a|5[ab]|29a))[.]png");
+    private static final Pattern SPRITE = Pattern.compile("/[A-Za-z0-9_-]+[.]png");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 3) throw new IllegalArgumentException("Pack.java <project> <legacyDir> <outputFolder>");
         Path project = Path.of(args[0]), legacy = Path.of(args[1]), output = Path.of(args[2]);
         Path pack = output.resolve("pack");
-        Path source = legacy.resolve("img/Neuron");
-        Path images = pack.resolve("img/Neuron");
-        Path config = Files.createDirectories(images.resolve("conf"));
+        Path sourceCharacters = legacy.resolve("characters");
+        Path outputCharacters = Files.createDirectories(pack.resolve("characters"));
+        Path commonSource = sourceCharacters.resolve("common/conf");
+        Path commonOutput = Files.createDirectories(outputCharacters.resolve("common/conf"));
+        var catalog = CharacterCatalog.load(sourceCharacters);
+        copy(sourceCharacters.resolve("catalog.properties"), outputCharacters);
 
-        var frames = new TreeSet<String>();
+        var commonFrames = new TreeSet<String>();
         for (String name : List.of("actions.xml", "behaviors.xml")) {
-            convert(source.resolve("conf").resolve(name), config.resolve(name), frames);
+            copyConfig(commonSource.resolve(name), commonOutput, commonFrames, false);
         }
-        if (frames.size() != 54) throw new IOException("Expected 54 ManSuiCat frames, found " + frames.size());
-        for (String name : frames) copy(source.resolve(name), images);
-        defaults(legacy.resolve("conf"), Files.createDirectories(pack.resolve("conf")));
 
+        for (var character : catalog.characters()) {
+            Path source = sourceCharacters.resolve(character.id());
+            Path target = Files.createDirectories(outputCharacters.resolve(character.id()));
+            copy(source.resolve("character.properties"), target);
+            var frames = new TreeSet<>(commonFrames);
+            var actions = source.resolve("conf/actions.xml");
+            copyConfig(actions, target.resolve("conf"), frames, true);
+            if (!frames.contains(character.bannerImage())) {
+                throw new IOException("Unregistered banner image for " + character.id());
+            }
+            Path images = Files.createDirectories(pack.resolve("img").resolve(character.imageSet()));
+            for (String name : frames) copy(source.resolve("img").resolve(name), images);
+            System.out.println(character.id() + " (" + character.imageSet() + "): " + frames.size() + " frames");
+        }
+
+        defaults(legacy.resolve("conf"), Files.createDirectories(pack.resolve("conf")));
         Path notices = Files.createDirectories(output.resolve("notices"));
         for (String name : List.of("licence.txt", "readme.txt", "readme2.txt")) copy(legacy.resolve(name), notices);
         copy(project.resolve("LICENSE"), notices);
@@ -49,6 +55,7 @@ public final class Pack {
     }
 
     private static void copy(Path source, Path directory) throws IOException {
+        if (!Files.isRegularFile(source)) throw new IOException("Missing resource " + source);
         Files.write(directory.resolve(source.getFileName()), Files.readAllBytes(source));
     }
 
@@ -59,7 +66,7 @@ public final class Pack {
                     copy(file, config);
                 } else {
                     String text = Files.readString(file).replaceAll("(?m)^ShimejiEE=.*$", "ShimejiEE=ManSuiCat")
-                            .replace("CallShimeji=召唤Shimeji", "CallShimeji=添加满穗");
+                            .replace("CallShimeji=召唤Shimeji", "CallShimeji=添加角色");
                     Files.writeString(config.resolve(file.getFileName()), text);
                 }
             }
@@ -81,37 +88,29 @@ public final class Pack {
                 """);
     }
 
-    private static void convert(Path input, Path output, Set<String> frames) throws Exception {
+    private static void copyConfig(Path input, Path output, Set<String> frames, boolean characterActions) throws Exception {
         var factory = DocumentBuilderFactory.newInstance();
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        factory.setIgnoringComments(true);
         var document = factory.newDocumentBuilder().parse(input.toFile());
-        for (String tag : List.of("Action", "Behavior")) {
-            var nodes = document.getElementsByTagName(tag);
-            for (int i = nodes.getLength() - 1; i >= 0; i--) {
-                Element node = (Element) nodes.item(i);
-                if (LEGACY_PAIR.contains(node.getAttribute("Name"))) node.getParentNode().removeChild(node);
+        var actions = document.getElementsByTagName("Action");
+        if (characterActions) {
+            int count = 0;
+            for (int i = 0; i < actions.getLength(); i++) {
+                var action = (Element) actions.item(i);
+                if ("Exclusive".equals(action.getAttribute("Name"))) count++;
             }
-        }
-
-        var references = document.getElementsByTagName("ActionReference");
-        for (int i = 0; i < references.getLength(); i++) {
-            Element node = (Element) references.item(i);
-            if (node.hasAttribute("TargetX")) {
-                node.setAttribute("TargetX", node.getAttribute("TargetX")
-                        .replace("Math.random*100", "Math.random()*100")
-                        .replace("(Math.random()*mascot.environment.activeIE.width-128)",
-                                "Math.random()*(mascot.environment.activeIE.width-128)"));
-            }
+            if (count != 1) throw new IOException("Expected one Exclusive action in " + input);
         }
         var poses = document.getElementsByTagName("Pose");
         for (int i = 0; i < poses.getLength(); i++) {
-            String image = ((Element) poses.item(i)).getAttribute("Image");
-            if (!SPRITE.matcher(image).matches()) throw new IOException("Unexpected sprite in " + input + " " + image);
-            frames.add(image.substring(1));
+            var pose = (Element) poses.item(i);
+            for (String attribute : List.of("Image", "ImageRight")) {
+                if (attribute.equals("ImageRight") && !pose.hasAttribute(attribute)) continue;
+                String image = pose.getAttribute(attribute);
+                if (!SPRITE.matcher(image).matches()) throw new IOException("Unexpected sprite in " + input + " " + image);
+                frames.add(image.substring(1));
+            }
         }
-        try (var stream = Files.newOutputStream(output)) {
-            TransformerFactory.newInstance().newTransformer().transform(new DOMSource(document), new StreamResult(stream));
-        }
+        copy(input, Files.createDirectories(output));
     }
 }

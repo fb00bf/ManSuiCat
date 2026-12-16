@@ -16,7 +16,7 @@
 				<BehaviorReference Name="SitWhileDanglingLegs" Frequency="50" />
 			</NextBehaviorList>
 		</Behavior>
-		
+
 		<!-- ALWAYS REQUIRED -->
 		<Behavior Name="Fall" Frequency="0" Hidden="true" />
 
@@ -28,17 +28,10 @@
 
 		<Behavior Name="PullUp" Frequency="0" Hidden="true" />
 		<Behavior Name="Divided" Frequency="0" Hidden="true" />
-		<Behavior Name="IHugYou" Frequency="0" Hidden="true" />
-		<Behavior Name="IAmHugged" Frequency="0" Hidden="true" />
-		<Behavior Name="IHurlYou" Frequency="0" Hidden="true" />
-		<Behavior Name="IAmHurled" Frequency="0" Hidden="true" />
 
 		<!-- On the Floor -->
 		<Condition Condition="#{mascot.environment.floor.isOn(mascot.anchor) ||
 					mascot.environment.activeIE.topBorder.isOn(mascot.anchor)}">
-			<Behavior Name="HugEvil" Frequency="1000" />
-			<Behavior Name="HurlEvil" Frequency="300" />
-			<Behavior Name="BroadcastAffordance" Frequency="0" Hidden="true" />
 			<Behavior Name="StandUp" Frequency="200" Hidden="true" />
 			<Behavior Name="SitDown" Frequency="200">
 				<NextBehaviorList Add="true">
@@ -55,7 +48,7 @@
 				</NextBehaviorList>
 			</Behavior>
 
-			<Behavior Name="HeartHeartHeart" Frequency="70" />
+			<Behavior Name="Exclusive" Frequency="70" />
 			<Behavior Name="SplitIntoTwo" Frequency="50" Condition="#{mascot.totalCount &lt; 50}" />
 			<Behavior Name="Gymbag" Frequency="50" Condition="#{mascot.totalCount &lt; 50}" />
 		</Condition>
@@ -98,7 +91,6 @@
 			<Behavior Name="JumpFromBottomOfIE" Frequency="50" Condition="#{mascot.anchor.x &gt;= mascot.environment.activeIE.left &amp;&amp;
 				mascot.anchor.x &lt; mascot.environment.activeIE.right}" />
 
-			
 		</Condition>
 
 		<!-- On Work Area Facing the Wall -->

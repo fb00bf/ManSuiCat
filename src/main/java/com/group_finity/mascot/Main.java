@@ -18,9 +18,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.ResourceBundle;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.LogManager;
@@ -32,7 +35,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 public final class Main {
     public static final String NAME = "ManSuiCat";
     public static final String VERSION = "1.1.0";
-    private static final String PACK = "Neuron";
     private static final Logger log = Logger.getLogger(Main.class.getName());
     private static final Main instance = new Main();
     private final Path data = dataDirectory();
@@ -41,7 +43,8 @@ public final class Main {
     private FileLock instanceLock;
     private final Manager manager = new Manager();
     private final Properties properties = new Properties();
-    private volatile Configuration configuration;
+    private final Map<String, Configuration> configurations = new ConcurrentHashMap<>();
+    private CharacterCatalog characters;
     private volatile ResourceBundle languageBundle;
 
     private static Path dataDirectory() {
@@ -67,7 +70,18 @@ public final class Main {
     public static Main getInstance() { return instance; }
     public Properties getProperties() { return properties; }
     public ResourceBundle getLanguageBundle() { return languageBundle; }
-    public Configuration getConfiguration(String imageSet) { return PACK.equals(imageSet) ? configuration : null; }
+    public Configuration getConfiguration(String imageSet) { return configurations.get(imageSet); }
+    public synchronized CharacterCatalog getCharacters() {
+        if (characters == null) {
+            try {
+                characters = CharacterCatalog.load(Path.of("characters"));
+            } catch (IOException error) {
+                throw new IllegalStateException("Cannot load character catalog", error);
+            }
+        }
+        return characters;
+    }
+
     Manager getManager() { return manager; }
 
     public static void showError(String message) {
@@ -113,7 +127,13 @@ public final class Main {
         properties.remove("AlwaysShowShimejiChooser");
         properties.remove("ActiveShimeji");
         languageBundle = language(getLanguageTag());
-        if (!loadConfiguration(PACK)) System.exit(1);
+        var catalog = getCharacters();
+        for (var character : catalog.characters()) {
+            if (!loadConfiguration(character.imageSet())) throw new IOException("Cannot load " + character.id());
+        }
+        if (!manager.addCharacter(catalog.defaultCharacter().id())) {
+            throw new IOException("Cannot create the default character");
+        }
         var image = ImageIO.read(Path.of("img/icon.png").toFile());
         if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
             Taskbar.getTaskbar().setIconImage(image);
@@ -125,57 +145,43 @@ public final class Main {
                 if (event.isPopupTrigger() || SwingUtilities.isRightMouseButton(event)) {
                     PetMenu.openTray(manager);
                 } else if (SwingUtilities.isLeftMouseButton(event)) {
-                    if (manager.getCount() == 0) {
-                        createMascot();
-                        manager.setExitOnLastRemoved(true);
-                    }
+                    if (manager.getCount() == 0) manager.addCharacter(catalog.defaultCharacter().id());
                 } else if (SwingUtilities.isMiddleMouseButton(event) && event.getClickCount() == 2) {
-                    boolean visible = manager.isExitOnLastRemoved();
-                    manager.setExitOnLastRemoved(!visible);
-                    if (visible) manager.disposeAll();
-                    else createMascot();
+                    if (manager.isExitOnLastRemoved()) {
+                        manager.setExitOnLastRemoved(false);
+                        manager.disposeAll();
+                    } else {
+                        manager.addCharacter(catalog.defaultCharacter().id());
+                    }
                 }
             }
         });
-        createMascot();
         SystemTray.getSystemTray().add(icon);
         manager.start();
         LoginItem.migrateIfNeeded();
     }
 
     boolean loadConfiguration(String imageSet) {
-        if (!PACK.equals(imageSet)) return false;
         try {
+            var character = getCharacters().byImageSet(imageSet);
+            if (character == null) return false;
             var factory = DocumentBuilderFactory.newInstance();
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             var parser = factory.newDocumentBuilder();
             var config = new Configuration();
-            for (String file : new String[]{"actions.xml", "behaviors.xml"}) {
-                var xml = parser.parse(Path.of("img", PACK, "conf", file).toFile());
-                config.load(new Entry(xml.getDocumentElement()), PACK);
+            Path shared = Path.of("characters", "common", "conf");
+            Path specific = Path.of("characters", character.id(), "conf");
+            for (Path file : List.of(shared.resolve("actions.xml"), specific.resolve("actions.xml"),
+                    shared.resolve("behaviors.xml"))) {
+                var xml = parser.parse(file.toFile());
+                config.load(new Entry(xml.getDocumentElement()), imageSet);
             }
             config.validate();
-            configuration = config;
+            configurations.put(imageSet, config);
             return true;
         } catch (Exception e) {
-            log.log(Level.SEVERE, "Cannot load " + PACK, e);
-            if (languageBundle != null) showError(languageBundle.getString("FailedLoadConfigErrorMessage") + "\n" + e.getMessage());
+            log.log(Level.SEVERE, "Cannot load character configuration for " + imageSet, e);
             return false;
-        }
-    }
-
-    private void createMascot() {
-        if (!manager.canAdd()) return;
-        Mascot pet = new Mascot(PACK);
-        pet.setAnchor(new Point(-4000, -4000));
-        pet.setLookRight(Math.random() < 0.5);
-        try {
-            pet.setBehavior(configuration.buildBehavior(null, pet));
-            manager.add(pet);
-        } catch (Exception e) {
-            log.log(Level.SEVERE, "Failed to initialize pet", e);
-            pet.dispose();
-            showError(languageBundle.getString("FailedInitialiseFirstActionErrorMessage") + "\n" + e.getMessage());
         }
     }
 

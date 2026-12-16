@@ -33,7 +33,7 @@ public final class ScreenClimb implements Action {
 
     @Override public void next() throws LostGroundException, VariableException {
         if (!turned) {
-            up.next();
+            if (up.hasNext()) up.next();
             var p = pet.getAnchor();
             int top = pet.getEnvironment().getWorkArea().getTop();
             var frame = pet.getImage();

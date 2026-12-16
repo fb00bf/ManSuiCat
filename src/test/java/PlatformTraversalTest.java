@@ -2,28 +2,22 @@ package com.group_finity.mascot;
 
 import com.group_finity.mascot.behavior.UserBehavior;
 import com.group_finity.mascot.config.Configuration;
-import com.group_finity.mascot.config.Entry;
 import com.group_finity.mascot.environment.LayoutFixture;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.io.File;
 import java.util.Map;
-import javax.xml.parsers.DocumentBuilderFactory;
 
 /** Run against the actual character XML and physics, without showing a window. */
 public final class PlatformTraversalTest {
-    static final Configuration config = new Configuration();
+    static Configuration config;
     static final Rectangle platform = new Rectangle(158, 1080, 1484, 89);
     static Mascot pet;
 
     public static void main(String[] args) {
         try {
-            var parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            for (String xml : new String[]{"actions", "behaviors"}) {
-                var doc = parser.parse(new File("img/Neuron/conf/" + xml + ".xml"));
-                config.load(new Entry(doc.getDocumentElement()), "Neuron");
-            }
-            config.validate();
+            Main app = Main.getInstance();
+            if (!app.loadConfiguration("Neuron")) throw new AssertionError("Cannot load ManSui");
+            config = app.getConfiguration("Neuron");
             pet = new Mascot("Neuron");
             var detected = NativeFactory.getInstance().getEnvironment().getPlatforms();
             System.out.println("Detected platforms: " + detected);

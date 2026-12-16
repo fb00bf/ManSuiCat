@@ -7,6 +7,7 @@ import com.group_finity.mascot.PetAction;
 import com.group_finity.mascot.settings.SettingsWindow;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -39,6 +40,7 @@ public final class PetMenu extends JDialog {
     private final Manager manager;
     private final String tag = Main.getInstance().getLanguageTag();
     private final Font menuFont = fontFor(tag);
+    private final JButton add = new JButton(text("add"));
     private final JButton language = new JButton(text("language"));
     private final JButton split = new JButton(text("split"));
     private final JButton actions = new JButton(text("actions"));
@@ -48,6 +50,7 @@ public final class PetMenu extends JDialog {
     private final JTextField input = new JTextField(2);
     private final JButton up = arrow(1), down = arrow(-1);
     private final EnumMap<PetAction, JButton> choices = new EnumMap<>(PetAction.class);
+    private final ArrayList<JButton> addChoices = new ArrayList<>();
     private final Timer refresh = new Timer(150, e -> updateActions());
     private final Timer typing = new Timer(700, e -> commit());
     private final Timer pointer = new Timer(30, e -> checkPointer());
@@ -105,9 +108,10 @@ public final class PetMenu extends JDialog {
         menuWidth = Math.max(204, Math.max(fm.stringWidth(text("scale")) + 96,
                 fm.stringWidth(text("limit")) + fm.stringWidth(text("unit")) + 106));
         menuWidth = Math.max(menuWidth, fm.stringWidth(text("language")) + fm.stringWidth(MenuText.name(tag)) + 62);
-        for (var item : new AbstractButton[]{split, remove, actions, appearance, follow, language, settings, quit}) {
+        for (var item : new AbstractButton[]{add, split, remove, actions, appearance, follow, language, settings, quit}) {
             menuWidth = Math.max(menuWidth, fm.stringWidth(item.getText()) + 52);
         }
+        add.addActionListener(e -> toggleSubmenu(add));
         split.addActionListener(e -> {
             commit();
             if (attached() && manager.split(pet)) dispose();
@@ -133,6 +137,7 @@ public final class PetMenu extends JDialog {
         });
         scale.addActionListener(e -> toggleSubmenu(scale));
         language.addActionListener(e -> toggleSubmenu(language));
+        body.add(row(add));
         if (pet != null) {
             body.add(row(split));
             body.add(row(remove));
@@ -197,9 +202,9 @@ public final class PetMenu extends JDialog {
                     g.setColor(model.isPressed() ? new Color(0xEEAE3D) : new Color(0xFFCC62));
                     g.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 12, 12);
                 }
-                if (item == actions || item == appearance || item == scale || item == language) {
+                if (item == add || item == actions || item == appearance || item == scale || item == language) {
                     int x = c.getWidth() - 19, y = c.getHeight() / 2;
-                    g.setColor(INK);
+                    g.setColor(item.isEnabled() ? INK : new Color(0x998978));
                     g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                     g.drawPolyline(new int[]{x - 2, x + 2, x - 2}, new int[]{y - 4, y, y + 4}, 3);
                     if (item == scale || item == language) {
@@ -311,6 +316,19 @@ public final class PetMenu extends JDialog {
                 rows.add(row(choice));
                 choice.setFont(fontFor(option));
             }
+        } else if (parent == add) {
+            if (!manager.canAdd()) return;
+            for (var character : Main.getInstance().getCharacters().characters()) {
+                JButton choice = new JButton(character.displayName(tag));
+                choice.setName(character.id());
+                choice.addActionListener(e -> {
+                    if (closing || expanded != add || !attached()) return;
+                    if (manager.addCharacter(character.id())) dispose();
+                    else updateActions();
+                });
+                addChoices.add(choice);
+                rows.add(row(choice));
+            }
         } else if (parent == appearance) {
             rows.add(row(new OpacityChoice(false)));
             if (pet.supportsGlass()) rows.add(row(new OpacityChoice(true)));
@@ -325,8 +343,11 @@ public final class PetMenu extends JDialog {
                 rows.add(row(choice));
             }
         } else {
+            var character = Main.getInstance().getCharacters().byImageSet(pet.getImageSet());
             for (PetAction action : PetAction.values()) {
-                JButton choice = new JButton(text(action.name()));
+                JButton choice = new JButton(action == PetAction.EXCLUSIVE
+                        ? character.exclusiveActionName(tag)
+                        : text(action.name()));
                 choice.setName(action.name());
                 choice.addActionListener(e -> {
                     if (manager.play(pet, action)) dispose();
@@ -411,6 +432,7 @@ public final class PetMenu extends JDialog {
     private void closeSubmenu() {
         if (submenu == null) return;
         choices.clear();
+        addChoices.clear();
         submenu.dispose();
         submenu = null;
         expanded.repaint();
@@ -549,6 +571,9 @@ public final class PetMenu extends JDialog {
     private boolean attached() { return pet == null || pet.getManager() == manager; }
 
     private void updateActions() {
+        boolean canAdd = manager.canAdd();
+        add.setEnabled(canAdd);
+        for (var choice : addChoices) choice.setEnabled(canAdd);
         if (pet == null) return;
         split.setEnabled(manager.canSplit(pet));
         follow.setSelected(pet.isFollowingMouse());
@@ -658,7 +683,7 @@ public final class PetMenu extends JDialog {
         setLocation(Math.max(area.x, x), Math.max(area.y, y));
         opened = System.nanoTime();
         setVisible(true);
-        if (pet != null) refresh.start();
+        refresh.start();
         pointer.start();
         getContentPane().requestFocusInWindow();
     }

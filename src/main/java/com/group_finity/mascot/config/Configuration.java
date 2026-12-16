@@ -5,6 +5,7 @@ import com.group_finity.mascot.Main;
 import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.action.Action;
 import com.group_finity.mascot.action.ScreenClimb;
+import com.group_finity.mascot.action.Sequence;
 import com.group_finity.mascot.behavior.Behavior;
 import com.group_finity.mascot.config.ActionBuilder;
 import com.group_finity.mascot.config.BehaviorBuilder;
@@ -35,10 +36,8 @@ public class Configuration {
     private final Map<String, ActionBuilder> actionBuilders = new LinkedHashMap<String, ActionBuilder>();
     private final Map<String, BehaviorBuilder> behaviorBuilders = new LinkedHashMap<String, BehaviorBuilder>();
     private ResourceBundle schema;
-    private boolean mansui;
 
     public void load(Entry configurationNode, String imageSet) throws IOException, ConfigurationException {
-        mansui = "Neuron".equals(imageSet);
         Locale locale;
         log.log(Level.INFO, "Start Reading Configuration File...");
         if (configurationNode.hasChild("\u52d5\u4f5c\u30ea\u30b9\u30c8") || configurationNode.hasChild("\u884c\u52d5\u30ea\u30b9\u30c8")) {
@@ -88,12 +87,18 @@ public class Configuration {
     }
 
     public Action buildAction(String name, Map<String, String> params) throws ActionInstantiationException {
-        if (mansui && "ClimbAlongWall".equals(name)) return new ScreenClimb(this);
+        if ("ClimbAlongWall".equals(name)) return new ScreenClimb(this);
         ActionBuilder factory = this.actionBuilders.get(name);
         if (factory == null) {
             throw new ActionInstantiationException(Main.getInstance().getLanguageBundle().getString("NoCorrespondingActionFoundErrorMessage") + ": " + name);
         }
-        return factory.buildAction(params);
+        Action action = factory.buildAction(params);
+        // Wrap the wall motion itself so window sides, platforms and automatic walks
+        // all use the same optional transition. The intro checks contact at init.
+        if ("ClimbWall".equals(name) && actionBuilders.containsKey("ClimbIntro")) {
+            return new Sequence(schema, new VariableMap(), buildAction("ClimbIntro", Map.of()), action);
+        }
+        return action;
     }
 
     public void validate() throws ConfigurationException {
@@ -116,7 +121,7 @@ public class Configuration {
                 String name = behaviorFactory.getName();
                 // The menu controls pursuit. A random XML selection must not re-enable it.
                 if ("ChaseMouse".equals(name)) continue;
-                if (mansui && "SitAndFaceMouse".equals(name)
+                if ("SitAndFaceMouse".equals(name)
                         && !mascot.getEnvironment().getFloor().isOn(mascot.getAnchor())) continue;
                 if (("SplitIntoTwo".equals(name) || "Gymbag".equals(name))
                         && mascot.getManager() != null && !mascot.getManager().canAdd()) continue;

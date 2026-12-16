@@ -1,0 +1,29 @@
+# 添加桌宠角色
+
+源文件集中在 [src/embedded/characters](../src/embedded/characters)。在这个目录内创建一个角色文件夹，将它的目录名追加到 [catalog.properties](../src/embedded/characters/catalog.properties) 的 `characters` 列表。列表顺序决定“添加”子菜单的顺序，第一项也是启动时出现的角色。
+
+| 文件 | 用途 |
+| --- | --- |
+| `common/conf/actions.xml` | 所有角色共用的动作、帧名、时长和锚点 |
+| `common/conf/behaviors.xml` | 选择动作的条件、权重和衔接 |
+| `<id>/character.properties` | 图片集标识、角色名和专属动作译名 |
+| `<id>/conf/actions.xml` | 此角色的 `Exclusive` 动作和可选的 `ClimbIntro` 过渡 |
+| `<id>/img/` | 共用动作和本角色专属动作引用的全部透明 PNG |
+
+## 准备素材
+
+1. 参考 [林翩翩的配置](../src/embedded/characters/lin-pianpian/character.properties)，用 UTF-8 保存。目录名使用小写英文字母、数字和连字符。每个角色的 `imageSet` 必须唯一，打包时会生成 `img/<imageSet>/`。满穗沿用原有的 `Neuron` 标识。
+2. 填写 `displayName.zh-CN`、`displayName.zh-TW`、`displayName.ja-JP` 和英文 `displayName.default`。专属动作在 `exclusiveActionName.<语言代码>` 下单独翻译，默认值用英语。
+3. 准备 128 × 128 透明 PNG。按共用 XML 设置脚底、坐姿、悬挂和分化的锚点。引擎自动生成朝向相反的镜像。拥抱和抛起会用到 `CompanionReach` 中的伸手帧，双方各取自己的图片。
+4. 在角色动作文件里写一个名为 `Exclusive`、类型为 `Animate` 的地面动画。参考[翩翩起舞](../src/embedded/characters/lin-pianpian/conf/actions.xml)。每个 `Duration` 单位为 40 毫秒。可选的 `ClimbIntro` 用于从地面上墙时的过渡，恢复半途攀爬时直接使用公共爬墙动作。
+
+## 验证
+
+在项目根目录运行 Windows 构建和实窗测试。
+
+```powershell
+.\win\run.ps1 -BuildOnly
+.\win\test-motion.ps1 -Live
+```
+
+检查构建输出中的帧数，分别测试专属动作、同类分化和跨角色互动。分化开始时即占用一个全局名额。缩放对所有角色生效，外观和跟随鼠标按实例独立保存于运行时。

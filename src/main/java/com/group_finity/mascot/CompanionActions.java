@@ -49,14 +49,12 @@ final class CompanionActions {
     }
 
     private static Mascot partner(Mascot actor, FloorSpan stage, boolean toss) {
-        if (actor.getManager() == null || !free(actor)
-                || !"Neuron".equals(actor.getImageSet())) return null;
+        if (actor.getManager() == null || !free(actor)) return null;
         if (!fits(stage, toss)) return null;
         Mascot nearest = null;
         int distance = Integer.MAX_VALUE;
         for (var other : actor.getManager().members()) {
             if (other == actor || !free(other) || PetMenu.isOpenFor(other)
-                    || !actor.getImageSet().equals(other.getImageSet())
                     || !stage.equals(FloorSpan.at(other))) continue;
             int gap = Math.abs(other.getAnchor().x - actor.getAnchor().x);
             if (gap < distance) {

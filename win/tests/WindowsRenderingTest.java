@@ -43,12 +43,12 @@ public final class WindowsRenderingTest {
         return (Sprite) ImagePairs.getImage(key, right).getImage();
     }
 
-    private static void pack() throws Exception {
-        try (var files = Files.list(Path.of("img/Neuron"))) {
+    private static void pack(String imageSet, int expected) throws Exception {
+        try (var files = Files.list(Path.of("img", imageSet))) {
             var poses = files.filter(p -> p.toString().endsWith(".png")).toList();
-            check(poses.size() == 54, "Expected 54 frames, found " + poses.size());
+            check(poses.size() == expected, imageSet + ": expected " + expected + " frames, found " + poses.size());
             for (var path : poses) {
-                var key = "/Neuron/" + path.getFileName();
+                var key = "/" + imageSet + "/" + path.getFileName();
                 ImagePairLoader.load(key, null, new Point(61, 128), 1, ImagePairLoader.Filter.NEAREST_NEIGHBOUR);
                 var left = sprite(key, false).pixels();
                 var right = sprite(key, true).pixels();
@@ -72,7 +72,7 @@ public final class WindowsRenderingTest {
     // Exercise the Windows draw path on the EDT without depending on screen capture.
     private static void opacity() {
         var pet = new Mascot("Neuron");
-        var other = new Mascot("Neuron");
+        var other = new Mascot("LinPianpian");
         var view = new WindowsTranslucentWindow();
         try {
             check(!pet.supportsGlass() && !pet.isGlass(), "Glass unavailable on Windows");
@@ -154,7 +154,8 @@ public final class WindowsRenderingTest {
             });
             // The crawl must clear the standing pose's head. A hidden pose
             // must then reveal the entire background without disposing the pet.
-            for (var pose : new Sprite[]{sprite("/Neuron/shime1.png", false), sprite("/Neuron/shime20.png", true), null}) {
+            for (var pose : new Sprite[]{sprite("/Neuron/shime1.png", false), sprite("/Neuron/shime20.png", true),
+                    sprite("/LinPianpian/dance06.png", false), sprite("/LinPianpian/shime20.png", true), null}) {
                 view.present(pose == null ? null : bounds, pose);
                 EventQueue.invokeAndWait(() -> {
                     check(window.isShowing() == (pose != null), "Visibility on " + device.getIDstring());
@@ -175,7 +176,8 @@ public final class WindowsRenderingTest {
 
     public static void main(String[] args) throws Exception {
         coordinates();
-        pack();
+        pack("Neuron", 54);
+        pack("LinPianpian", 63);
         EventQueue.invokeAndWait(WindowsRenderingTest::opacity);
         var desktop = GraphicsEnvironment.getLocalGraphicsEnvironment();
         var env = new WindowsEnvironment();
@@ -193,6 +195,6 @@ public final class WindowsRenderingTest {
                     "Missing space for legs over taskbar on " + device.getIDstring());
             if (Boolean.getBoolean("mansui.test.live")) live(device, work);
         }
-        System.out.println("Windows coordinates, work areas, 54 high-resolution poses and mirrors passed");
+        System.out.println("Windows coordinates, work areas, both characters' poses and mirrors passed");
     }
 }

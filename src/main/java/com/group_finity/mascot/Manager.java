@@ -185,6 +185,32 @@ public class Manager {
         }
     }
 
+    /** Add the chosen character independently of the pet that opened the menu. */
+    public boolean addCharacter(String id) {
+        var app = Main.getInstance();
+        var character = app.getCharacters().byId(id);
+        if (character == null || !canAdd()) return false;
+        var config = app.getConfiguration(character.imageSet());
+        if (config == null) return false;
+        var pet = new Mascot(character.imageSet());
+        pet.setAnchor(new Point(-4000, -4000));
+        pet.setLookRight(Math.random() < 0.5);
+        try {
+            pet.setBehavior(config.buildBehavior(null, pet));
+            // Animation ticks may reserve the last slot while we prepare the window.
+            if (!add(pet)) return false;
+            setExitOnLastRemoved(true);
+            return true;
+        } catch (BehaviorInstantiationException | CantBeAliveException error) {
+            log.log(Level.SEVERE, "Cannot create " + id, error);
+            pet.dispose();
+            var messages = app.getLanguageBundle();
+            if (messages != null) Main.showError(messages.getString("FailedInitialiseFirstActionErrorMessage")
+                    + "\n" + error.getMessage());
+            return false;
+        }
+    }
+
     public boolean add(Mascot mascot) {
         synchronized (mascots) {
             if (mascots.contains(mascot)) return false;
@@ -225,7 +251,7 @@ public class Manager {
             if (origin.x - area.getLeft() < reach) right = true;
             if (area.getRight() - origin.x < reach) right = false;
             // Paused parents have no animation ticks. Their child is still independent.
-            if (parent.isPaused() || !"Neuron".equals(parent.getImageSet())) {
+            if (parent.isPaused()) {
                 return launch(parent, config, origin, right);
             }
             try {

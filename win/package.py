@@ -51,8 +51,9 @@ def build_app(app, version):
             shutil.copyfile(fetch(DEPS / filename, url, digest), jars / filename)
 
     def java(tool, *args):
-        subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Djava.awt.headless=true", ROOT / "src/build" / tool, *args],
-                       check=True)
+        classpath = ["-cp", app / "ManSuiCat.jar"] if tool == "Pack.java" else []
+        subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Djava.awt.headless=true",
+                        *classpath, ROOT / "src/build" / tool, *args], check=True)
 
     sources = ROOT / "src/embedded"
     java("Build.java", ROOT, "win", sources, jars, app)

@@ -37,7 +37,7 @@ public final class PopulationTest {
         for (int length : new int[]{10, 8, 6, 7, 9}) {
             for (int tick = 0; tick < length; tick++) {
                 parent.tick();
-                require(clip.image() == ImagePairs.getImage("/Neuron/shime" + frame + ".png", clip.right)
+                require(clip.image() == ImagePairs.getImage("/" + parent.getImageSet() + "/shime" + frame + ".png", clip.right)
                         && clip.image() != null, "Wrong split frame " + frame);
                 require(parent.getTime() == time && group.getCount() == before, "Behavior advanced or early spawn");
             }
@@ -45,6 +45,7 @@ public final class PopulationTest {
         }
         parent.tick();
         require(!parent.isSplitting() && group.getCount() == before + 1, "Split did not finish exactly once");
+        require(group.latest != parent && group.latest.getImageSet().equals(parent.getImageSet()), "Wrong split target");
     }
 
     private static void exercise(Group group) throws Exception {
@@ -74,13 +75,12 @@ public final class PopulationTest {
                 && (!parent.supportsGlass() || parent.opacity(true) == 55), "Split changed the parent's appearance");
         parent.setAppearance(false, 100);
         require(child.opacity(false) == 20 && !child.isGlass(), "Changing the parent affected the child");
-        require(child != parent && child.getImageSet().equals(parent.getImageSet()), "Wrong split target");
         require(child.getAnchor().distance(parent.getAnchor()) < 40, "Did not start inside final split frame");
         require(!group.canAdd() && !group.split(parent), "Multiple births in same tick");
         for (int i = 0; i < 4; i++) child.tick();
         require(child.getImage() != null && child.getAnchor().x > x + 15 &&
                 child.getAnchor().y < parent.getAnchor().y - 15, "Missing launch arc");
-        require(!group.add(new Mascot("Weuron")) && group.getCount() == 2, "Cross-pack limit");
+        require(!group.add(new Mascot("LinPianpian")) && group.getCount() == 2, "Cross-pack limit");
         group.setLimit(1, child);
         require(group.getCount() == 1 && parent.getManager() == null && child.getManager() == group,
                 "Lowering the limit must retain the selected pet");
@@ -123,6 +123,53 @@ public final class PopulationTest {
         survivor.setBehavior(app.getConfiguration("Neuron").buildBehavior("SplitIntoTwo"));
         for (int i = 0; i < 40; i++) survivor.tick();
         require(group.getCount() == 2, "Automatic birth exceeded cap");
+    }
+
+    private static void mixedPopulation(Group group) throws Exception {
+        group.disposeAll();
+        var app = Main.getInstance();
+        require(app.loadConfiguration("LinPianpian"), "Cannot load Lin Pianpian");
+        LayoutFixture.set(NativeFactory.getInstance().getEnvironment(), new Rectangle(500, 1080, 800, 89));
+        group.setLimit(3, null);
+        require(group.addCharacter("mansui"), "Could not add Mansui");
+        var mansui = group.latest;
+        require(group.addCharacter("lin-pianpian"), "Could not add Lin Pianpian");
+        var lin = group.latest;
+        require(mansui.getImageSet().equals("Neuron") && lin.getImageSet().equals("LinPianpian"), "Wrong character added");
+        for (var pet : group.members()) {
+            pet.setAnchor(new Point(pet == lin ? 900 : 700, 1080));
+            pet.setBehavior(app.getConfiguration(pet.getImageSet()).buildBehavior("StandUp"));
+            pet.tick();
+        }
+        lin.setAppearance(false, 45);
+        require(group.split(lin) && !group.split(mansui) && !group.addCharacter("mansui")
+                && !group.addCharacter("lin-pianpian"), "Pending split did not reserve the shared last slot");
+        animate(group, lin);
+        var child = group.latest;
+        child.tick();
+        require(group.getCount() == 3 && group.getCount("Neuron") == 1 && group.getCount("LinPianpian") == 2,
+                "Expected one Mansui and two Lin Pianpian");
+        require(!group.canAdd() && !group.addCharacter("mansui") && !group.addCharacter("lin-pianpian")
+                && !group.split(mansui) && !group.split(lin) && !group.split(child), "Mixed group exceeded cap");
+        require(lin.opacity(false) == 45 && child.opacity(false) == 100 && mansui.opacity(false) == 100,
+                "Opacity leaked between characters");
+        for (int percent : Manager.SCALE_PERCENTAGES) {
+            group.setScalePercent(percent);
+            for (var pet : group.members()) {
+                String frame = pet == child ? "shime4" : "shime1";
+                require(pet.getBounds().height == Math.round(1.28 * percent)
+                        && pet.getImage() == ImagePairs.getImage("/" + pet.getImageSet() + "/" + frame + ".png", pet.isLookRight()),
+                        "Scale lost character pose for " + pet.getImageSet() + " at " + percent);
+            }
+        }
+        group.setScalePercent(100);
+        child.dispose();
+        require(group.split(mansui), "Deletion did not free a slot for the other character");
+        animate(group, mansui);
+        group.latest.dispose();
+        lin.setBehavior(app.getConfiguration("LinPianpian").buildBehavior("SplitIntoTwo"));
+        for (int i = 0; i < 40; i++) lin.tick();
+        require(group.getCount() == 3 && group.latest.getImageSet().equals("LinPianpian"), "Wrong automatic split target");
     }
 
     private static void interruption(Group group) throws Exception {
@@ -226,7 +273,8 @@ public final class PopulationTest {
             exercise(group);
             interruption(group);
             liveScale(group);
-            System.out.println("Split motion, global cap, six live sizes, independent states and persistence passed");
+            mixedPopulation(group);
+            System.out.println("Split motion, mixed character cap, six live sizes, independent states and persistence passed");
         } finally {
             group.disposeAll();
         }

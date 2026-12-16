@@ -15,8 +15,8 @@ public final class PetActionTest {
     private static Mascot pet;
 
     private static void check(boolean condition, String message) {
-        if (!condition) throw new AssertionError(message + " at " + pet.getAnchor() + " " + pet.getBehavior()
-                + " " + group.getScalePercent() + "%");
+        if (!condition) throw new AssertionError(pet.getImageSet() + ": " + message + " at "
+                + pet.getAnchor() + " " + pet.getBehavior() + " " + group.getScalePercent() + "%");
     }
 
     private static void place(int x, int y, boolean right) {
@@ -39,24 +39,47 @@ public final class PetActionTest {
     }
 
     private static void pose(String name) {
-        check(pet.getImage() != null && pet.getImage() == ImagePairs.getImage("/Neuron/" + name + ".png", pet.isLookRight()),
-                "Expected " + name);
+        String key = "/" + pet.getImageSet() + "/" + name + ".png";
+        check(pet.getImage() != null && pet.getImage() == ImagePairs.getImage(key, pet.isLookRight()), "Expected " + key);
+    }
+
+    private static void hold(String name, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            step(1);
+            pose(name);
+        }
+    }
+
+    private static void dance() {
+        var action = pet.getBehavior();
+        var origin = new Point(pet.getAnchor());
+        hold("shime1", 5);
+        int frame = 1;
+        for (int ticks : new int[]{6, 5, 5, 5, 4, 4, 4, 4, 4, 5, 8, 9}) {
+            hold("dance" + (frame < 10 ? "0" : "") + frame, ticks);
+            check(pet.getAnchor().equals(origin), "Dance moved off its mark");
+            frame++;
+        }
+        hold("shime1", 7);
+        step(1);
+        check(pet.getBehavior() != action, "Dance did not finish");
     }
 
     private static void floor() {
         place(700, 1080, true);
-        options(EnumSet.range(HEART, JUMP));
-        play(HEART);
-        step(55);
-        pose("shime29a");
+        options(EnumSet.range(EXCLUSIVE, JUMP));
+        play(EXCLUSIVE);
+        if ("LinPianpian".equals(pet.getImageSet())) {
+            dance();
+        } else {
+            step(55);
+            pose("shime29a");
+        }
         play(CAT);
         var interaction = pet.getBehavior();
         int frame = 38;
         for (int ticks : new int[]{14, 16, 18, 16}) {
-            step(1);
-            pose("shime" + frame);
-            step(ticks - 1);
-            pose("shime" + frame++);
+            hold("shime" + frame++, ticks);
             check(group.getCount() == 1 && pet.getAnchor().equals(new Point(700, 1080)),
                     "Cat interaction created a pet or launched the parent");
         }
@@ -100,19 +123,33 @@ public final class PetActionTest {
         check(pet.getAnchor().y == 1080, "Jump did not land");
         step(1);
         pose("shime18");
-        options(EnumSet.range(HEART, JUMP));
+        options(EnumSet.range(EXCLUSIVE, JUMP));
     }
 
-    private static void climbing() {
+    private static void climbing() throws Exception {
+        var config = Main.getInstance().getConfiguration(pet.getImageSet());
         for (int edge : new int[]{0, 1800}) {
+            // Start the automatic climb at a floor corner, then resume midway by menu.
+            place(edge, 1169, edge > 0);
+            pet.setBehavior(config.buildBehavior("ClimbAlongWall"));
+            if ("LinPianpian".equals(pet.getImageSet())) {
+                hold("cat-in1", 4);
+                hold("cat-in2", 4);
+                check(pet.getAnchor().equals(new Point(edge, 1169)), "Climbed before changing pose");
+            }
+            hold("shime14", 20);
+            hold("shime12", 4);
+            hold("shime13", 4);
+            check(pet.getAnchor().x == edge && pet.getAnchor().y < 1169, "No lift from floor corner");
             place(edge, 600, edge > 0);
             options(EnumSet.of(CRAWL));
             var previous = pet.getBehavior();
             pet.setFollowingMouse(true);
-            check(!group.play(pet, SIT) && !group.play(pet, HEART) && !group.play(pet, CAT) && previous == pet.getBehavior()
-                    && pet.isFollowingMouse(), "Disabled action changed state");
+            check(!group.play(pet, SIT) && !group.play(pet, EXCLUSIVE) && !group.play(pet, CAT)
+                    && previous == pet.getBehavior() && pet.isFollowingMouse(), "Disabled action changed state");
             play(CRAWL);
-            step(55);
+            hold("shime14", 1);
+            step(54);
             check(pet.getAnchor().x == edge && pet.getAnchor().y < 600, "Screen wall");
             place(edge, 39 + pet.getEnvironment().bodyHeight() + 5, edge > 0);
             play(CRAWL);
@@ -138,7 +175,7 @@ public final class PetActionTest {
     }
 
     private static void seating(int x, int y, boolean screenBottom) throws Exception {
-        var config = Main.getInstance().getConfiguration("Neuron");
+        var config = Main.getInstance().getConfiguration(pet.getImageSet());
         for (boolean right : new boolean[]{false, true}) {
             place(x, y, right);
             play(SIT);
@@ -186,7 +223,7 @@ public final class PetActionTest {
             check(pet.getAnchor().y == 300 && pet.getAnchor().x != edge, "Window corner");
         }
         place(600, 300, true);
-        options(EnumSet.range(HEART, JUMP));
+        options(EnumSet.range(EXCLUSIVE, JUMP));
         play(JUMP);
         step(1);
         for (int i = 0; i < 50 && pet.getAnchor().y < 300; i++) step(1);
@@ -202,12 +239,14 @@ public final class PetActionTest {
         step(2);
         pose("shime11");
         check(pet.getBounds().getMaxY() == 148, "Low ledge sit");
-        window(120);
-        place(600, 120, true);
+        // Lin's prone silhouette is taller than Mansui's. Leave room for crawling only.
+        int low = "LinPianpian".equals(pet.getImageSet()) ? 130 : 120;
+        window(low);
+        place(600, low, true);
         options(EnumSet.of(CRAWL));
         play(CRAWL);
         step(42);
-        check(pet.getAnchor().x > 600 && pet.getBounds().getMaxY() == 120, "Low ledge crawl");
+        check(pet.getAnchor().x > 600 && pet.getBounds().getMaxY() == low, "Low ledge crawl");
         window(90);
         place(600, 90, true);
         options(EnumSet.noneOf(PetAction.class));
@@ -215,7 +254,7 @@ public final class PetActionTest {
     }
 
     private static void dock() throws Exception {
-        var config = Main.getInstance().getConfiguration("Neuron");
+        var config = Main.getInstance().getConfiguration(pet.getImageSet());
         place(470, 1169, true);
         pet.setBehavior(new UserBehavior("Test", config.buildAction("Walk", Map.of("TargetX", "700")), config, true));
         step(10);
@@ -226,16 +265,14 @@ public final class PetActionTest {
         options(EnumSet.of(CRAWL));
         for (int i = 0; i < 250 && pet.getAnchor().y > 1080; i++) step(1);
         check(pet.getAnchor().y == 1080, "Dock top not reached");
-        options(EnumSet.range(HEART, JUMP));
+        options(EnumSet.range(EXCLUSIVE, JUMP));
     }
 
-    public static void main(String[] args) throws Exception {
+    private static void exercise(String imageSet) throws Exception {
+        if (!Main.getInstance().loadConfiguration(imageSet)) throw new AssertionError("Cannot load " + imageSet);
+        pet = new Mascot(imageSet);
+        group.add(pet);
         try {
-            var app = Main.getInstance();
-            if (!app.loadConfiguration("Neuron")) throw new AssertionError("Cannot load pack");
-            app.getProperties().setProperty("Breeding", "true");
-            pet = new Mascot("Neuron");
-            group.add(pet);
             LayoutFixture.set(NativeFactory.getInstance().getEnvironment(), new Rectangle(500, 1080, 800, 89));
             for (int scale : Manager.SCALE_PERCENTAGES) {
                 group.setScalePercent(scale);
@@ -255,9 +292,15 @@ public final class PetActionTest {
             pet.setPaused(false);
             pet.setDragging(true);
             options(EnumSet.noneOf(PetAction.class));
-            System.out.println("Manual commands, contact-specific availability and jumps passed");
+            System.out.println(imageSet + " exclusive action, shared commands and climbing passed at six scales");
         } finally {
             group.disposeAll();
         }
+    }
+
+    public static void main(String[] args) throws Exception {
+        Main.getInstance().getProperties().setProperty("Breeding", "true");
+        exercise("Neuron");
+        exercise("LinPianpian");
     }
 }

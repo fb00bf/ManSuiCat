@@ -256,7 +256,8 @@ public final class SettingsWindow extends JDialog {
 
         Banner() {
             setPreferredSize(new Dimension(476, 120));
-            try { pet = ImageIO.read(new File("img/Neuron/shime29a.png")); }
+            var character = Main.getInstance().getCharacters().defaultCharacter();
+            try { pet = ImageIO.read(new File("img/" + character.imageSet(), character.bannerImage())); }
             catch (IOException ignored) { }
         }
 

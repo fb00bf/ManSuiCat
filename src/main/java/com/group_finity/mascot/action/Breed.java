@@ -26,8 +26,6 @@ extends Animate {
     private static final int DEFAULT_BORNY = 0;
     public static final String PARAMETER_BORNBEHAVIOUR = "BornBehaviour";
     private static final String DEFAULT_BORNBEHAVIOUR = "";
-    public static final String PARAMETER_BORNMASCOT = "BornMascot";
-    private static final String DEFAULT_BORNMASCOT = "";
     public static final String PARAMETER_BORNTRANSIENT = "BornTransient";
     private static final boolean DEFAULT_BORNTRANSIENT = false;
 
@@ -51,7 +49,7 @@ extends Animate {
     private void breed() throws VariableException {
         var manager = getMascot().getManager();
         if (manager == null || !manager.canAdd()) return;
-        String childType = Main.getInstance().getConfiguration(this.getBornMascot()) != null ? this.getBornMascot() : this.getMascot().getImageSet();
+        String childType = getMascot().getImageSet();
         Mascot mascot = new Mascot(childType);
         log.log(Level.INFO, "Breed Mascot ({0},{1},{2})", new Object[]{this.getMascot(), this, mascot});
         double scale = Manager.scale();
@@ -81,10 +79,6 @@ extends Animate {
 
     private String getBornBehaviour() throws VariableException {
         return this.eval(this.getSchema().getString(PARAMETER_BORNBEHAVIOUR), String.class, "");
-    }
-
-    private String getBornMascot() throws VariableException {
-        return this.eval(this.getSchema().getString(PARAMETER_BORNMASCOT), String.class, "");
     }
 
     private boolean getBornTransient() throws VariableException {

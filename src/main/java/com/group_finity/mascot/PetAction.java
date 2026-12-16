@@ -1,10 +1,7 @@
 package com.group_finity.mascot;
 
 import com.group_finity.mascot.action.Action;
-import com.group_finity.mascot.action.Animate;
 import com.group_finity.mascot.action.Sequence;
-import com.group_finity.mascot.animation.Animation;
-import com.group_finity.mascot.animation.Pose;
 import com.group_finity.mascot.behavior.UserBehavior;
 import com.group_finity.mascot.behavior.WindowMotion;
 import com.group_finity.mascot.config.Configuration;
@@ -13,16 +10,13 @@ import com.group_finity.mascot.environment.Wall;
 import com.group_finity.mascot.exception.ActionInstantiationException;
 import com.group_finity.mascot.exception.BehaviorInstantiationException;
 import com.group_finity.mascot.exception.CantBeAliveException;
-import com.group_finity.mascot.hotspot.Hotspot;
-import com.group_finity.mascot.script.Constant;
 import com.group_finity.mascot.script.VariableMap;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Map;
 
 /** Manual commands are independent of the pack's random behavior frequencies. */
 public enum PetAction {
-    HEART, CAT, SIT, DANGLE, WATCH, RUN, CRAWL, JUMP, HUG, TOSS;
+    EXCLUSIVE, CAT, SIT, DANGLE, WATCH, RUN, CRAWL, JUMP, HUG, TOSS;
 
     static EnumSet<PetAction> available(Mascot pet) {
         var options = EnumSet.noneOf(PetAction.class);
@@ -44,8 +38,8 @@ public enum PetAction {
 
         int room = floor.headroom();
         var behaviors = config.getBehaviorNames();
-        if (behaviors.contains("HeartHeartHeart") && config.fitsAboveLedge("HeartHeartHeartAction", room)) options.add(HEART);
-        if ("Neuron".equals(pet.getImageSet()) && config.fitsAboveLedge("PullUpShimeji1", room)) options.add(CAT);
+        if (config.fitsAboveLedge("Exclusive", room)) options.add(EXCLUSIVE);
+        if (config.fitsAboveLedge("PlayWithCat", room)) options.add(CAT);
         if (behaviors.contains("SitDown") && config.fitsAboveLedge("Sit", room)) options.add(SIT);
         if (config.fitsAboveLedge("SitAndDangleLegs", room)) options.add(DANGLE);
         if (behaviors.contains("SitAndFaceMouse") && config.fitsAboveLedge("SitAndLookAtMouse", room)) options.add(WATCH);
@@ -62,8 +56,8 @@ public enum PetAction {
     boolean start(Mascot pet) throws ActionInstantiationException, BehaviorInstantiationException, CantBeAliveException {
         var config = Main.getInstance().getConfiguration(pet.getImageSet());
         switch (this) {
-            case HEART -> pet.setBehavior(config.buildBehavior("HeartHeartHeart"));
-            case CAT -> play(pet, config, "PlayWithCat", cat(config));
+            case EXCLUSIVE -> pet.setBehavior(config.buildBehavior("Exclusive"));
+            case CAT -> play(pet, config, "PlayWithCat", config.buildAction("PlayWithCat", Map.of()));
             case SIT -> pet.setBehavior(config.buildBehavior("SitDown"));
             case WATCH -> {
                 pet.setLookRight(pet.getAnchor().x < pet.getEnvironment().getCursor().getX());
@@ -82,20 +76,6 @@ public enum PetAction {
 
     private static int scaled(int points) {
         return (int) Math.round(points * Manager.scale());
-    }
-
-    // The original Gymbag sequence creates a pet and throws both into the air.
-    // Start directly on the kitten, keeping just the four expressive poses.
-    private static Action cat(Configuration config) {
-        var clip = new Animation(new Constant(true), new Pose[] {
-                new Pose("/Neuron/shime38.png", 14),
-                new Pose("/Neuron/shime39.png", 16),
-                new Pose("/Neuron/shime40.png", 18),
-                new Pose("/Neuron/shime41.png", 16)
-        }, new Hotspot[0]);
-        var variables = new VariableMap();
-        variables.put("BorderType", "Floor");
-        return new Animate(config.getSchema(), List.of(clip), variables);
     }
 
     private static void play(Mascot pet, Configuration config, String name, Action action) throws CantBeAliveException {

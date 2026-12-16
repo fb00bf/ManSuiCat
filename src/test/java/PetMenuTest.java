@@ -141,7 +141,7 @@ public final class PetMenuTest {
                 .map(JWindow.class::cast).findFirst().orElseThrow();
         PetMenu menu = open(source, pet, manager, false);
         check(menu.isFocusableWindow(), "Number entry cannot receive focus");
-        checkRows(menu, "分化", "删除", "动作", "外观", "跟随鼠标", "全局缩放", "limit", "divider", "语言", "设置", "退出");
+        checkRows(menu, "添加", "分化", "删除", "动作", "外观", "跟随鼠标", "全局缩放", "limit", "divider", "语言", "设置", "退出");
         check(button(menu, "退出").isEnabled(), "Quit unavailable while paused");
         check(button(menu, "更多…") == null && button(menu, "应用") == null, "Legacy menu actions");
         check(find(menu, c -> c instanceof JLabel l && (l.getText().contains("当前")
@@ -162,7 +162,7 @@ public final class PetMenuTest {
         check(manager.kept == pet && manager.limit == 1 && pet.isPaused(), "Wrong pet or pause state");
         menu.dispose();
         menu = open(source, pet, manager, true);
-        check(!button(menu, "分化").isEnabled(), "Split allowed when full");
+        check(!button(menu, "添加").isEnabled() && !button(menu, "分化").isEnabled(), "Population controls enabled when full");
         input = (JTextField) find(menu, JTextField.class::isInstance);
         input.setText("19");
         input.postActionEvent();
@@ -196,7 +196,7 @@ public final class PetMenuTest {
         pet.setLookRight(false);
         menu = open(source, pet, manager, false);
         var behaviorMenu = submenu(menu, "动作");
-        String[] labels = {"万穗", "逗猫", "坐下", "坐下荡腿", "坐下面向鼠标", "奔跑", "爬行", "跳跃", "拥抱同伴", "抛起同伴"};
+        String[] labels = {"万穗万穗", "逗猫", "坐下", "坐下荡腿", "坐下面向鼠标", "奔跑", "爬行", "跳跃", "拥抱同伴", "抛起同伴"};
         var commands = button(behaviorMenu, "爬行").getParent().getComponents();
         check(commands.length == labels.length, "Unexpected action count");
         for (int i = 0; i < commands.length; i++) {
@@ -205,7 +205,7 @@ public final class PetMenuTest {
             check(choice.isEnabled() == labels[i].equals("爬行"), "Wall action " + choice.getText());
         }
         capture(behaviorMenu.getContentPane(), "MANSUI_WALL_CAPTURE");
-        button(behaviorMenu, "万穗").doClick(0);
+        button(behaviorMenu, "万穗万穗").doClick(0);
         check(menu.isDisplayable() && pet.getBehavior() == null, "Disabled action played");
         menu.dispose();
         pet.setAnchor(new Point(250, 1169));
@@ -215,8 +215,8 @@ public final class PetMenuTest {
         check(!button(behaviorMenu, "拥抱同伴").isEnabled() && !button(behaviorMenu, "抛起同伴").isEnabled(),
                 "Unpaired interaction enabled");
         capture(behaviorMenu.getContentPane(), "MANSUI_ACTIONS_CAPTURE");
-        button(behaviorMenu, "万穗").doClick(0);
-        check(!menu.isDisplayable() && "Behavior(HeartHeartHeart)".equals(String.valueOf(pet.getBehavior())),
+        button(behaviorMenu, "万穗万穗").doClick(0);
+        check(!menu.isDisplayable() && "Behavior(Exclusive)".equals(String.valueOf(pet.getBehavior())),
                 "Renamed heart action did not play the original animation");
         pet.setFollowingMouse(true);
         menu = open(source, pet, manager, false);
@@ -239,9 +239,56 @@ public final class PetMenuTest {
         check(manager.removed == pet && !menu.isDisplayable(), "Wrong delete target");
     }
 
+    private static void checkCharacters() {
+        var manager = new Manager();
+        var source = new JWindow();
+        int oldLimit = manager.getLimit();
+        try {
+            manager.setLimit(3, null);
+            manager.setExitOnLastRemoved(false);
+            check(!manager.addCharacter("unknown") && manager.getCount() == 0, "Unknown character");
+            var tray = PetMenu.tray(source.getGraphicsConfiguration(), manager);
+            var picker = submenu(tray, "添加");
+            var rows = button(picker, "满穗").getParent().getComponents();
+            check(rows[0] == button(picker, "满穗") && rows[1] == button(picker, "林翩翩"), "Character order");
+            button(picker, "满穗").doClick(0);
+            check(!tray.isDisplayable() && manager.getCount("Neuron") == 1 && manager.isExitOnLastRemoved(), "Tray add");
+            var mansui = manager.members().get(0);
+            var menu = new PetMenu(source, mansui, manager);
+            picker = submenu(menu, "添加");
+            capture(picker.getContentPane(), "MANSUI_ADD_CAPTURE");
+            button(picker, "林翩翩").doClick(0);
+            check(!menu.isDisplayable() && manager.getCount("LinPianpian") == 1, "Pet add");
+            var lin = manager.members().get(1);
+            lin.setAnchor(new Point(900, 1080));
+            menu = new PetMenu(source, lin, manager);
+            var actions = submenu(menu, "动作");
+            capture(actions.getContentPane(), "MANSUI_DANCE_CAPTURE");
+            check(button(actions, "万穗万穗") == null && button(actions, "翩翩起舞").isEnabled(), "Wrong exclusive action");
+            button(actions, "翩翩起舞").doClick(0);
+            check(!menu.isDisplayable() && "Behavior(Exclusive)".equals(String.valueOf(lin.getBehavior())), "Dance dispatch");
+
+            menu = new PetMenu(source, lin, manager);
+            picker = submenu(menu, "添加");
+            check(manager.addCharacter("lin-pianpian"), "Failed to fill last slot");
+            button(picker, "满穗").doClick(0);
+            check(manager.getCount() == 3 && manager.getCount("Neuron") == 1 && menu.isDisplayable()
+                    && !button(menu, "分化").isEnabled() && !button(menu, "添加").isEnabled()
+                    && !button(picker, "林翩翩").isEnabled(), "Stale picker bypassed the global limit");
+            menu.dispose();
+            tray = PetMenu.tray(source.getGraphicsConfiguration(), manager);
+            check(!button(tray, "添加").isEnabled(), "Full tray add");
+            tray.dispose();
+        } finally {
+            manager.disposeAll();
+            manager.setLimit(oldLimit, null);
+            source.dispose();
+        }
+    }
+
     private static void checkPairMenu() {
         Manager manager = new Manager();
-        Mascot actor = new Mascot("Neuron"), guest = new Mascot("Neuron");
+        Mascot actor = new Mascot("Neuron"), guest = new Mascot("LinPianpian");
         manager.add(actor);
         manager.add(guest);
         try {
@@ -249,7 +296,7 @@ public final class PetMenuTest {
             actor.setAnchor(new Point(700, 1080));
             guest.setAnchor(new Point(900, 1080));
             actor.setBehavior(config.buildBehavior("StandUp"));
-            guest.setBehavior(config.buildBehavior("StandUp"));
+            guest.setBehavior(Main.getInstance().getConfiguration(guest.getImageSet()).buildBehavior("StandUp"));
             actor.setFollowingMouse(true);
             guest.setFollowingMouse(true);
             var source = new JWindow();
@@ -285,7 +332,7 @@ public final class PetMenuTest {
     private static void checkAppearance() {
         var manager = new Population();
         var pet = new Mascot("Neuron");
-        var other = new Mascot("Neuron") {
+        var other = new Mascot("LinPianpian") {
             @Override public boolean supportsGlass() { return false; }
         };
         pet.setManager(manager);
@@ -360,8 +407,12 @@ public final class PetMenuTest {
         var source = new JWindow();
         var config = source.getGraphicsConfiguration();
         var app = Main.getInstance();
+        var lin = new Mascot("LinPianpian");
+        lin.setManager(manager);
+        var first = app.getCharacters().byId("mansui");
+        var second = app.getCharacters().byId("lin-pianpian");
         var tray = PetMenu.tray(config, manager);
-        checkRows(tray, "全局缩放", "limit", "divider", "语言", "设置", "退出");
+        checkRows(tray, "添加", "全局缩放", "limit", "divider", "语言", "设置", "退出");
         capture(tray.getContentPane(), "MANSUI_TRAY_CAPTURE");
         var input = (JTextField) find(tray, JTextField.class::isInstance);
         wheel(input, -1);
@@ -389,11 +440,11 @@ public final class PetMenuTest {
                 check(!text.isBlank() && !text.equals(key), "Missing settings text " + tag + " " + key);
             }
             tray = PetMenu.tray(config, manager);
-            checkRows(tray, MenuText.get(tag, "scale"), "limit", "divider",
+            checkRows(tray, MenuText.get(tag, "add"), MenuText.get(tag, "scale"), "limit", "divider",
                     MenuText.get(tag, "language"), MenuText.get(tag, "settings"), MenuText.get(tag, "quit"));
             tray.dispose();
             menu = new PetMenu(source, pet, manager);
-            checkRows(menu, MenuText.get(tag, "split"), MenuText.get(tag, "remove"),
+            checkRows(menu, MenuText.get(tag, "add"), MenuText.get(tag, "split"), MenuText.get(tag, "remove"),
                     MenuText.get(tag, "actions"), MenuText.get(tag, "appearance"), MenuText.get(tag, "follow"),
                     MenuText.get(tag, "scale"), "limit", "divider",
                     MenuText.get(tag, "language"), MenuText.get(tag, "settings"), MenuText.get(tag, "quit"));
@@ -402,6 +453,20 @@ public final class PetMenuTest {
                     && caption.getWidth() >= caption.getPreferredSize().width, "Clipped or wrong limit " + tag);
             check(arrow(menu, MenuText.get(tag, "increase")) != null
                     && arrow(menu, MenuText.get(tag, "decrease")) != null, "Limit arrows " + tag);
+            var names = submenu(menu, MenuText.get(tag, "add"));
+            String[] expected = switch (tag) {
+                case "zh-CN" -> new String[]{"满穗", "林翩翩", "万穗万穗", "翩翩起舞"};
+                case "zh-TW" -> new String[]{"滿穗", "林翩翩", "萬穗萬穗", "翩翩起舞"};
+                case "ja-JP" -> new String[]{"満穂", "リン・ピエンピエン", "ハートを作る", "踊る"};
+                default -> new String[]{"Man Sui", "Lin Pianpian", first.exclusiveActionName(tag), second.exclusiveActionName(tag)};
+            };
+            check(button(names, expected[0]) != null && button(names, expected[1]) != null, "Character labels " + tag);
+            if (!tag.equals("en-GB")) {
+                check(!"Add".equals(MenuText.get(tag, "add")) && !"Make a heart".equals(expected[2])
+                        && !"Dance".equals(expected[3]), "Missing command translation " + tag);
+            } else {
+                check("Make a heart".equals(expected[2]) && "Dance".equals(expected[3]), "English actions");
+            }
             var looks = submenu(menu, MenuText.get(tag, "appearance"));
             for (String key : new String[]{"normal", "glass"}) {
                 var item = button(looks, MenuText.get(tag, key));
@@ -417,14 +482,19 @@ public final class PetMenuTest {
             }
             var actions = submenu(menu, MenuText.get(tag, "actions"));
             for (var action : PetAction.values()) {
-                var label = MenuText.get(tag, action.name());
+                var label = action == PetAction.EXCLUSIVE ? expected[2] : MenuText.get(tag, action.name());
                 var item = button(actions, label);
                 check(item != null && action.name().equals(item.getName()) && !label.isBlank()
                         && item.getFontMetrics(item.getFont()).stringWidth(label) <= item.getWidth() - 11,
                         "Missing or clipped action " + tag + " " + action);
             }
             menu.dispose();
+            menu = new PetMenu(source, lin, manager);
+            actions = submenu(menu, MenuText.get(tag, "actions"));
+            check(button(actions, expected[3]) != null && button(actions, expected[2]) == null, "Dance label " + tag);
+            menu.dispose();
         }
+        lin.dispose();
         var reset = PetMenu.tray(config, manager);
         button(submenu(reset, MenuText.get(app.getLanguageTag(), "language")), MenuText.name("zh-CN")).doClick(0);
         check("zh-CN".equals(app.getLanguageTag()), "Language reset failed");
@@ -582,9 +652,12 @@ public final class PetMenuTest {
 
     public static void main(String[] args) throws Exception {
         try {
-            check(Main.getInstance().loadConfiguration("Neuron"), "Load action list");
+            for (var character : Main.getInstance().getCharacters().characters()) {
+                check(Main.getInstance().loadConfiguration(character.imageSet()), "Load " + character.id());
+            }
             LayoutFixture.set(NativeFactory.getInstance().getEnvironment(), new Rectangle(500, 1080, 800, 89));
             SwingUtilities.invokeAndWait(PetMenuTest::exercise);
+            SwingUtilities.invokeAndWait(PetMenuTest::checkCharacters);
             SwingUtilities.invokeAndWait(PetMenuTest::checkPairMenu);
             SwingUtilities.invokeAndWait(PetMenuTest::checkAppearance);
             SwingUtilities.invokeAndWait(PetMenuTest::checkLanguages);

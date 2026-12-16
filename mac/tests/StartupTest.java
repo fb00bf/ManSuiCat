@@ -88,7 +88,8 @@ public final class StartupTest {
                 for (var listener : icon.getMouseListeners()) listener.mouseReleased(event);
                 var tray = Arrays.stream(Window.getWindows()).filter(w -> w instanceof PetMenu && w.isShowing())
                         .map(PetMenu.class::cast).findFirst().orElseThrow();
-                if (tray.getContentPane().getComponentCount() != 6 || button(tray, "Settings") == null
+                if (tray.getContentPane().getComponentCount() != 7 || button(tray, "Add") == null
+                        || button(tray, "Settings") == null
                         || PetMenu.isOpenFor(original)) {
                     throw new AssertionError("Unexpected tray controls or paused pet");
                 }

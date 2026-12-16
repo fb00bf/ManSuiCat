@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Mascot xmlns="http://www.group-finity.com/Mascot">
+    <ActionList>
+        <Action Name="Exclusive" Type="Animate" BorderType="Floor">
+            <Animation>
+                <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="8" />
+                <Pose Image="/shime15.png" ImageAnchor="64,128" Velocity="0,0" Duration="10" />
+                <Pose Image="/shime16.png" ImageAnchor="64,128" Velocity="0,0" Duration="10" />
+                <Pose Image="/shime17.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/shime27.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/shime28.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/shime29.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/shime29a.png" ImageAnchor="64,128" Velocity="0,0" Duration="15" />
+            </Animation>
+        </Action>
+    </ActionList>
+</Mascot>

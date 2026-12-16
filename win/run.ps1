@@ -14,10 +14,11 @@ $legacy = (Resolve-Path -LiteralPath $LegacyDir).ProviderPath
 
 foreach ($file in @(
     'conf\language.properties', 'conf\schema.properties',
-    'img\Neuron\shime1.png', 'img\Neuron\conf\actions.xml', 'img\Neuron\conf\behaviors.xml'
+    'characters\catalog.properties', 'characters\common\conf\actions.xml',
+    'characters\common\conf\behaviors.xml'
 )) {
     if (-not (Test-Path -LiteralPath (Join-Path $legacy $file) -PathType Leaf)) {
-        throw "Missing $file in $legacy. Pass the original folder with -LegacyDir."
+        throw "Missing $file in $legacy. Pass the embedded resource folder with -LegacyDir."
     }
 }
 
@@ -63,7 +64,7 @@ if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $engine -PathType Leaf)) {
     throw 'Windows engine build failed.'
 }
 
-& $java '-Dfile.encoding=UTF-8' (Join-Path $project 'src\build\Pack.java') $project $legacy $work
+& $java '-Dfile.encoding=UTF-8' -cp $engine (Join-Path $project 'src\build\Pack.java') $project $legacy $work
 if ($LASTEXITCODE -ne 0) { throw 'ManSuiCat resource build failed.' }
 & $java '-Djava.awt.headless=true' (Join-Path $project 'src\build\Icons.java') (Join-Path $project 'assets\ManSuiCat.jpg') $work 'win'
 if ($LASTEXITCODE -ne 0) { throw 'ManSuiCat icon build failed.' }

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Mascot xmlns="http://www.group-finity.com/Mascot">
+    <ActionList>
+        <Action Name="Exclusive" Type="Animate" BorderType="Floor">
+            <Animation>
+                <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/dance01.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/dance02.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/dance03.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/dance04.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/dance05.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance06.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance07.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance08.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance09.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance10.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/dance11.png" ImageAnchor="64,128" Velocity="0,0" Duration="8" />
+                <Pose Image="/dance12.png" ImageAnchor="64,128" Velocity="0,0" Duration="9" />
+                <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="7" />
+            </Animation>
+        </Action>
+        <Action Name="ClimbIntro" Type="Animate" Condition="${mascot.environment.floor.isOn(mascot.anchor)}">
+            <Animation>
+                <Pose Image="/cat-in1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/cat-in2.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+            </Animation>
+        </Action>
+    </ActionList>
+</Mascot>

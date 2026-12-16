@@ -63,19 +63,6 @@
 			</Animation>
 		</Action>
 
-		<Action Name="HeartHeartHeartAction" Type="Animate" BorderType="Floor">
-			<Animation>
-				<Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="8" />
-				<Pose Image="/shime15.png" ImageAnchor="64,128" Velocity="0,0" Duration="10" />
-				<Pose Image="/shime16.png" ImageAnchor="64,128" Velocity="0,0" Duration="10" />
-				<Pose Image="/shime17.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-				<Pose Image="/shime27.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-				<Pose Image="/shime28.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-				<Pose Image="/shime29.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-				<Pose Image="/shime29a.png" ImageAnchor="64,128" Velocity="0,0" Duration="15" />
-			</Animation>
-		</Action>
-
 		<Action Name="SitWithLegsUp" Type="Stay" BorderType="Floor">
 			<Animation>
 				<Pose Image="/shime30.png" ImageAnchor="64,109" Velocity="0,0" Duration="250" />
@@ -444,7 +431,7 @@
 			<ActionReference Name="ClimbWall" TargetY="#{mascot.environment.workArea.top+64}" />
 			<ActionReference Name="Offset" Y="-64" />
 			<ActionReference Name="Look" />
-			<ActionReference Name="ClimbCeiling" TargetX="${mascot.lookRight ? mascot.environment.workArea.left+Math.random()*100 : mascot.environment.workArea.right-Math.random*100}" />
+			<ActionReference Name="ClimbCeiling" TargetX="${mascot.lookRight ? mascot.environment.workArea.left+Math.random()*100 : mascot.environment.workArea.right-Math.random()*100}" />
 		</Action>
 
 		<Action Name="ClimbAlongCeiling" Type="Sequence" Loop="false">
@@ -534,11 +521,11 @@
 			<ActionReference Name="Offset" Y="-64" />
 			<ActionReference Name="Sit" Duration="5" />
 			<ActionReference Name="Stand" Duration="${10+Math.random()*10}" />
-			<ActionReference Name="Walk" TargetX="${mascot.lookRight ? mascot.environment.activeIE.left+Math.random()*100 : mascot.environment.activeIE.right-Math.random*100}" />
+			<ActionReference Name="Walk" TargetX="${mascot.lookRight ? mascot.environment.activeIE.left+Math.random()*100 : mascot.environment.activeIE.right-Math.random()*100}" />
 		</Action>
 
 		<Action Name="ClimbIEBottom" Type="Sequence" Loop="false">
-			<ActionReference Name="ClimbCeiling" TargetX="${mascot.environment.activeIE.left+64+(Math.random()*mascot.environment.activeIE.width-128)}" />
+			<ActionReference Name="ClimbCeiling" TargetX="${mascot.environment.activeIE.left+64+Math.random()*(mascot.environment.activeIE.width-128)}" />
 		</Action>
 
 		<Action Name="GrabIEBottomLeftWall" Type="Sequence" Loop="false">
@@ -667,8 +654,14 @@
 			<ActionReference Name="SitAndLookAtMouse" Duration="${10+Math.random()*10}" />
 			<ActionReference Name="Look" LookRight="${mascot.anchor.x &lt; mascot.environment.cursor.x}" />
 		</Action>
-		<Action Name="HeartHeartHeart" Type="Sequence" Loop="false">
-			<ActionReference Name="HeartHeartHeartAction" />
+		<!-- The manual command plays with the kitten without spawning another pet. -->
+		<Action Name="PlayWithCat" Type="Animate" BorderType="Floor">
+			<Animation>
+				<Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="0,0" Duration="14" />
+				<Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="0,0" Duration="16" />
+				<Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="0,0" Duration="18" />
+				<Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="0,0" Duration="16" />
+			</Animation>
 		</Action>
 
 		<Action Name="PullUpShimeji1" Type="Embedded" Class="com.group_finity.mascot.action.Breed"
@@ -721,187 +714,12 @@
 			<ActionReference Name="Bouncing" />
 		</Action>
 
-		<!-- Hug -->
-
-		<!--
-
-		Neuro doesn't sit around waiting for Evil to hug, that would take forever lmfao
-		but some error messed everything up -promote
-
-		-->
-		<Action Name="SitAffordance" Type="Embedded" Class="com.group_finity.mascot.action.Broadcast" Affordance="Cuddlex" BorderType="Floor">
+		<!-- CompanionActions drives the timing of these two reach poses. -->
+		<Action Name="CompanionReach" Type="Animate" BorderType="Floor">
 			<Animation>
-				<Pose Image="/shime20.png" ImageAnchor="64,128" Velocity="0,0" Duration="250" />
+				<Pose Image="/shime15.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+				<Pose Image="/shime16.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
 			</Animation>
-		</Action>
-
-
-		<Action Name="RunAffordance" Type="Embedded" Class="com.group_finity.mascot.action.ScanMove" Affordance="Cuddlex" Behavior="IHugYou" TargetBehavior="IAmHugged" BorderType="Floor">
-			<Animation>
-				<Pose Image="/run1.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-				<Pose Image="/run2.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-				<Pose Image="/run3.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-				<Pose Image="/run4.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-			</Animation>
-		</Action>
-
-		<Action Name="HugAction" Type="Embedded" Class="com.group_finity.mascot.action.Interact" BorderType="Floor">
-			<Animation>
-				<Pose Image="/hug01.png" ImageAnchor="80,128" Velocity="0,0" Duration="7" />
-				<Pose Image="/hug02.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug04.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="8" />
-				<Pose Image="/hug07.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug09.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug11.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug12.png" ImageAnchor="80,128" Velocity="0,0" Duration="40" />
-			</Animation>
-		</Action>
-		<!-- You can optionally use the "Behavior" attribute to set a behavior to change to should the animation complete successfully -->
-		<Action Name="HuggedAction" Type="Embedded" Class="com.group_finity.mascot.action.Interact" BorderType="Floor">
-			<Animation>
-				<!-- Duration is the sum of the durations for HugAction -->
-				<Pose Velocity="0,0" Duration="103" />
-			</Animation>
-		</Action>
-
-		<Action Name="BroadcastAffordance" Type="Sequence">
-			<ActionReference Name="SitAffordance" />
-		</Action>
-
-		<Action Name="HugEvil" Type="Sequence">
-			<ActionReference Name="Stand" Duration="${20+Math.random()*20}" /> <!-- a small delay is needed to prevent an infinite loop -->
-			<ActionReference Name="RunAffordance" />
-		</Action>
-
-		<Action Name="IHugYou" Type="Sequence">
-			<ActionReference Name="HugAction" />
-		</Action>
-
-		<Action Name="IAmHugged" Type="Sequence">
-			<ActionReference Name="HuggedAction" />
-		</Action>
-
-		<!-- Hurl -->
-
-		<!-- This is the one for when Neuro spins really fast and hurls Evil into the stratosphere. -->
-		<Action Name="RunAffordance2" Type="Embedded" Class="com.group_finity.mascot.action.ScanMove" Affordance="Cuddlex" Behavior="IHurlYou" TargetBehavior="IAmHurled" BorderType="Floor">
-			<Animation>
-				<Pose Image="/run1.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-				<Pose Image="/run2.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-				<Pose Image="/run3.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-				<Pose Image="/run4.png" ImageAnchor="64,128" Velocity="-8,0" Duration="4" />
-			</Animation>
-		</Action>
-
-		<Action Name="HurlAction" Type="Embedded" Class="com.group_finity.mascot.action.Interact" BorderType="Floor">
-			<Animation>
-				<Pose Image="/hug01.png" ImageAnchor="80,128" Velocity="0,0" Duration="7" />
-				<Pose Image="/hug02.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug04.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="8" />
-				<Pose Image="/hug07.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug09.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" /> <!-- Sum up to this point is 57 -->
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="4" />
-				<Pose Image="/hug04.png" ImageAnchor="80,128" Velocity="0,0" Duration="4" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="6" />
-				<Pose Image="/hug07.png" ImageAnchor="80,128" Velocity="0,0" Duration="4" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="4" />
-				<Pose Image="/hug09.png" ImageAnchor="80,128" Velocity="0,0" Duration="4" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="4" /> <!-- Sum: 87 -->
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="2" />
-				<Pose Image="/hug04.png" ImageAnchor="80,128" Velocity="0,0" Duration="2" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="3" />
-				<Pose Image="/hug07.png" ImageAnchor="80,128" Velocity="0,0" Duration="2" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="2" />
-				<Pose Image="/hug09.png" ImageAnchor="80,128" Velocity="0,0" Duration="2" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="2" /> <!-- Sum: 102 -->
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug04.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug07.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug09.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug04.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug07.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug09.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug03.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug06.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug08.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" />
-				<Pose Image="/hug10.png" ImageAnchor="80,128" Velocity="0,0" Duration="1" /> <!-- Sum: 128 -->
-			</Animation>
-		</Action>
-		<Action Name="HurledAction" Type="Embedded" Class="com.group_finity.mascot.action.Interact" BorderType="Floor">
-			<Animation>
-				<!-- Duration is the sum of the durations for HurlAction -->
-				<Pose Velocity="0,0" Duration="128" />
-			</Animation>
-		</Action>
-
-		<Action Name="HurlEvil" Type="Sequence">
-			<ActionReference Name="Stand" Duration="${20+Math.random()*20}" /> <!-- a small delay is needed to prevent an infinite loop -->
-			<ActionReference Name="RunAffordance2" />
-		</Action>
-
-		<Action Name="HurlKnockback" Type="Animate">
-			<Animation>
-				<Pose Image="/shime9.png" ImageAnchor="64,128" Velocity="20,-20" Duration="1" />
-				<Pose Image="/shime9.png" ImageAnchor="64,128" Velocity="20,-10" Duration="1" />
-				<Pose Image="/shime9.png" ImageAnchor="64,128" Velocity="20,-5" Duration="1" />
-			</Animation>
-		</Action>
-
-		<Action Name="HurledKnockback" Type="Animate">
-			<Animation>
-				<Pose Image="/shime10.png" ImageAnchor="64,128" Velocity="50,-50" Duration="1" />
-			</Animation>
-		</Action>
-		<Action Name="HurledKnockback2" Type="Embedded" Class="com.group_finity.mascot.action.Fall"
-				RegistanceX="0.05" RegistanceY="0.01" Gravity="2">
-			<Animation>
-				<Pose Image="/shime10.png" ImageAnchor="64,128" Velocity="0,0" Duration="20" />
-			</Animation>
-		</Action>
-
-		<Action Name="IHurlYou" Type="Sequence">
-			<ActionReference Name="HurlAction" />
-			<ActionReference Name="HurlKnockback" />
-			<ActionReference Name="Falling" InitialVX="${mascot.lookRight ? -20 : 20}" />
-			<ActionReference Name="Bouncing"/>
-			<ActionReference Name="Sprawl" Duration="40" />
-		</Action>
-
-		<Action Name="IAmHurled" Type="Sequence">
-			<!--
-			Evil does not get hurled in the correct direction if she faces away from Neuro when Neuro comes to hug her,
-			but I can't fix that because the scripting API does not allow for getting values from the Shimeji who is on the other end of the interaction.
-			-->
-			<ActionReference Name="HurledAction" />
-			<ActionReference Name="HurledKnockback" />
-			<ActionReference Name="HurledKnockback2" InitialVX="${mascot.lookRight ? -50 : 50}" InitialVY="-48" />
-			<ActionReference Name="Falling" InitialVX="${mascot.lookRight ? -50 : 50}" />
-			<ActionReference Name="Bouncing"/>
-			<!-- Evil stays sprawled for longer because ouchie, she just got hurled across the screen. -->
-			<ActionReference Name="Sprawl" Duration="100" />
 		</Action>
 	</ActionList>
 </Mascot>
