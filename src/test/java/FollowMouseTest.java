@@ -48,16 +48,15 @@ public final class FollowMouseTest {
             pet.setAnchor(new Point(300, 1020));
             pet.setBehavior(config.buildBehavior(source));
         }
-        for (int tick = 0; tick < 80 && pet.getAnchor().y < 1169; tick++) pet.tick();
-        check(pet.getAnchor().y == 1169, "Could not land from " + source + " at " + pet.getAnchor());
-        var atRest = new Point(pet.getAnchor());
-        if (pet.getImageSet().equals("LinPianpian")) {
-            for (var frame : new String[]{"land1", "land1", "land1", "land2", "land2", "land2", "shime1", "shime1"}) {
-                pet.tick();
-                check(pet.getImage() == ImagePairs.getImage("/LinPianpian/" + frame + ".png", pet.isLookRight())
-                        && pet.getAnchor().equals(atRest), "Pursuit interrupted " + frame + " after " + source);
+        for (int tick = 0; tick < 80 && pet.getAnchor().y < 1169; tick++) {
+            pet.tick();
+            if (pet.getAnchor().y < 1169) {
+                var image = ImagePairs.getImage("/" + pet.getImageSet() + "/shime4.png", pet.isLookRight());
+                check(image != null && pet.getImage() == image, "Unexpected flight pose during " + source);
             }
         }
+        check(pet.getAnchor().y == 1169, "Could not land from " + source + " at " + pet.getAnchor());
+        var atRest = new Point(pet.getAnchor());
         pet.tick();
         check(pet.getBehavior().toString().equals("Behavior(FollowMouse)"), "Late pursuit after " + source);
         pet.tick();

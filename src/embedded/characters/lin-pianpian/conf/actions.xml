@@ -4,103 +4,26 @@
         <Action Name="Exclusive" Type="Animate" BorderType="Floor">
             <Animation>
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-                <Pose Image="/dance01.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/dance01.png" ImageAnchor="64,128" Velocity="0,0" Duration="7" />
                 <Pose Image="/dance02.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
                 <Pose Image="/dance03.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-                <Pose Image="/dance04.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-                <Pose Image="/dance05.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-                <Pose Image="/dance06.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-                <Pose Image="/dance07.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-                <Pose Image="/dance08.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-                <Pose Image="/dance09.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-                <Pose Image="/dance10.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
-                <Pose Image="/dance11.png" ImageAnchor="64,128" Velocity="0,0" Duration="8" />
-                <Pose Image="/dance12.png" ImageAnchor="64,128" Velocity="0,0" Duration="9" />
+                <Pose Image="/dance04.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance05.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
+                <Pose Image="/dance06.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
+                <Pose Image="/dance07.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
+                <Pose Image="/dance08.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
+                <Pose Image="/dance09.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
+                <Pose Image="/dance10.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance11.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/dance12.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/dance13.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
+                <Pose Image="/dance14.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/dance15.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
+                <Pose Image="/dance16.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/dance17.png" ImageAnchor="64,128" Velocity="0,0" Duration="8" />
+                <Pose Image="/dance18.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="7" />
             </Animation>
         </Action>
-        <Action Name="ClimbIntro" Type="Animate" Condition="${mascot.environment.floor.isOn(mascot.anchor)}">
-            <Animation>
-                <Pose Image="/cat-in1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-                <Pose Image="/cat-in2.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-            </Animation>
-        </Action>
-
-        <Action Name="LedgeLanding" Type="Sequence" Condition="${mascot.environment.floor.isOn(mascot.anchor)}">
-            <ActionReference Name="Bouncing" />
-        </Action>
-
-        <!-- Movement uses the shared actions and physics with character-specific poses. -->
-        <AnimationOverride Name="Walk">
-            <Animation>
-                <Pose Image="/shime1a.png" ImageAnchor="64,128" Velocity="-2,0" Duration="4" />
-                <Pose Image="/shime2.png" ImageAnchor="64,128" Velocity="-2,0" Duration="4" />
-                <Pose Image="/walk3.png" ImageAnchor="64,128" Velocity="-2,0" Duration="4" />
-                <Pose Image="/shime3.png" ImageAnchor="64,128" Velocity="-2,0" Duration="4" />
-            </Animation>
-        </AnimationOverride>
-        <AnimationOverride Name="Run">
-            <Animation>
-                <Pose Image="/run1.png" ImageAnchor="64,128" Velocity="-6,0" Duration="3" />
-                <Pose Image="/run2.png" ImageAnchor="64,128" Velocity="-6,0" Duration="3" />
-                <Pose Image="/run3.png" ImageAnchor="64,128" Velocity="-6,0" Duration="3" />
-                <Pose Image="/run4.png" ImageAnchor="64,128" Velocity="-6,0" Duration="3" />
-            </Animation>
-        </AnimationOverride>
-        <AnimationOverride Name="Dash">
-            <Animation>
-                <Pose Image="/run1.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2" />
-                <Pose Image="/run2.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2" />
-                <Pose Image="/run3.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2" />
-                <Pose Image="/run4.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2" />
-            </Animation>
-        </AnimationOverride>
-        <AnimationOverride Name="Creep">
-            <Animation>
-                <Pose Image="/shime20.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5" />
-                <Pose Image="/crawl2.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5" />
-                <Pose Image="/shime21.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5" />
-                <Pose Image="/crawl4.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5" />
-            </Animation>
-        </AnimationOverride>
-        <AnimationOverride Name="ClimbWall">
-            <Animation Condition="#{TargetY &lt; mascot.anchor.y}">
-                <Pose Image="/shime14.png" ImageAnchor="64,128" Velocity="0,-1" Duration="5" />
-                <Pose Image="/shime12.png" ImageAnchor="64,128" Velocity="0,-1" Duration="5" />
-                <Pose Image="/shime13.png" ImageAnchor="64,128" Velocity="0,-1" Duration="5" />
-                <Pose Image="/climb4.png" ImageAnchor="64,128" Velocity="0,-1" Duration="5" />
-            </Animation>
-            <Animation Condition="#{TargetY &gt;= mascot.anchor.y}">
-                <Pose Image="/shime14.png" ImageAnchor="64,128" Velocity="0,1" Duration="5" />
-                <Pose Image="/climb4.png" ImageAnchor="64,128" Velocity="0,1" Duration="5" />
-                <Pose Image="/shime13.png" ImageAnchor="64,128" Velocity="0,1" Duration="5" />
-                <Pose Image="/shime12.png" ImageAnchor="64,128" Velocity="0,1" Duration="5" />
-            </Animation>
-        </AnimationOverride>
-        <AnimationOverride Name="ClimbCeiling">
-            <Animation>
-                <Pose Image="/shime25.png" ImageAnchor="64,48" Velocity="-1,0" Duration="5" />
-                <Pose Image="/shime23.png" ImageAnchor="64,48" Velocity="-1,0" Duration="5" />
-                <Pose Image="/shime24.png" ImageAnchor="64,48" Velocity="-1,0" Duration="5" />
-                <Pose Image="/shime23.png" ImageAnchor="64,48" Velocity="-1,0" Duration="5" />
-            </Animation>
-        </AnimationOverride>
-        <!-- Cycle upright poses with a short first frame on entry. -->
-        <AnimationOverride Name="Falling">
-            <Animation LoopFrom="2">
-                <Pose Image="/fall2.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
-                <Pose Image="/fall3.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
-                <Pose Image="/fall2.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
-                <Pose Image="/fall4.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
-                <Pose Image="/fall3.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
-            </Animation>
-        </AnimationOverride>
-        <AnimationOverride Name="Bouncing">
-            <Animation>
-                <Pose Image="/land1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
-                <Pose Image="/land2.png" ImageAnchor="64,128" Velocity="0,0" Duration="3" />
-                <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="2" />
-            </Animation>
-        </AnimationOverride>
     </ActionList>
 </Mascot>

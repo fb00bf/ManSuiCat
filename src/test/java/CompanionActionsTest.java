@@ -47,8 +47,7 @@ public final class CompanionActionsTest {
                     command + " lost " + (a.getImage() == null ? a : b).getImageSet() + " at tick " + i);
             if (i < 6) {
                 for (var pet : new Mascot[]{a, b}) {
-                    int ticks = pet.getImageSet().equals("LinPianpian") ? 2 : 4;
-                    check(showing(pet, "run" + (1 + i / ticks)), "Incorrect approach stride for " + pet.getImageSet());
+                    check(showing(pet, "run" + (1 + i / 4)), "Incorrect approach stride for " + pet.getImageSet());
                 }
             }
             check(a.isLookRight() != b.isLookRight() && a.getAnchor().y == 1080, "Pair lost orientation or floor");

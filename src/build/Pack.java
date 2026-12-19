@@ -25,8 +25,12 @@ public final class Pack {
         copy(sourceCharacters.resolve("catalog.properties"), outputCharacters);
 
         var commonFrames = new TreeSet<String>();
+        var oldCommonFrames = new TreeSet<String>();
         for (String name : List.of("actions.xml", "behaviors.xml")) {
-            copyConfig(commonSource.resolve(name), commonOutput, commonFrames, false);
+            Path previous = commonOutput.resolve(name);
+            if (Files.isRegularFile(previous)) collectFrames(previous, oldCommonFrames, false);
+            collectFrames(commonSource.resolve(name), commonFrames, false);
+            copy(commonSource.resolve(name), commonOutput);
         }
 
         for (var character : catalog.characters()) {
@@ -35,12 +39,22 @@ public final class Pack {
             copy(source.resolve("character.properties"), target);
             var frames = new TreeSet<>(commonFrames);
             var actions = source.resolve("conf/actions.xml");
-            copyConfig(actions, target.resolve("conf"), frames, true);
+            var oldFrames = new TreeSet<>(oldCommonFrames);
+            Path previous = target.resolve("conf/actions.xml");
+            if (Files.isRegularFile(previous)) collectFrames(previous, oldFrames, false);
+            collectFrames(actions, frames, true);
             if (!frames.contains(character.bannerImage())) {
                 throw new IOException("Unregistered banner image for " + character.id());
             }
             Path images = Files.createDirectories(pack.resolve("img").resolve(character.imageSet()));
             for (String name : frames) copy(source.resolve("img").resolve(name), images);
+            // Incremental builds can retire overrides. Only prune previously packed poses.
+            oldFrames.removeAll(frames);
+            for (String name : oldFrames) {
+                Path stale = images.resolve(name);
+                if (Files.isRegularFile(stale)) Files.delete(stale);
+            }
+            copy(actions, Files.createDirectories(target.resolve("conf")));
             System.out.println(character.id() + " (" + character.imageSet() + "): " + frames.size() + " frames");
         }
 
@@ -88,7 +102,7 @@ public final class Pack {
                 """);
     }
 
-    private static void copyConfig(Path input, Path output, Set<String> frames, boolean characterActions) throws Exception {
+    private static void collectFrames(Path input, Set<String> frames, boolean characterActions) throws Exception {
         var factory = DocumentBuilderFactory.newInstance();
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
         var document = factory.newDocumentBuilder().parse(input.toFile());
@@ -111,6 +125,5 @@ public final class Pack {
                 frames.add(image.substring(1));
             }
         }
-        copy(input, Files.createDirectories(output));
     }
 }
