@@ -7,7 +7,7 @@
 <p align="center">Let Man Sui and Lin Pianpian keep you company every day.</p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.0">v1.3.0</a> · <a href="CHANGELOG.md">Changelog</a>
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="#actions-in-motion">Actions in motion</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.0">v1.3.0</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
@@ -30,6 +30,12 @@ Right-click Man Sui and choose **Actions → Make a heart** to see her put on he
     <td align="center" width="50%"><img src="docs/images/macos/lin-en-GB.png" alt="Lin Pianpian’s Actions menu with Dance highlighted"><br><strong>Lin Pianpian · Dance</strong></td>
   </tr>
 </table>
+
+## Actions in motion
+
+<p align="center">
+  <img src="docs/images/macos/dock-actions.gif" width="100%" alt="Man Sui and Lin Pianpian on the Mac Dock. Above, they play with a kitten, make a heart, dance, swing their legs and crawl. Below, they split, run, jump, hug and toss each other.">
+</p>
 
 - **Give a hug.** Once both are free on the same ledge or at the bottom of your desktop, right-click either one and pick **Actions → Hug a friend**. With enough room overhead, try **Toss a friend**.
 - **Play chase.** Turn on **Follow cursor** for one of them. Picking an action stops the chase. If you use several displays, drag her to the one you want her to explore.
@@ -57,7 +63,7 @@ All downloads include Java 17 and the full cast.
 - **[Download the EXE installer](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe)**. Run the installer, choose a folder and open ManSuiCat from the Start menu.
 - **[Download the portable ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip)**. Right-click the ZIP, choose **Extract All** and double-click `ManSuiCat.exe` in the extracted folder.
 
-The Windows builds are unsigned. If Windows reports an unknown publisher, check the download source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt) first.
+If Windows reports an unknown publisher, check the download source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt) first.
 
 ### macOS (Apple silicon, macOS 11 or later)
 

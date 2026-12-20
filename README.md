@@ -7,7 +7,7 @@
 <p align="center">让穗穗和翩翩与你度过每一天</p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README-EN.md">English</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.0">v1.3.0</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
+  <strong>简体中文</strong> · <a href="README-EN.md">English</a> · <a href="#动作展示">动作展示</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.0">v1.3.0</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
 </p>
 
 <p align="center">
@@ -30,6 +30,12 @@
     <td align="center" width="50%"><img src="docs/images/macos/lin-zh-CN.png" alt="林翩翩的动作菜单，选中「翩翩起舞」"><br><strong>林翩翩 · 翩翩起舞</strong></td>
   </tr>
 </table>
+
+## 动作展示
+
+<p align="center">
+  <img src="docs/images/macos/dock-actions.gif" width="100%" alt="Mac 程序坞上的穗穗和翩翩。上排展示逗猫、比心、起舞、荡腿和爬行，下排展示分化、奔跑、跳跃、拥抱和抛起同伴。">
+</p>
 
 - **抱一抱。** 等她们在同一段窗沿或桌面底边站稳，右键点其中一位，选 **动作 → 拥抱同伴**。头顶留够空间，还能试试 **抛起同伴**。如果选项是灰色的，等她们都闲下来，或换一段更宽的窗沿。
 - **追着鼠标跑。** 给谁勾上 **跟随鼠标**，谁就跟着你跑。选一个动作，她就会停下来。用多块屏幕时，可以直接把她拖到另一块屏幕上。
@@ -57,7 +63,7 @@
 - **[下载安装版 EXE](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe)**。双击安装包，选好安装位置，装好后从开始菜单打开 ManSuiCat。
 - **[下载免安装版 ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip)**。右键压缩包，选择「全部解压缩」，打开解压后的文件夹，双击 `ManSuiCat.exe`。
 
-Windows 版暂未签名。如果系统提示发布者未知，请先核对下载来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt)。
+如果系统提示发布者未知，请先核对下载来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt)。
 
 ### macOS（Apple 芯片，macOS 11 及以上）
 
