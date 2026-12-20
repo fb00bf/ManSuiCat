@@ -56,7 +56,7 @@ static int loginItem(NSString *action) {
     }
 }
 
-// A Mach-O entry point retains its signature when ZIP tools discard file attributes.
+// A Mach-O entry point carries its signature inside the executable.
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         BOOL request = argc > 1 && strcmp(argv[1], "--login-item") == 0;

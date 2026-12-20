@@ -6,13 +6,13 @@ Use a clean checkout with network access for the first build. Release downloads 
 
 ## Apple silicon
 
-Build and verify the Mac ZIP locally on a logged-in Apple silicon Mac with the macOS 26 SDK or newer. Run from an arm64 terminal.
+Build and verify the Mac DMG locally on a logged-in Apple silicon Mac with Python 3.9 or later and the macOS 26 SDK or newer. Run from an arm64 terminal.
 
 ```sh
 MANSUI_TEST_LIVE=true ./mac/package.sh
 ```
 
-Development builds with older SDKs support Normal only. The release script requires the Liquid Glass library in the extracted app and checks that it loads on macOS 26 and later. It also checks the pinned Corretto 17 archive, builds an app with a trimmed Java runtime, signs it locally, and tests an extracted copy of the ZIP. Live tests also check the two characters at six scales in real windows, Liquid Glass on supported systems, both menu palettes, adding Lin Pianpian from the tray and repeated launches. This build has no Developer ID signature or Apple notarization.
+Development builds with older SDKs support Normal only. The release script requires the Liquid Glass library in the extracted app and checks that it loads on macOS 26 and later. It also checks the pinned Corretto 17 archive, builds an app with a trimmed Java runtime, signs it locally, and builds a DMG using [dmgbuild](../mac/dmg/requirements.txt) in a temporary virtual environment. It verifies the image, mounts it read-only, checks the Applications shortcut, and copies the app out before ejecting the disk. The script compares the copy with the original, checks its signature and runs the tests against that copy. Live tests also check the two characters at six scales in real windows, Liquid Glass on supported systems, both menu palettes, adding Lin Pianpian from the tray and repeated launches. This build has no Developer ID signature or Apple notarization.
 
 ### Verify launch at login on a Mac
 
@@ -53,7 +53,7 @@ In a clean Windows test account, place one pair of installer and portable downlo
 
 1. Update the version in [Main.java](../src/main/java/com/group_finity/mascot/Main.java) and [Info.plist](../mac/Info.plist). Increase the bundle build number. Check [third-party notices](../src/notices/THIRD-PARTY.txt) and artwork distribution terms.
 2. Update both READMEs and changelogs. Each changelog needs a section headed `## X.Y.Z` for the release notes.
-3. Push the release commit to `main`. Verify the Mac ZIP locally and check the Windows result for that same commit. After a successful Windows run, download both tested files with `gh run download RUN_ID --name windows --dir dist/release`. For a manual handoff, copy the two files that passed on Windows instead. Keep only the current release files in the staging directory.
+3. Push the release commit to `main`. Verify the Mac DMG locally and check the Windows result for that same commit. After a successful Windows run, download both tested files with `gh run download RUN_ID --name windows --dir dist/release`. For a manual handoff, copy the two files that passed on Windows instead. Keep only the current release files in the staging directory.
 4. From the repository root on the Mac, publish the three verified files together. Tags and release events do not trigger another build or publish step. Use the GitHub CLI with write access to this repository.
 
 ```bash
@@ -67,12 +67,12 @@ done > dist/notes.md
 test -s dist/notes.md
 (
   cd dist/release
-  files=("$prefix-macos-arm64.zip" "$prefix-windows-x64-portable.zip" "$prefix-windows-x64-setup.exe")
+  files=("$prefix-windows-x64-setup.exe" "$prefix-windows-x64-portable.zip" "$prefix-macos-arm64.dmg")
   shasum -a 256 "${files[@]}" > SHA256SUMS.txt
   gh release create "$tag" --target "$(git rev-parse HEAD)" --title "ManSuiCat $tag" \
     --notes-file ../notes.md "${files[@]}" SHA256SUMS.txt
 )
 ```
 
-5. Download the published files into a fresh directory and run `shasum -a 256 -c SHA256SUMS.txt` there. Update both README download links and [the Homebrew Cask](../Casks/mansuicat.rb) with the published version and Mac ZIP digest. Push the changes to `main`.
+5. Download the published files into a fresh directory and run `shasum -a 256 -c SHA256SUMS.txt` there. Update both README download links and [the Homebrew Cask](../Casks/mansuicat.rb) with the published version and Mac DMG digest. Push the changes to `main`.
 6. Verify Homebrew locally with a clean installation. Confirm the app version matches the release, verify its signature and open the app from Finder to check first launch. For a trusted, verified download, handle any first-launch prompt as described in the [README](../README-EN.md#install). Confirm one pet appears, try a second launch, then check the bundled Java version. Launching the embedded Java executable first can produce a separate prompt. The [Homebrew workflow](../.github/workflows/homebrew.yml) is available for optional manual diagnostics. Publishing never waits for a GitHub Mac runner.

@@ -2,6 +2,12 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README-EN.md)
 
+## 1.3.0
+
+- ManSuiCat for Mac now comes in a DMG. Open it and drag ManSuiCat into Applications, or install with Homebrew.
+- **Upgrading from v1.2.0 or earlier on Mac?** Quit the app and replace it once using the DMG, or upgrade with Homebrew. Starting with v1.3.0, the in-app updater downloads and verifies the same DMG.
+- The new guide shows the menus side by side. Compare opacity and Liquid Glass with Man Sui at sunset and Lin Pianpian in the moonlight.
+
 ## 1.2.0
 
 - Meet Lin Pianpian! I’m fb00bf, the creator of ManSuiCat. I drew her animations by hand, including all 18 frames of her dance. I hope you enjoy having her on your desktop!

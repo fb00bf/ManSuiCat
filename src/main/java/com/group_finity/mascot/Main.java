@@ -34,7 +34,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 public final class Main {
     public static final String NAME = "ManSuiCat";
-    public static final String VERSION = "1.2.0";
+    public static final String VERSION = "1.3.0";
     private static final Logger log = Logger.getLogger(Main.class.getName());
     private static final Main instance = new Main();
     private final Path data = dataDirectory();

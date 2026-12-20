@@ -18,8 +18,9 @@ import javax.net.ssl.HttpsURLConnection;
 /** Blocking release operations. Only call these on a background thread. */
 public final class ReleaseClient {
     private static final String RELEASES = "https://github.com/fb00bf/ManSuiCat/releases/";
+    static final String MAC_PACKAGE = "macos-arm64.dmg";
     private static final Set<String> PACKAGES = Set.of(
-            "macos-arm64.zip", "windows-x64-setup.exe", "windows-x64-portable.zip");
+            MAC_PACKAGE, "windows-x64-setup.exe", "windows-x64-portable.zip");
     private static final Pattern VERSION = Pattern.compile("(?:0|[1-9][0-9]{0,8})(?:\\.(?:0|[1-9][0-9]{0,8})){2}");
     private static final int MAX_MANIFEST = 16 * 1024;
     private static final int MAX_PACKAGE = 256 * 1024 * 1024;
@@ -121,12 +122,16 @@ public final class ReleaseClient {
         return digest;
     }
 
-    public static Path download(String version, String suffix, Path dir, IntConsumer progress) throws IOException {
+    static String packageName(String version, String suffix) throws IOException {
         if (!VERSION.matcher(version).matches() || !PACKAGES.contains(suffix)) {
             throw new IOException("Invalid release package");
         }
+        return "ManSuiCat-" + version + "-" + suffix;
+    }
+
+    public static Path download(String version, String suffix, Path dir, IntConsumer progress) throws IOException {
+        String filename = packageName(version, suffix);
         String root = RELEASES + "download/v" + version + "/";
-        String filename = "ManSuiCat-" + version + "-" + suffix;
         byte[] expected;
         var manifest = asset(root + "SHA256SUMS.txt", MAX_MANIFEST);
         try (var in = manifest.getInputStream()) {
