@@ -7,13 +7,13 @@
 <p align="center">两位住在窗沿上的桌宠，陪你在 Windows 和 macOS 上写字、看书、发呆。</p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README-EN.md">English</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">最新发布</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
+  <strong>简体中文</strong> · <a href="README-EN.md">English</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v1.2.0</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
 </p>
 
 > 大家好，我是 ManSuiCat 的作者 [fb00bf](https://github.com/fb00bf)。这次我亲手画了林翩翩的角色动画，还给她画了一支 18 帧的舞。希望大家喜欢她！
@@ -73,15 +73,23 @@
 
 ## 下载安装
 
-**[最新稳定版](https://github.com/fb00bf/ManSuiCat/releases/latest) 的三个版本都自带 Java 17 和两位角色的素材。** 没装过 Java 也能直接使用。
+**[v1.2.0](https://github.com/fb00bf/ManSuiCat/releases/tag/v1.2.0) 的三个版本都自带 Java 17 和两位角色的素材。** 没装过 Java 也能直接使用。
 
 | 系统 | 下载 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | [EXE 安装版](https://github.com/fb00bf/ManSuiCat/releases/latest) | 选择安装目录，安装后从开始菜单打开 |
-| Windows x64 | [ZIP 免安装版](https://github.com/fb00bf/ManSuiCat/releases/latest) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
-| macOS 11 及以上 · Apple 芯片 | [Mac ZIP](https://github.com/fb00bf/ManSuiCat/releases/latest) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
+| Windows x64 | [EXE 安装版 · 48.4 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-setup.exe) | 选择安装目录，安装后从开始菜单打开 |
+| Windows x64 | [ZIP 免安装版 · 48.6 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-portable.zip) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
+| macOS 11 及以上 · Apple 芯片 | [Mac ZIP · 34 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-macos-arm64.zip) | 双击 ZIP，把 `ManSuiCat.app` 拖入「应用程序」，再从那里打开 |
 
-Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/latest)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/SHA256SUMS.txt)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
+
+### Mac 如何安装 ZIP
+
+ZIP 里就是完整的应用，已包含运行环境，无需另装 Java。手动安装、应用内更新和 Homebrew 都使用这一份 ZIP。
+
+1. 如果旧版正在运行，先右键桌宠，选择 **退出**。
+2. 在访达中双击下载的 ZIP，将解压得到的 `ManSuiCat.app` 拖入左侧的 **应用程序**。手动升级时，选择 **替换**。
+3. 从 **应用程序** 打开 ManSuiCat。等满穗出现，右键选择 **添加 → 林翩翩**。
 
 **Mac 首次打开**　如果系统提示无法验证开发者，请先核对来源和校验值。确认可信后，在访达中尝试打开 ManSuiCat，再到「系统设置 → 隐私与安全性」找到 ManSuiCat，按提示选择「仍要打开」。如果按钮已消失，可重新尝试打开应用。若系统报告恶意软件或文件已损坏，请停止安装。参见 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
 

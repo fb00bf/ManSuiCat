@@ -1,10 +1,10 @@
 cask "mansuicat" do
-  version "1.1.0"
-  sha256 "d4332b0f1bcf9b70a8fd6cbe3277f8689b7dd397eb9cbc134f543d4ba2928cd5"
+  version "1.2.0"
+  sha256 "d08c528f28a95559b02821ab53428774ce3f554f6b1a6992f1000fa7cd9e38ff"
 
   url "https://github.com/fb00bf/ManSuiCat/releases/download/v#{version}/ManSuiCat-#{version}-macos-arm64.zip"
   name "ManSuiCat"
-  desc "Animated Man Sui desktop companion"
+  desc "Animated desktop companions Man Sui and Lin Pianpian"
   homepage "https://github.com/fb00bf/ManSuiCat"
 
   depends_on arch: :arm64

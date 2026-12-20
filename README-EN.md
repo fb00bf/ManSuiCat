@@ -7,13 +7,13 @@
 <p align="center">Two desktop companions for Windows and macOS, with a fondness for window ledges.</p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a>
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v1.2.0</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
 </p>
 
 > Hi, I’m [fb00bf](https://github.com/fb00bf), the creator of ManSuiCat. I drew Lin Pianpian’s animations by hand, including all 18 frames of her dance. I hope you enjoy having her on your desktop!
@@ -73,15 +73,23 @@ Right-click a pet or the tray icon and choose **Language** to switch between 21 
 
 ## Install
 
-**All three [release downloads](https://github.com/fb00bf/ManSuiCat/releases/latest) include Java 17 and both characters.** No system Java installation is needed.
+**All three [v1.2.0 downloads](https://github.com/fb00bf/ManSuiCat/releases/tag/v1.2.0) include Java 17 and both characters.** No system Java installation is needed.
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows x64 | [EXE installer](https://github.com/fb00bf/ManSuiCat/releases/latest) | Choose an install folder, then open ManSuiCat from Start |
-| Windows x64 | [Portable ZIP](https://github.com/fb00bf/ManSuiCat/releases/latest) | Extract the entire folder, then double-click `ManSuiCat.exe` |
-| Apple silicon · macOS 11+ | [Mac ZIP](https://github.com/fb00bf/ManSuiCat/releases/latest) | Unzip and drag `ManSuiCat.app` to Applications |
+| Windows x64 | [EXE installer · 48.4 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-setup.exe) | Choose an install folder, then open ManSuiCat from Start |
+| Windows x64 | [Portable ZIP · 48.6 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-windows-x64-portable.zip) | Extract the entire folder, then double-click `ManSuiCat.exe` |
+| Apple silicon · macOS 11+ | [Mac ZIP · 34 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/ManSuiCat-1.2.0-macos-arm64.zip) | Double-click the ZIP, drag `ManSuiCat.app` to Applications and open it there |
 
-Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/latest). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v1.2.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
+
+### Install the Mac ZIP
+
+The ZIP contains the complete app and its Java runtime. Manual installs, in-app updates and Homebrew all use the same ZIP.
+
+1. If an older version is running, right-click a pet and choose **Quit**.
+2. Double-click the ZIP in Finder. Drag `ManSuiCat.app` to **Applications** in the sidebar. Choose **Replace** when updating a manual installation.
+3. Open ManSuiCat from **Applications**. Once Man Sui appears, right-click her and choose **Add → Lin Pianpian**.
 
 **First launch on Mac** · If macOS cannot verify the developer, check the source and checksum first. If you trust this copy, try opening ManSuiCat in Finder, then go to **System Settings → Privacy & Security** and choose **Open Anyway** for ManSuiCat. If the button has disappeared, try opening the app again. Stop if macOS reports malware or a damaged file. See [Apple’s guide](https://support.apple.com/en-us/102445).
 
