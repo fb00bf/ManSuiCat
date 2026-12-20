@@ -22,12 +22,12 @@
 
 按住鼠标左键，把她们一个个拎到窗沿上，分别选 **动作 → 坐下荡腿**，就能看她们并排晃着小脚。要是你正忙，就由着她们四处逛逛。等你再抬头，说不定她们已经爬到屏幕顶上了。
 
-她们还有各自的拿手好戏。打开穗穗的金穗色菜单，选 **动作 → 万穗万穗**，她会换上金装给你比个心。翩翩的豆青绿菜单里藏着一支舞，叫 **翩翩起舞**。
+右键点穗穗，选 **动作 → 万穗万穗**，她会换上金装给你比个心。想看翩翩跳舞，就右键点她，选 **动作 → 翩翩起舞**。
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/macos/mansui-zh-CN.png" alt="满穗的金穗色渐变菜单，展开动作并选中万穗万穗"><br><strong>满穗 · 万穗万穗</strong></td>
-    <td align="center" width="50%"><img src="docs/images/macos/lin-zh-CN.png" alt="林翩翩的豆青绿渐变菜单，展开动作并选中翩翩起舞"><br><strong>林翩翩 · 翩翩起舞</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/mansui-zh-CN.png" alt="满穗的动作菜单，选中「万穗万穗」"><br><strong>满穗 · 万穗万穗</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/lin-zh-CN.png" alt="林翩翩的动作菜单，选中「翩翩起舞」"><br><strong>林翩翩 · 翩翩起舞</strong></td>
   </tr>
 </table>
 
@@ -77,7 +77,7 @@ open -a ManSuiCat
 
 **还在用 v1.2.0 或更早的 Mac 版？** 旧版的应用内更新无法识别 DMG。这次请先退出旧版，再将新版拖到「应用程序」，选择「替换」。通过 Homebrew 安装的朋友直接用下方的升级命令即可。
 
-Mac 版使用本地签名，尚未经过 Apple 公证。如果首次打开时提示无法验证开发者，请先核对来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt)。确认可信后，按 [Apple 的说明](https://support.apple.com/zh-cn/102445)在「系统设置 → 隐私与安全性」中选择「仍要打开」。如果系统提示文件损坏或含有恶意软件，请停止安装。
+如果首次打开时提示无法验证开发者，请先核对来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt)。确认可信后，按 [Apple 的说明](https://support.apple.com/zh-cn/102445)在「系统设置 → 隐私与安全性」中选择「仍要打开」。如果系统提示文件损坏或含有恶意软件，请停止安装。
 
 ## 更新与卸载
 
@@ -110,9 +110,11 @@ brew uninstall --cask fb00bf/mansuicat/mansuicat
 
 ## 致谢与说明
 
-谢谢 **杂食咸鱼** 画出了这么可爱的穗穗，也谢谢 B 站的 **乐观者之说** 允许我在[《点击领取满穗桌宠》](https://search.bilibili.com/all?keyword=点击领取满穗桌宠)的基础上继续创作。
+林翩翩的动作集由项目作者 [fb00bf](https://github.com/fb00bf) 亲手绘制，还望大家喜欢！
 
-林翩翩的角色动画是我一帧一帧手绘的，单是「翩翩起舞」就画了 18 帧。希望大家喜欢，也希望穗穗和翩翩能给你的日常添一点小小的快乐。—— [fb00bf](https://github.com/fb00bf)（ManSuiCat 作者）
+感谢画师 **杂食咸鱼** 绘制满穗的角色形象和动作。
+
+感谢 B 站 UP 主 **乐观者之说** 授权我在[《点击领取满穗桌宠》](https://search.bilibili.com/all?keyword=点击领取满穗桌宠)的基础上进行二次创作。
 
 感谢 **Neuro 桌宠团队** 提供的引擎代码，也感谢 Group Finity 的 Yuki Yamada、[Kilkakon](https://kilkakon.com/shimeji/) 和 Shimeji-ee 的贡献者。
 

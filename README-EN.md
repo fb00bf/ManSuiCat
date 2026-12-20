@@ -22,12 +22,12 @@ Open ManSuiCat and Man Sui will drop in from the top of your screen. Right-click
 
 Drag them onto the same window ledge and choose **Actions → Swing legs** for each of them. They’ll sit side by side, feet dangling over the edge. Leave them to explore and you might catch one climbing all the way up your screen.
 
-Each has a favourite trick. Pick **Make a heart** from Man Sui’s golden **Actions** menu and watch her change into her golden outfit. In Lin Pianpian’s celadon green menu, try **Dance**.
+Right-click Man Sui and choose **Actions → Make a heart** to see her put on her golden outfit and make a heart for you. To watch Lin Pianpian dance, right-click her and choose **Actions → Dance**.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/macos/mansui-en-GB.png" alt="Man Sui’s golden menu with Make a heart highlighted"><br><strong>Man Sui · Make a heart</strong></td>
-    <td align="center" width="50%"><img src="docs/images/macos/lin-en-GB.png" alt="Lin Pianpian’s celadon green menu with Dance highlighted"><br><strong>Lin Pianpian · Dance</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/mansui-en-GB.png" alt="Man Sui’s Actions menu with Make a heart highlighted"><br><strong>Man Sui · Make a heart</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/lin-en-GB.png" alt="Lin Pianpian’s Actions menu with Dance highlighted"><br><strong>Lin Pianpian · Dance</strong></td>
   </tr>
 </table>
 
@@ -77,7 +77,7 @@ open -a ManSuiCat
 
 **Upgrading from v1.2.0 or earlier on Mac?** Older versions can’t install DMG updates. Quit the old app and use the DMG once, choosing **Replace** when prompted. If you installed with Homebrew, use the upgrade command below.
 
-The Mac app is signed locally and hasn’t been notarised by Apple. If macOS can’t verify the developer, check the source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt). If you trust this copy, follow [Apple’s guide](https://support.apple.com/en-us/102445) to choose **Open Anyway** under **System Settings → Privacy & Security**. Stop if macOS reports malware or a damaged file.
+If macOS can’t verify the developer, check the source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt). If you trust this copy, follow [Apple’s guide](https://support.apple.com/en-us/102445) to choose **Open Anyway** under **System Settings → Privacy & Security**. Stop if macOS reports malware or a damaged file.
 
 ## Updates and removal
 
@@ -110,9 +110,11 @@ Uninstalling leaves your preferences in `~/Library/Application Support/ManSuiCat
 
 ## Credits and notes
 
-Thank you to **杂食咸鱼** for drawing Man Sui, and to **乐观者之说** for letting me build on [the original Bilibili project](https://search.bilibili.com/all?keyword=点击领取满穗桌宠).
+I’m [fb00bf](https://github.com/fb00bf), the creator of ManSuiCat. I drew Lin Pianpian’s animations by hand. I hope you enjoy them!
 
-I’m [fb00bf](https://github.com/fb00bf), the creator of ManSuiCat. I drew Lin Pianpian’s animations by hand, including all 18 frames of her dance. I hope you enjoy them and that Man Sui and Lin Pianpian bring a little joy to your day.
+Thank you to **杂食咸鱼** for drawing Man Sui and her animations.
+
+Thanks to Bilibili creator **乐观者之说** for permission to adapt [the original project](https://search.bilibili.com/all?keyword=点击领取满穗桌宠).
 
 Thanks to the **Neuro desktop pet team** for the engine code, and to Yuki Yamada of Group Finity, [Kilkakon](https://kilkakon.com/shimeji/) and the Shimeji-ee contributors.
 
