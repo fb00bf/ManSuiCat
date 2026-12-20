@@ -65,6 +65,24 @@ public final class WindowsRenderingTest {
                     }
                 }
                 check(solid > 100 && soft > 100, "Missing content or soft edges in " + key);
+                if (key.endsWith("/toss.png")) {
+                    // The 2x sprite must have hair in the corner cut out of the window poses.
+                    int hair = 0;
+                    for (int y = 72; y < 108; y++) {
+                        for (int x = 72; x < 108; x++) {
+                            if ((left.getRGB(x, y) >>> 24) >= 128) hair++;
+                        }
+                    }
+                    check(hair > 36 * 36 / 2, "Missing upper-left corner in " + key);
+                }
+                if (key.endsWith("/shime20.png") || key.endsWith("/shime21.png")) {
+                    // A few stray pixels at the anchor can leave the crawling body floating.
+                    int contact = 0;
+                    for (int x = 0; x < left.getWidth(); x++) {
+                        if ((left.getRGB(x, left.getHeight() - 1) >>> 24) >= 128) contact++;
+                    }
+                    check(contact > left.getWidth() / 2, "Crawl lost floor contact in " + key);
+                }
             }
         }
     }
@@ -155,7 +173,9 @@ public final class WindowsRenderingTest {
             // The crawl must clear the standing pose's head. A hidden pose
             // must then reveal the entire background without disposing the pet.
             for (var pose : new Sprite[]{sprite("/Neuron/shime1.png", false), sprite("/Neuron/shime20.png", true),
-                    sprite("/LinPianpian/dance06.png", false), sprite("/LinPianpian/shime20.png", true), null}) {
+                    sprite("/Neuron/toss.png", false), sprite("/LinPianpian/dance06.png", false),
+                    sprite("/LinPianpian/shime20.png", true), sprite("/LinPianpian/shime21.png", true),
+                    sprite("/LinPianpian/shime12.png", false), sprite("/LinPianpian/toss.png", true), null}) {
                 view.present(pose == null ? null : bounds, pose);
                 EventQueue.invokeAndWait(() -> {
                     check(window.isShowing() == (pose != null), "Visibility on " + device.getIDstring());
@@ -176,8 +196,8 @@ public final class WindowsRenderingTest {
 
     public static void main(String[] args) throws Exception {
         coordinates();
-        pack("Neuron", 54);
-        pack("LinPianpian", 67);
+        pack("Neuron", 55);
+        pack("LinPianpian", 68);
         EventQueue.invokeAndWait(WindowsRenderingTest::opacity);
         var desktop = GraphicsEnvironment.getLocalGraphicsEnvironment();
         var env = new WindowsEnvironment();

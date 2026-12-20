@@ -60,7 +60,11 @@ public final class CompanionActionsTest {
             }
             boolean touching = separation == (toss ? approach : 2 * Math.round(35 * Manager.scale()));
             close |= touching;
-            poseSeen |= toss ? showing(a, "shime34") && showing(b, "shime16") && b.getAnchor().y < 1080
+            for (var pet : new Mascot[]{a, b}) {
+                check(!showing(pet, "shime34") && !showing(pet, "shime35") && !showing(pet, "shime36"),
+                        command + " used a cut-out window-carry pose");
+            }
+            poseSeen |= toss ? showing(a, "toss") && showing(b, "shime16") && b.getAnchor().y < 1080
                     : touching && showing(a, "shime37") && showing(b, "shime37");
         }
         check(!CompanionActions.busy(a) && !CompanionActions.busy(b) && close, "No contact or no release");

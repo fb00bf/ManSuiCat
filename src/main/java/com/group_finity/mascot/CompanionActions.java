@@ -203,8 +203,9 @@ final class CompanionActions {
             double flight = Math.min(1, (time - WINDUP) / (double) FLIGHT);
             int height = Math.min(scaled(180), stage.headroom() - scaled(BODY));
             int lift = (int) Math.round(height * 4 * flight * (1 - flight));
+            // The window-carry poses have a transparent cutout for the window corner.
             lead.pose(mid - direction * scaled(approachOffset + (REACH - approachOffset) * Math.min(1, flight * 3)), 0,
-                    flight < 0.3 ? "shime34" : "shime15");
+                    flight < 0.3 ? "toss" : "shime15");
             guest.pose(mid + direction * scaled(approachOffset + (REACH - approachOffset) * flight), lift,
                     flight < 0.35 ? "shime16" : flight < 0.65 ? "shime37" : flight < 1 ? "shime15" : "shime11");
             finished = time == WINDUP + FLIGHT + LANDING;

@@ -45,7 +45,7 @@ python3 win/package.py
 
 On Windows, use `python win/package.py`. The build verifies Azul Zulu 17 and dependencies. Both editions use the same payload. The installer registers a per-user uninstall entry and Start menu shortcut.
 
-Run `win/run.ps1 -BuildOnly` followed by `win/test-motion.ps1` to check the shared motion tests, monitor changes, DPI conversion and all 54 poses. Add `-Live` to the test command on an interactive desktop to verify the menu and compare the visible sprite with its expected silhouette on each monitor.
+Run `win/run.ps1 -BuildOnly` followed by `win/test-motion.ps1` to check the shared motion tests, monitor changes, DPI conversion and all poses in both character packs. Add `-Live` to the test command on an interactive desktop to verify the menu and compare the visible sprite with its expected silhouette on each monitor.
 
 In a clean Windows test account, place one pair of installer and portable downloads in `dist/release` and run `pwsh -File win/test-package.ps1`. This test installs and removes the app, checks for a visible desktop pet without system Java, and exercises repeat launches and a folder name containing Chinese characters. It samples both clickable and transparent pixels within a monitor's work area. It stops if an existing installation or data directory is present. Use `-PortableOnly` to check just the ZIP with temporary preferences on a developer machine.
 

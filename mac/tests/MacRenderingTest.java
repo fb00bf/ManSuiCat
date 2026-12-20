@@ -43,7 +43,8 @@ public final class MacRenderingTest {
                 String name = "/Neuron/" + file.getFileName();
                 var left = load(name, 1);
                 var right = ImagePairs.getImage(name, true);
-                check(name.startsWith("/Neuron/shime") || name.startsWith("/Neuron/run"), name);
+                check(name.startsWith("/Neuron/shime") || name.startsWith("/Neuron/run")
+                        || name.equals("/Neuron/toss.png"), name);
                 var a = pixels(left);
                 var b = pixels(right);
                 check(a.getWidth() == 256 && a.getHeight() == 256 && a.isAlphaPremultiplied(), name);
@@ -71,7 +72,7 @@ public final class MacRenderingTest {
                 enhanced++;
             }
         }
-        check(enhanced == 54, "Unexpected sprite count " + enhanced);
+        check(enhanced == 55, "Unexpected sprite count " + enhanced);
         var standing = pixels(ImagePairs.getImage("/Neuron/shime1.png", false));
         check(standing.getRGB(50, 58) == 0 && standing.getRGB(20, 124) == 0
                 && standing.getRGB(88, 252) == 0, "Standing pose has stray pixels");

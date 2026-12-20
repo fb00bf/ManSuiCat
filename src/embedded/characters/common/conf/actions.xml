@@ -714,11 +714,16 @@
 			<ActionReference Name="Bouncing" />
 		</Action>
 
-		<!-- CompanionActions drives the timing of these two reach poses. -->
+		<!-- CompanionActions drives the timing of the reach and launch poses. -->
 		<Action Name="CompanionReach" Type="Animate" BorderType="Floor">
 			<Animation>
 				<Pose Image="/shime15.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
 				<Pose Image="/shime16.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+			</Animation>
+		</Action>
+		<Action Name="CompanionToss" Type="Animate" BorderType="Floor">
+			<Animation>
+				<Pose Image="/toss.png" ImageAnchor="64,128" Velocity="0,0" Duration="8" />
 			</Animation>
 		</Action>
 	</ActionList>

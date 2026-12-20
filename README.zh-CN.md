@@ -144,7 +144,7 @@ open -a ManSuiCat
 <details>
 <summary><strong>从源码运行</strong></summary>
 
-开发时使用 JDK 17。仓库内含 [54 张人物帧及配置](src/embedded)。首次构建会下载 Nashorn、ASM 和 Windows 所需的 JNA，并根据[公共清单](src/dependencies.sha256)与 [Windows 清单](win/jna.sha256)核对 SHA-256。缓存目录为 `.local/deps`。
+开发时使用 JDK 17。仓库内含 [人物帧及配置](src/embedded)。首次构建会下载 Nashorn、ASM 和 Windows 所需的 JNA，并根据[公共清单](src/dependencies.sha256)与 [Windows 清单](win/jna.sha256)核对 SHA-256。缓存目录为 `.local/deps`。
 
 ### macOS
 
@@ -173,7 +173,7 @@ open /Applications/ManSuiCat.app
 
 </details>
 
-[公共引擎](src/README.md)负责动画、菜单和移动。[mac](mac) 和 [win](win) 分别实现两端的窗口和边界检测。[Pack.java](src/build/Pack.java) 选取满穗的 54 张动作帧和对应 XML。[Icons.java](src/build/Icons.java) 使用同一张头像生成托盘图片和 Windows 图标。
+[公共引擎](src/README.md)负责动画、菜单和移动。[mac](mac) 和 [win](win) 分别实现两端的窗口和边界检测。[Pack.java](src/build/Pack.java) 选取各角色的动作帧和对应 XML。[Icons.java](src/build/Icons.java) 使用同一张头像生成托盘图片和 Windows 图标。
 
 ## 致谢
 

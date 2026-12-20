@@ -173,7 +173,7 @@ Use `-BuildOnly` to compile without launching. See the [Windows build notes](win
 
 </details>
 
-The [shared engine](src/README.md) handles animation, menus and movement. [mac](mac) and [win](win) implement platform windows and geometry. [Pack.java](src/build/Pack.java) selects the 54 Man Sui frames and matching XML. [Icons.java](src/build/Icons.java) prepares the tray image and Windows icon from a shared source.
+The [shared engine](src/README.md) handles animation, menus and movement. [mac](mac) and [win](win) implement platform windows and geometry. [Pack.java](src/build/Pack.java) selects the frames and XML for each character. [Icons.java](src/build/Icons.java) prepares the tray image and Windows icon from a shared source.
 
 ## Acknowledgments
 
