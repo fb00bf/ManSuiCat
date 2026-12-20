@@ -96,19 +96,48 @@ public final class PetMenuTest {
                 MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, delta));
     }
 
+    private static BufferedImage render(Container surface, int scale) {
+        var image = new BufferedImage(surface.getWidth() * scale, surface.getHeight() * scale, BufferedImage.TYPE_INT_ARGB_PRE);
+        var g = image.createGraphics();
+        g.scale(scale, scale);
+        surface.printAll(g);
+        g.dispose();
+        return image;
+    }
+
     private static void capture(Container surface, String variable) {
         String file = System.getenv(variable);
         if (file == null) return;
-        var image = new BufferedImage(surface.getWidth() * 2, surface.getHeight() * 2, BufferedImage.TYPE_INT_ARGB_PRE);
-        var g = image.createGraphics();
-        g.scale(2, 2);
-        surface.printAll(g);
-        g.dispose();
         try {
-            ImageIO.write(image, "png", new File(file));
+            ImageIO.write(render(surface, 2), "png", new File(file));
         } catch (IOException error) {
             throw new AssertionError(error);
         }
+    }
+
+    private static void checkTint(Color color, boolean celadon) {
+        int red = color.getRed(), green = color.getGreen(), blue = color.getBlue();
+        check(celadon ? green > red && red > blue : red > green && green > blue,
+                "Expected " + (celadon ? "celadon" : "wheat") + ", got " + color);
+    }
+
+    private static void checkGradient(RootPaneContainer window, boolean celadon) {
+        var image = render(window.getContentPane(), 1);
+        // Stay inside the rounded panel's five-pixel inset, clear of any rows.
+        var start = new Color(image.getRGB(3, 12));
+        var end = new Color(image.getRGB(image.getWidth() - 4, image.getHeight() - 13));
+        checkTint(start, celadon);
+        checkTint(end, celadon);
+        check(start.getBlue() > end.getBlue(), "Missing menu gradient");
+    }
+
+    private static void checkTheme(PetMenu menu, String expanded, JWindow child, boolean celadon) {
+        checkGradient(menu, celadon);
+        checkGradient(child, celadon);
+        var row = render(button(menu, expanded), 1);
+        checkTint(new Color(row.getRGB(row.getWidth() / 2, row.getHeight() / 2)), celadon);
+        var input = (JTextField) find(menu, JTextField.class::isInstance);
+        check(input.getSelectionColor().equals(new Color(celadon ? 0x93CE99 : 0xFFCE66)), "Wrong limit selection color");
     }
 
     private static void checkRows(PetMenu menu, String... expected) {
@@ -249,6 +278,7 @@ public final class PetMenuTest {
             check(!manager.addCharacter("unknown") && manager.getCount() == 0, "Unknown character");
             var tray = PetMenu.tray(source.getGraphicsConfiguration(), manager);
             var picker = submenu(tray, "添加");
+            checkTheme(tray, "添加", picker, false);
             var rows = button(picker, "满穗").getParent().getComponents();
             check(rows[0] == button(picker, "满穗") && rows[1] == button(picker, "林翩翩"), "Character order");
             button(picker, "满穗").doClick(0);
@@ -256,6 +286,7 @@ public final class PetMenuTest {
             var mansui = manager.members().get(0);
             var menu = new PetMenu(source, mansui, manager);
             picker = submenu(menu, "添加");
+            checkTheme(menu, "添加", picker, false);
             capture(picker.getContentPane(), "MANSUI_ADD_CAPTURE");
             button(picker, "林翩翩").doClick(0);
             check(!menu.isDisplayable() && manager.getCount("LinPianpian") == 1, "Pet add");
@@ -263,6 +294,8 @@ public final class PetMenuTest {
             lin.setAnchor(new Point(900, 1080));
             menu = new PetMenu(source, lin, manager);
             var actions = submenu(menu, "动作");
+            checkTheme(menu, "动作", actions, true);
+            capture(menu.getContentPane(), "MANSUI_LIN_MENU_CAPTURE");
             capture(actions.getContentPane(), "MANSUI_DANCE_CAPTURE");
             check(button(actions, "万穗万穗") == null && button(actions, "翩翩起舞").isEnabled(), "Wrong exclusive action");
             button(actions, "翩翩起舞").doClick(0);
@@ -270,6 +303,7 @@ public final class PetMenuTest {
 
             menu = new PetMenu(source, lin, manager);
             picker = submenu(menu, "添加");
+            checkTheme(menu, "添加", picker, true);
             check(manager.addCharacter("lin-pianpian"), "Failed to fill last slot");
             button(picker, "满穗").doClick(0);
             check(manager.getCount() == 3 && manager.getCount("Neuron") == 1 && menu.isDisplayable()
@@ -277,6 +311,7 @@ public final class PetMenuTest {
                     && !button(picker, "林翩翩").isEnabled(), "Stale picker bypassed the global limit");
             menu.dispose();
             tray = PetMenu.tray(source.getGraphicsConfiguration(), manager);
+            checkGradient(tray, false);
             check(!button(tray, "添加").isEnabled(), "Full tray add");
             tray.dispose();
         } finally {

@@ -34,17 +34,18 @@ public final class MacRenderingTest {
         return ((MacTranslucentWindow.Sprite) image.getImage()).pixels();
     }
 
-    private static void checkPack() throws Exception {
+    private static void checkPack(String imageSet, int expected) throws Exception {
         int enhanced = 0;
         String capture = System.getenv("MANSUI_TEST_CAPTURE");
-        Path output = capture == null ? null : Files.createDirectories(Path.of(capture));
-        try (var files = Files.list(Path.of("img/Neuron"))) {
+        Path output = capture == null ? null : Files.createDirectories(Path.of(capture, imageSet));
+        try (var files = Files.list(Path.of("img", imageSet))) {
             for (Path file : files.filter(p -> p.toString().endsWith(".png")).toList()) {
-                String name = "/Neuron/" + file.getFileName();
+                String name = "/" + imageSet + "/" + file.getFileName();
+                String pose = file.getFileName().toString();
+                check(pose.startsWith("shime") || pose.startsWith("run") || pose.equals("toss.png")
+                        || (imageSet.equals("LinPianpian") && pose.startsWith("dance")), name);
                 var left = load(name, 1);
                 var right = ImagePairs.getImage(name, true);
-                check(name.startsWith("/Neuron/shime") || name.startsWith("/Neuron/run")
-                        || name.equals("/Neuron/toss.png"), name);
                 var a = pixels(left);
                 var b = pixels(right);
                 check(a.getWidth() == 256 && a.getHeight() == 256 && a.isAlphaPremultiplied(), name);
@@ -62,6 +63,16 @@ public final class MacRenderingTest {
                     }
                 }
                 check(solid > 100 && blended > 100, "Missing content or soft edges in " + name);
+                if (name.endsWith("/toss.png")) {
+                    // Window-carry poses have a cutout where the hair should be.
+                    int hair = 0;
+                    for (int y = 72; y < 108; y++) {
+                        for (int x = 72; x < 108; x++) {
+                            if ((a.getRGB(x, y) >>> 24) >= 128) hair++;
+                        }
+                    }
+                    check(hair > 36 * 36 / 2, "Incomplete toss pose in " + name);
+                }
                 if (output != null) {
                     // Snapshot the renderer's cache for visual inspection. Never overwrite a pack.
                     try (var out = Files.newOutputStream(output.resolve(file.getFileName()),
@@ -72,15 +83,18 @@ public final class MacRenderingTest {
                 enhanced++;
             }
         }
-        check(enhanced == 55, "Unexpected sprite count " + enhanced);
+        check(enhanced == expected, imageSet + ": unexpected sprite count " + enhanced);
+        var small = load(imageSet + "/shime1.png", 0.7);
+        check(small.getSize().width == 90 && pixels(small).getWidth() == 180, "Fractional scale " + imageSet);
+        System.out.println(imageSet + " Retina rendering passed for " + enhanced + " poses and mirrors");
+    }
+
+    private static void checkManSuiOutline() {
         var standing = pixels(ImagePairs.getImage("/Neuron/shime1.png", false));
         check(standing.getRGB(50, 58) == 0 && standing.getRGB(20, 124) == 0
                 && standing.getRGB(88, 252) == 0, "Standing pose has stray pixels");
         var climbing = pixels(ImagePairs.getImage("/Neuron/shime13.png", false));
         check(climbing.getRGB(209, 217) == 0, "Climbing pose has stray pixels");
-        var small = load("Neuron/shime1.png", 0.7);
-        check(small.getSize().width == 90 && pixels(small).getWidth() == 180, "Fractional scale");
-        System.out.println("Retina rendering passed for " + enhanced + " poses and mirrors");
     }
 
     private static void checkWindowPolling() {
@@ -127,14 +141,14 @@ public final class MacRenderingTest {
         System.out.println("Idle polling, drag sampling and window replacement passed");
     }
 
-    private static void checkTopContact(MacTranslucentWindow view, JWindow window) throws Exception {
+    private static void checkTopContact(MacTranslucentWindow view, JWindow window, String imageSet) throws Exception {
         DisplayWorkArea.capture();
         var screen = DisplayWorkArea.windowBounds();
         int physicalTop = window.getGraphicsConfiguration().getBounds().y;
         for (int percent : Manager.SCALE_PERCENTAGES) {
             ImagePairs.rescale(percent / 100.0, java.util.List.of());
             for (int id : new int[]{5, 20, 21, 23, 24, 25}) {
-                var pose = ImagePairs.getImage("/Neuron/shime" + id + ".png", false);
+                var pose = ImagePairs.getImage("/" + imageSet + "/shime" + id + ".png", false);
                 int size = pose.getSize().height;
                 // A window 109 points below the menu bar overlapped the crawl by 19 points at 100%.
                 boolean crawling = id == 20 || id == 21;
@@ -156,11 +170,12 @@ public final class MacRenderingTest {
                     window.paint(g);
                     g.dispose();
                     int edge = crawling ? result.getHeight() - 1 : 0;
-                    boolean touches = false;
+                    int contact = 0;
                     for (int col = 0; col < result.getWidth(); col++) {
-                        if ((result.getRGB(col, edge) >>> 24) >= 128) touches = true;
+                        if ((result.getRGB(col, edge) >>> 24) >= 128) contact++;
                     }
-                    check(touches, "Visible gap for pose " + id + " at " + percent + "%");
+                    check(contact > (crawling ? result.getWidth() / 2 : 0),
+                            imageSet + " lost contact for pose " + id + " at " + percent + "%");
                     for (int row = 0; row < result.getHeight(); row++) {
                         for (int col = 0; col < result.getWidth(); col++) {
                             check(result.getRGB(col, row) == pixels.getRGB(col, row + trim * 2),
@@ -170,7 +185,7 @@ public final class MacRenderingTest {
                 });
             }
         }
-        System.out.println("Live screen-top and window-top contact passed at all six scales");
+        System.out.println(imageSet + " live screen-top and window-top contact passed at all six scales");
     }
 
     private static void checkFrameHandoff(MacTranslucentWindow view, JWindow window) {
@@ -193,14 +208,28 @@ public final class MacRenderingTest {
         }
     }
 
+    private static int maxAlpha(BufferedImage image) {
+        int max = 0;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) max = Math.max(max, image.getRGB(x, y) >>> 24);
+        }
+        return max;
+    }
+
     private static void checkWindow() throws Exception {
         MacTranslucentWindow[] holder = new MacTranslucentWindow[1];
         EventQueue.invokeAndWait(() -> holder[0] = new MacTranslucentWindow());
         var view = holder[0];
         var window = (JWindow) view.asComponent();
         var frames = new ArrayList<MascotImage>();
-        for (int i : new int[]{1, 2, 3, 12, 13, 14, 31, 32, 33, 32, 5}) {
-            frames.add(ImagePairs.getImage("/Neuron/shime" + i + ".png", false));
+        for (String set : List.of("Neuron", "LinPianpian")) {
+            for (String i : List.of("1", "2", "3", "12", "13", "14", "31", "32", "33", "32", "5", "5a", "5b")) {
+                frames.add(ImagePairs.getImage("/" + set + "/shime" + i + ".png", false));
+            }
+            frames.add(ImagePairs.getImage("/" + set + "/toss.png", true));
+        }
+        for (int i = 1; i <= 18; i++) {
+            frames.add(ImagePairs.getImage(String.format(java.util.Locale.ROOT, "/LinPianpian/dance%02d.png", i), false));
         }
         var target = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB_PRE);
         try {
@@ -226,7 +255,35 @@ public final class MacRenderingTest {
                 }
             });
             if (Boolean.getBoolean("mansui.test.live")) {
-                checkTopContact(view, window);
+                checkTopContact(view, window, "Neuron");
+                checkTopContact(view, window, "LinPianpian");
+                if (view.supportsGlass()) {
+                    // Exercise the native overlay on a visible peer, then verify that
+                    // the last dance frame survives the switch back to normal.
+                    var bounds = new Rectangle(120, 160, 128, 128);
+                    view.setAppearance(true, 80);
+                    for (var frame : frames) {
+                        view.present(bounds, frame.getImage());
+                        Thread.sleep(40);
+                    }
+                    var last = frames.get(frames.size() - 1);
+                    EventQueue.invokeAndWait(() -> {
+                        var g = target.createGraphics();
+                        g.scale(2, 2);
+                        try {
+                            window.paint(g);
+                            // The Java hit surface stays at 1% when AppKit draws the pose.
+                            check(maxAlpha(target) == 3, "Liquid Glass overlay unavailable");
+                            view.setAppearance(false, 100);
+                            window.paint(g);
+                            check(java.util.Arrays.equals(target.getRGB(0, 0, 256, 256, null, 0, 256),
+                                    pixels(last).getRGB(0, 0, 256, 256, null, 0, 256)), "Dance pose lost after glass");
+                        } finally {
+                            g.dispose();
+                        }
+                    });
+                    System.out.println("Live Liquid Glass and normal dance frame handoff passed");
+                }
                 for (int i = 0; i < 50; i++) {
                     var bounds = new Rectangle(80 + i * 3, 100 + i * 5, 128, 128);
                     var sprite = frames.get(i % frames.size()).getImage();
@@ -265,7 +322,9 @@ public final class MacRenderingTest {
             System.out.println("Liquid Glass library loaded on macOS " + System.getProperty("os.version"));
         }
         checkWindowPolling();
-        checkPack();
+        checkPack("Neuron", 55);
+        checkPack("LinPianpian", 68);
+        checkManSuiOutline();
         checkWindow();
     }
 }

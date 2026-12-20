@@ -13,13 +13,24 @@
 ## 准备素材
 
 1. 参考 [林翩翩的配置](../src/embedded/characters/lin-pianpian/character.properties)，用 UTF-8 保存。目录名使用小写英文字母、数字和连字符。每个角色的 `imageSet` 必须唯一，打包时会生成 `img/<imageSet>/`。满穗沿用原有的 `Neuron` 标识。
-2. 填写 `displayName.zh-CN`、`displayName.zh-TW`、`displayName.ja-JP` 和英文 `displayName.default`。专属动作在 `exclusiveActionName.<语言代码>` 下单独翻译，默认值用英语。
+2. 填写 `displayName.zh-CN`、`displayName.zh-TW`、`displayName.ja-JP` 和英文 `displayName.default`。专属动作在 `exclusiveActionName.<语言代码>` 下单独翻译，默认值用英语。菜单默认使用金穗色渐变（`wheat`），设置 `menuTheme=celadon` 可使用林翩翩的豆青绿渐变。
 3. 准备 128 × 128 透明 PNG。按共用 XML 设置脚底、坐姿、悬挂和分化的锚点。引擎自动生成朝向相反的镜像。拥抱和抛起会用到 `CompanionReach` 中的伸手帧，双方各取自己的图片。`CompanionToss` 使用独立的 `toss.png`，抬手时要保留完整的头发和手臂。搬窗帧 `shime34–36` 给窗口边角留了空，不能用于抛起同伴。
 4. 在角色动作文件里写一个名为 `Exclusive`、类型为 `Animate` 的地面动画。参考[翩翩起舞](../src/embedded/characters/lin-pianpian/conf/actions.xml)。每个 `Duration` 单位为 40 毫秒。可选的 `ClimbIntro` 用于从地面上墙时的过渡，恢复半途攀爬时直接使用公共爬墙动作。
 
 ## 验证
 
-在项目根目录运行 Windows 构建和实窗测试。
+在项目根目录执行对应平台的构建和实窗测试。
+
+### macOS
+
+```sh
+./mac/build.sh
+MANSUI_TEST_LIVE=true ./mac/test-motion.sh
+```
+
+如果需要查看 Retina 渲染结果，将 `MANSUI_TEST_CAPTURE` 设为一个空目录的绝对路径。测试按 `imageSet` 分目录导出帧图。
+
+### Windows
 
 ```powershell
 .\win\run.ps1 -BuildOnly

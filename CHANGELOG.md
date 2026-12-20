@@ -1,6 +1,14 @@
 # ManSuiCat changelog
 
-English · [简体中文](CHANGELOG.zh-CN.md) · [README](README.md)
+English · [简体中文](CHANGELOG.zh-CN.md) · [README](README-EN.md)
+
+## 1.2.0
+
+- Meet Lin Pianpian! I’m fb00bf, the creator of ManSuiCat. I drew her animations by hand, including all 18 frames of her dance. I hope you enjoy having her on your desktop!
+- Right-click Man Sui or the tray or menu bar icon and choose **Add → Lin Pianpian**. Once she lands, choose **Actions → Dance** in her celadon green menu. Man Sui keeps **Make a heart** in her golden menu.
+- The two can hug or toss each other on a shared ledge. Both have dedicated toss poses. Lin Pianpian keeps her proportions and hair colour when picked up and swung.
+- **Split** creates another pet of the same character. Size and population limit apply to all pets. Each pet has independent appearance and cursor-following controls.
+- Verified Retina rendering, six sizes, ledge contact and Liquid Glass for both characters on an Apple silicon Mac.
 
 ## 1.1.0
 

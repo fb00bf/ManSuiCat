@@ -8,7 +8,7 @@ Desktop mascot engine and resources
 -----------------------------------
 We thank the Neuro desktop pet team for the code in Neurolings.jar,
 Bilibili creator 乐观者之说 for granting permission for this adaptation,
-and artist 杂食咸鱼 for the character artwork.
+and artist 杂食咸鱼 for the Man Sui artwork.
 
 ManSuiCat adapts the engine recovered from Neurolings.jar. Credits go to Yuki
 Yamada of Group Finity, the Shimeji-ee Group, Kilkakon, TigerHix and the other
@@ -21,7 +21,8 @@ historical readmes document the upstream package. For current installation
 and controls, see ManSuiCat's README.
 
 The ManSui animation frames come from the Man Sui Virtual Companion resource
-pack. The application and tray icons derive from the portrait supplied for
+pack. ManSuiCat author fb00bf hand-drew the Lin Pianpian animations.
+The application and tray icons derive from the portrait supplied for
 ManSuiCat. Rights to the artwork remain with the respective rights holders.
 The project's MIT license does not grant rights to the artwork.
 

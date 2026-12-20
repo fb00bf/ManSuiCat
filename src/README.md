@@ -19,13 +19,13 @@ Java 包以 [com.group_finity.mascot](main/java/com/group_finity/mascot) 为根�
 
 ## 测试
 
-从项目根目录执行 `./mac/build.sh` 运行脚本和几何测试。随后执行 `./mac/test-motion.sh`，用临时配置和满穗的原始动作逐帧检查左右两侧攀爬、离开顶面、三段落地、平台伸缩和爬升中途失去支撑。测试不修改系统程序坞或用户桌宠设置。
+从项目根目录执行 `./mac/build.sh` 运行脚本和几何测试。随后执行 `./mac/test-motion.sh`，用临时配置和两位角色的动作逐帧检查左右两侧攀爬、离开顶面、三段落地、平台伸缩和爬升中途失去支撑。测试不修改系统程序坞或用户桌宠设置。
 
 
-`MANSUI_TEST_LIVE=true ./mac/test-motion.sh` 还会验证真实窗口、菜单和设置隔离。`MANSUI_TEST_IDLE=true ./mac/test-motion.sh` 会让四只 80% 大小的桌宠保持坐姿，预热后取样 8 秒，并核对位置和动作没有变化。输出的 CPU 百分比以单个核心为基准，堆用量是垃圾回收后的 Java 堆，未计入原生窗口和 JVM 的其他内存。设置 `MANSUI_TEST_CAPTURE` 为一个空目录可导出渲染后的帧图。
+`MANSUI_TEST_LIVE=true ./mac/test-motion.sh` 还会验证两位角色在六档缩放下的窗沿接触、真实菜单和设置隔离，并在支持的机型上测试液态玻璃与普通模式切换。`MANSUI_TEST_IDLE=true ./mac/test-motion.sh` 会让四只 80% 大小的桌宠保持坐姿，预热后取样 8 秒，并核对位置和动作没有变化。输出的 CPU 百分比以单个核心为基准，堆用量是垃圾回收后的 Java 堆，未计入原生窗口和 JVM 的其他内存。设置 `MANSUI_TEST_CAPTURE` 为空目录的绝对路径可按角色导出渲染后的帧图。
 
 ## 启动与退出
 
 [Main.java](main/java/com/group_finity/mascot/Main.java) 在创建窗口之前锁定用户数据目录中的 `ManSuiCat.lock`。同一目录的第二次启动会直接返回。退出或进程异常结束后由系统释放锁，磁盘上保留的空文件不影响下次启动。
 
-右键菜单和托盘共用同一个退出流程。添加桌宠须走独立的「分化」或托盘菜单命令，应用启动和托盘左键都应保留已有角色。修改这些路径时运行 `MANSUI_TEST_LIVE=true ./mac/test-motion.sh`，其中 [StartupTest](../mac/tests/StartupTest.java) 会用临时偏好目录启动第二个进程，并在有两只桌宠时点「退出」。
+右键菜单和托盘共用同一个退出流程。可从桌宠或托盘菜单「添加」指定角色，也可以在桌宠菜单中「分化」出同一角色，应用启动和托盘左键都应保留已有角色。修改这些路径时运行 `MANSUI_TEST_LIVE=true ./mac/test-motion.sh`，其中 [StartupTest](../mac/tests/StartupTest.java) 会用临时偏好目录启动第二个进程，并在有两只桌宠时点「退出」。

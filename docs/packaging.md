@@ -12,7 +12,7 @@ Build and verify the Mac ZIP locally on a logged-in Apple silicon Mac with the m
 MANSUI_TEST_LIVE=true ./mac/package.sh
 ```
 
-Development builds with older SDKs support Normal only. The release script requires the Liquid Glass library in the extracted app and checks that it loads on macOS 26 and later. It also checks the pinned Corretto 17 archive, builds an app with a trimmed Java runtime, signs it locally, and tests an extracted copy of the ZIP. Live tests also check real windows, menus and repeated launches. This build has no Developer ID signature or Apple notarization.
+Development builds with older SDKs support Normal only. The release script requires the Liquid Glass library in the extracted app and checks that it loads on macOS 26 and later. It also checks the pinned Corretto 17 archive, builds an app with a trimmed Java runtime, signs it locally, and tests an extracted copy of the ZIP. Live tests also check the two characters at six scales in real windows, Liquid Glass on supported systems, both menu palettes, adding Lin Pianpian from the tray and repeated launches. This build has no Developer ID signature or Apple notarization.
 
 ### Verify launch at login on a Mac
 
@@ -75,4 +75,4 @@ test -s dist/notes.md
 ```
 
 5. Download the published files into a fresh directory and run `shasum -a 256 -c SHA256SUMS.txt` there. Update both README download links and [the Homebrew Cask](../Casks/mansuicat.rb) with the published version and Mac ZIP digest. Push the changes to `main`.
-6. Verify Homebrew locally with a clean installation. Confirm the app version matches the release, verify its signature and open the app from Finder to check first launch. For a trusted, verified download, handle any first-launch prompt as described in the [README](../README.md#install). Confirm one pet appears, try a second launch, then check the bundled Java version. Launching the embedded Java executable first can produce a separate prompt. The [Homebrew workflow](../.github/workflows/homebrew.yml) is available for optional manual diagnostics. Publishing never waits for a GitHub Mac runner.
+6. Verify Homebrew locally with a clean installation. Confirm the app version matches the release, verify its signature and open the app from Finder to check first launch. For a trusted, verified download, handle any first-launch prompt as described in the [README](../README-EN.md#install). Confirm one pet appears, try a second launch, then check the bundled Java version. Launching the embedded Java executable first can produce a separate prompt. The [Homebrew workflow](../.github/workflows/homebrew.yml) is available for optional manual diagnostics. Publishing never waits for a GitHub Mac runner.

@@ -45,6 +45,7 @@ public final class CharacterDefinition {
 
     public String id() { return id; }
     public String imageSet() { return imageSet; }
+    public String menuTheme() { return values.getProperty("menuTheme", "wheat").strip(); }
     public int hugApproachOffset() { return hugApproachOffset; }
 
     public String displayName(String tag) {

@@ -1,5 +1,6 @@
 package com.group_finity.mascot.menu;
 
+import com.group_finity.mascot.CharacterDefinition;
 import com.group_finity.mascot.Main;
 import com.group_finity.mascot.Manager;
 import com.group_finity.mascot.Mascot;
@@ -18,8 +19,31 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 /** Focusable context menu for the otherwise non-focusable transparent pet. */
 public final class PetMenu extends JDialog {
-    private static final Color INK = new Color(0x402C18);
-    private static final Color AMBER = new Color(0x9A5208);
+    private enum Palette {
+        WHEAT(false), CELADON(true);
+
+        final Color start, end, border, ink, accent, disabled, hover, pressed, thumb;
+        final Color field, fieldBorder, fieldDivider, selection, arrowHover, arrowDisabled;
+
+        Palette(boolean celadon) {
+            start = new Color(celadon ? 0xECF4DF : 0xFFF9E6);
+            end = new Color(celadon ? 0xA7CBA5 : 0xFFDD91);
+            border = new Color(celadon ? 0x779D74 : 0xDDB567);
+            ink = new Color(celadon ? 0x243C25 : 0x402C18);
+            accent = new Color(celadon ? 0x23593A : 0x9A5208);
+            disabled = new Color(celadon ? 0x597155 : 0x998978);
+            hover = new Color(celadon ? 0x90BE8D : 0xFFCC62);
+            pressed = new Color(celadon ? 0x7DB083 : 0xEEAE3D);
+            thumb = new Color(celadon ? 0x608E65 : 0xD7A452);
+            field = new Color(celadon ? 0xC8F8FFF6 : 0xC8FFFEF8, true);
+            fieldBorder = new Color(celadon ? 0x799A74 : 0xD9B569);
+            fieldDivider = new Color(celadon ? 0xA2BE98 : 0xE8CB92);
+            selection = new Color(celadon ? 0x93CE99 : 0xFFCE66);
+            arrowHover = new Color(celadon ? 0xADD4A9 : 0xFFDA85);
+            arrowDisabled = new Color(celadon ? 0xABBDA8 : 0xC2BEB6);
+        }
+    }
+
     private static final Font DEFAULT_FONT = new Font(Font.DIALOG, Font.PLAIN, 14);
     // A Windows JRE can omit Hangul from its logical Dialog font even when
     // Malgun Gothic is installed. Choose the script per row in the language list.
@@ -37,6 +61,8 @@ public final class PetMenu extends JDialog {
     private static final int ROW_HEIGHT = 31;
     private static volatile PetMenu active;
     private final Mascot pet;
+    private final CharacterDefinition character;
+    private final Palette palette;
     private final Manager manager;
     private final String tag = Main.getInstance().getLanguageTag();
     private final Font menuFont = fontFor(tag);
@@ -83,6 +109,8 @@ public final class PetMenu extends JDialog {
     private PetMenu(GraphicsConfiguration config, Mascot pet, Manager manager) {
         super((Window) null, Main.NAME, ModalityType.MODELESS, config);
         this.pet = pet;
+        character = pet == null ? null : Main.getInstance().getCharacters().byImageSet(pet.getImageSet());
+        palette = character != null && "celadon".equals(character.menuTheme()) ? Palette.CELADON : Palette.WHEAT;
         this.manager = manager;
         setType(Type.UTILITY);
         setUndecorated(true);
@@ -166,14 +194,14 @@ public final class PetMenu extends JDialog {
         }
     }
 
-    private static JPanel panel() {
+    private JPanel panel() {
         JPanel body = new JPanel() {
             @Override protected void paintComponent(Graphics graphics) {
                 Graphics2D g = smooth(graphics);
                 int w = getWidth() - 1, h = getHeight() - 1;
-                g.setPaint(new GradientPaint(0, 0, new Color(0xFFF9E6), w, h, new Color(0xFFDD91)));
+                g.setPaint(new GradientPaint(0, 0, palette.start, w, h, palette.end));
                 g.fillRoundRect(0, 0, w, h, 16, 16);
-                g.setColor(new Color(0xDDB567));
+                g.setColor(palette.border);
                 g.drawRoundRect(0, 0, w, h, 16, 16);
                 g.dispose();
             }
@@ -199,12 +227,12 @@ public final class PetMenu extends JDialog {
                 Graphics2D g = smooth(graphics);
                 var model = item.getModel();
                 if (model.isEnabled() && (model.isRollover() || model.isPressed() || item == expanded || item.hasFocus())) {
-                    g.setColor(model.isPressed() ? new Color(0xEEAE3D) : new Color(0xFFCC62));
+                    g.setColor(model.isPressed() ? palette.pressed : palette.hover);
                     g.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 12, 12);
                 }
                 if (item == add || item == actions || item == appearance || item == scale || item == language) {
                     int x = c.getWidth() - 19, y = c.getHeight() / 2;
-                    g.setColor(item.isEnabled() ? INK : new Color(0x998978));
+                    g.setColor(item.isEnabled() ? palette.ink : palette.disabled);
                     g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                     g.drawPolyline(new int[]{x - 2, x + 2, x - 2}, new int[]{y - 4, y, y + 4}, 3);
                     if (item == scale || item == language) {
@@ -214,18 +242,18 @@ public final class PetMenu extends JDialog {
                     }
                 } else if (model.isSelected()) {
                     int x = c.getWidth() - 25, y = c.getHeight() / 2;
-                    g.setColor(AMBER);
+                    g.setColor(palette.accent);
                     g.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                     g.drawPolyline(new int[]{x, x + 4, x + 12}, new int[]{y, y + 4, y - 5}, 3);
                 }
                 if (item instanceof OpacityChoice choice) {
                     var fm = g.getFontMetrics();
                     String value = choice.percent();
-                    g.setColor(model.isSelected() ? AMBER : INK);
+                    g.setColor(model.isSelected() ? palette.accent : palette.ink);
                     g.drawString(value, c.getWidth() - 36 - fm.stringWidth(value),
                             (c.getHeight() - fm.getHeight()) / 2 + fm.getAscent());
                 }
-                g.setColor(item.isEnabled() ? INK : new Color(0x998978));
+                g.setColor(item.isEnabled() ? palette.ink : palette.disabled);
                 var fm = g.getFontMetrics();
                 g.drawString(item.getText(), 11, (c.getHeight() - fm.getHeight()) / 2 + fm.getAscent());
                 g.dispose();
@@ -343,7 +371,6 @@ public final class PetMenu extends JDialog {
                 rows.add(row(choice));
             }
         } else {
-            var character = Main.getInstance().getCharacters().byImageSet(pet.getImageSet());
             for (PetAction action : PetAction.values()) {
                 JButton choice = new JButton(action == PetAction.EXCLUSIVE
                         ? character.exclusiveActionName(tag)
@@ -396,7 +423,7 @@ public final class PetMenu extends JDialog {
                 @Override protected void paintTrack(Graphics g, JComponent c, Rectangle track) {}
                 @Override protected void paintThumb(Graphics graphics, JComponent c, Rectangle thumb) {
                     var g = smooth(graphics);
-                    g.setColor(isDragging ? AMBER : new Color(0xD7A452));
+                    g.setColor(isDragging ? palette.accent : palette.thumb);
                     g.fillRoundRect(thumb.x + 2, thumb.y, thumb.width - 4, thumb.height, 6, 6);
                     g.dispose();
                 }
@@ -442,7 +469,7 @@ public final class PetMenu extends JDialog {
     private JSeparator divider() {
         JSeparator line = new JSeparator() {
             @Override protected void paintComponent(Graphics g) {
-                g.setColor(new Color(0xDDB567));
+                g.setColor(palette.border);
                 g.fillRect(11, getHeight() / 2, getWidth() - 22, 1);
             }
         };
@@ -465,17 +492,17 @@ public final class PetMenu extends JDialog {
         title.setLabelFor(input);
         for (JLabel label : new JLabel[]{title, unit}) {
             label.setFont(menuFont);
-            label.setForeground(INK);
+            label.setForeground(palette.ink);
         }
         JPanel editor = new JPanel(new BorderLayout()) {
             @Override protected void paintComponent(Graphics graphics) {
                 Graphics2D g = smooth(graphics);
                 int w = getWidth() - 1, h = getHeight() - 1;
-                g.setColor(new Color(255, 254, 248, 200));
+                g.setColor(palette.field);
                 g.fillRoundRect(0, 0, w, h, 10, 10);
-                g.setColor(input.hasFocus() ? AMBER : new Color(0xD9B569));
+                g.setColor(input.hasFocus() ? palette.accent : palette.fieldBorder);
                 g.drawRoundRect(0, 0, w, h, 10, 10);
-                g.setColor(new Color(0xE8CB92));
+                g.setColor(palette.fieldDivider);
                 g.drawLine(w - 22, 1, w - 22, h - 1);
                 g.dispose();
             }
@@ -484,10 +511,10 @@ public final class PetMenu extends JDialog {
         editor.setOpaque(false);
         input.setUI(new BasicTextFieldUI());
         input.setFont(menuFont);
-        input.setForeground(INK);
-        input.setSelectionColor(new Color(0xFFCE66));
-        input.setSelectedTextColor(INK);
-        input.setCaretColor(INK);
+        input.setForeground(palette.ink);
+        input.setSelectionColor(palette.selection);
+        input.setSelectedTextColor(palette.ink);
+        input.setCaretColor(palette.ink);
         input.setOpaque(false);
         input.setBorder(BorderFactory.createEmptyBorder(0, 3, 0, 3));
         input.setHorizontalAlignment(JTextField.CENTER);
@@ -547,10 +574,10 @@ public final class PetMenu extends JDialog {
                 Graphics2D g = smooth(graphics);
                 int x = getWidth() / 2, y = getHeight() / 2 + delta;
                 if (isEnabled() && getModel().isRollover()) {
-                    g.setColor(new Color(0xFFDA85));
+                    g.setColor(palette.arrowHover);
                     g.fillRoundRect(1, 1, getWidth() - 3, getHeight() - 2, 6, 6);
                 }
-                g.setColor(isEnabled() ? INK : new Color(0xC2BEB6));
+                g.setColor(isEnabled() ? palette.ink : palette.arrowDisabled);
                 g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g.drawPolyline(new int[]{x - 4, x, x + 4}, new int[]{y + 2*delta, y - 2*delta, y + 2*delta}, 3);
                 g.dispose();

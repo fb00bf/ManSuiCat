@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
@@ -100,7 +101,25 @@ public final class StartupTest {
                 if (tray.isDisplayable() || manager.getCount() != 1 || manager.members().get(0) != original) {
                     throw new AssertionError("Language change replaced or added a pet");
                 }
+                for (var listener : icon.getMouseListeners()) listener.mouseReleased(event);
+                var addMenu = Arrays.stream(Window.getWindows()).filter(w -> w instanceof PetMenu && w.isShowing())
+                        .map(PetMenu.class::cast).findFirst().orElseThrow();
+                button(addMenu, "添加").doClick(0);
+                var picker = Arrays.stream(addMenu.getOwnedWindows()).filter(Window::isShowing).findFirst().orElseThrow();
+                button(picker, "林翩翩").doClick(0);
+                if (manager.getCount("LinPianpian") != 1 || manager.getCount() != 2 || !manager.members().contains(original)) {
+                    throw new AssertionError("Tray did not add Lin Pianpian alongside Man Sui");
+                }
             });
+            // Wait for the first animation tick and AppKit's window handoff.
+            var bothVisible = new AtomicBoolean();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (!bothVisible.get() && System.nanoTime() < deadline) {
+                Thread.sleep(40);
+                EventQueue.invokeAndWait(() -> bothVisible.set(Arrays.stream(Window.getWindows())
+                        .filter(w -> w instanceof JWindow && w.isShowing() && w.getWidth() == 102).count() == 2));
+            }
+            if (!bothVisible.get()) throw new AssertionError("Expected both pets on screen at 80% scaling");
             saved.clear();
             try (var in = Files.newInputStream(file)) { saved.load(in); }
             if (!"zh-CN".equals(saved.getProperty("Language")) || !"3".equals(saved.getProperty("MascotLimit"))

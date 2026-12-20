@@ -1,124 +1,93 @@
 <p align="center">
-  <img src="docs/images/macos/desktop.png" width="100%" alt="Six Man Sui pets run, play with a kitten, make a heart and climb around a Mac window at sunset">
+  <img src="docs/images/showcase.gif" width="100%" alt="林翩翩在窗沿起舞，满穗换上金装比心。两旁的桌宠在拥抱、抛起同伴、逗猫和荡腿。">
 </p>
 
-<h1 align="center">ManSuiCat</h1>
+<h1 align="center">ManSuiCat · 满穗与林翩翩</h1>
+
+<p align="center">两位住在窗沿上的桌宠，陪你在 Windows 和 macOS 上写字、看书、发呆。</p>
 
 <p align="center">
-  A desktop companion for macOS and Windows. Give her a window ledge and a friend.
-</p>
-
-<p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">v1.1.0</a> · <a href="CHANGELOG.md">Changelog</a>
+  <strong>简体中文</strong> · <a href="README-EN.md">English</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/latest">最新发布</a> · <a href="CHANGELOG.zh-CN.md">更新记录</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-macos-arm64.zip"><img src="docs/images/download/macos.svg" height="36" alt="Download macOS ARM64"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/macos.svg" height="36" alt="下载 macOS ARM64"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/latest"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows ZIP"></a>
 </p>
 
-## Meet Man Sui
+> 大家好，我是 ManSuiCat 的作者 [fb00bf](https://github.com/fb00bf)。这次我亲手画了林翩翩的角色动画，还给她画了一支 18 帧的舞。希望大家喜欢她！
 
-Open the app and one pet appears on your desktop. Drag her onto a window ledge, then right-click her and choose **Actions → Pet the cat**. On a Mac, Control-click works too.
+## 把翩翩请到桌面上
 
-Choose **Split** to give her a friend. Once the new pet lands, put both on the same window ledge or stretch of desktop floor. When both are free, try **Hug a friend**. Leave some room above them for **Toss a friend**.
+1. 打开 ManSuiCat，满穗会先出现。右键点她，选择 **添加 → 林翩翩**。也可以右键点 Windows 托盘或 Mac 菜单栏里的头像。在 Mac 上，按住 Control 点按也可以打开菜单。
+2. 等翩翩落地，右键点她，在豆青绿菜单里选 **动作 → 翩翩起舞**。再点开穗穗的金穗色菜单，选 **动作 → 万穗万穗**，看她换上金装比心。
+3. 按住左键，把两人拖到同一段窗沿或桌面底边。等她们都空下来，试试 **动作 → 拥抱同伴**。头顶留出足够空间，还能 **抛起同伴**。如果动作是灰色的，换一段宽些的窗沿再试。
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/macos/actions-en-GB.png" alt="Pet menu showing all ten actions with Pet the cat highlighted"><br><strong>Pet menu · Actions</strong></td>
-    <td align="center" width="50%"><img src="docs/images/macos/appearance-en-GB.png" alt="Appearance menu with Normal at 100% and Liquid Glass selected at 80%"><br><strong>Pet menu · Appearance</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/lin-zh-CN.png" alt="林翩翩的豆青绿渐变菜单，展开动作并高亮翩翩起舞"><br><strong>林翩翩 · 翩翩起舞</strong></td>
+    <td align="center" width="50%"><img src="docs/images/macos/mansui-zh-CN.png" alt="满穗的金穗色渐变菜单，展开动作并高亮万穗万穗"><br><strong>满穗 · 万穗万穗</strong></td>
   </tr>
 </table>
 
-If the menu opens in Chinese, choose **语言 → English** on a pet or the tray icon. All menus and action names switch together. The app remembers your choice across launches and supports 21 languages.
+## 和她们玩
 
-## Settings
-
-Right-click a pet and choose **Settings** below **Language**. You can also open it from the Windows tray or the Mac menu bar. On a multi-monitor setup, Settings opens on the same display as the menu. Closing Settings leaves your pets on the desktop.
-
-<p align="center">
-  <img src="docs/images/macos/settings-en-GB.png" width="480" alt="ManSuiCat settings with Launch at login on, version 1.1.0 and a Check for updates button">
-</p>
-
-- **System** · Launch at login is off by default. Turn it on to start ManSuiCat the next time you sign in to this account. On macOS 13 or later, look for **ManSuiCat** in **System Settings → General → Login Items → Open at Login**. Return to ManSuiCat settings to refresh the switch after a change. Turn it off before moving or removing the app.
-- **Version &amp; updates** · Select **Check for updates** to contact GitHub. If you choose to update, ManSuiCat verifies the download against the release SHA-256 checksum. The Mac app replaces itself and restarts. Windows opens the setup wizard or, for portable copies, the folder containing the ZIP to extract.
-- **Upgrading from v0.9.0 or earlier** · Use the downloads below or Homebrew for this first upgrade. For Homebrew installations, keep using Homebrew to keep the recorded version in sync.
-
-## Appearance and opacity
-
-Right-click a pet and open **Appearance**. Click a look to switch to it, or scroll over its row with a mouse or trackpad to change opacity. Each step adjusts opacity by 5 percentage points, from 10% to 100%. Lower values let more of your desktop show through.
-
-Each pet remembers both levels until you quit. **Split** always creates a new pet in **Normal at 100%** and leaves the original unchanged.
-
-These Mac screenshots use the same pose and background. Compare the light along her bangs and the colors that show through her hair.
-
-**Normal** · Windows and macOS · 100% by default
-
-<img src="docs/images/macos/normal.png" width="100%" alt="Normal at 10%, 25%, 40%, 60%, 80% and 100% opacity against the same sunset">
-
-**Liquid Glass** · macOS 26 and later · 80% by default
-
-<img src="docs/images/macos/liquid-glass.png" width="100%" alt="Liquid Glass at 10%, 25%, 40%, 60%, 80% and 100% opacity with the sunset shining through her hair">
-
-## In motion
-
-See all ten menu actions and the split animation in the Mac build. **Crawl** adapts to the surface, so you can see it both on the floor and on a wall. Grayed-out actions become available when the pet has the right footing, space or company.
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="docs/images/actions/heart.gif" width="256" alt="Man Sui twirls into a golden outfit and makes a finger heart"><br><strong>Make a heart</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/cat.gif" width="256" alt="A kitten pounces while Man Sui pets it"><br><strong>Pet the cat</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/sit.gif" width="256" alt="Man Sui takes a few steps and sits down"><br><strong>Sit down</strong></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="docs/images/actions/swing.gif" width="256" alt="Man Sui swings her legs over a ledge"><br><strong>Swing legs</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/look.gif" width="256" alt="Man Sui turns toward the moving Mac pointer"><br><strong>Sit facing cursor</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/run.gif" width="256" alt="Man Sui runs back and forth"><br><strong>Run</strong></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="docs/images/actions/crawl.gif" width="256" alt="Man Sui crawls along a flat surface"><br><strong>Crawl</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/climb.gif" width="256" alt="Man Sui clings to a vertical edge and climbs"><br><strong>Crawl on a wall</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/jump.gif" width="256" alt="Man Sui jumps, lands and tumbles"><br><strong>Jump</strong></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="docs/images/actions/split.gif" width="256" alt="A second Man Sui springs out and lands nearby"><br><strong>Split</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/hug.gif" width="256" alt="Two pets run together for a hug"><br><strong>Hug a friend</strong></td>
-    <td align="center" width="33%"><img src="docs/images/actions/toss.gif" width="256" alt="One pet tosses the other into the air"><br><strong>Toss a friend</strong></td>
-  </tr>
-</table>
-
-### More controls
-
-- **Follow cursor** applies to one pet. Choosing an action turns off following for that pet. Opening the menu pauses only the selected pet until the pointer leaves.
-- **Pet size** changes all pets in six steps from 20% to 120%. **Pet limit** accepts 1 to 20. Lowering the limit removes excess pets and keeps the selected one.
-- **Remove** dismisses one pet. **Quit** closes the app. Reopening the app or left-clicking the tray icon leaves existing pets alone.
-- **Multiple displays on Windows** are supported. Man Sui starts on the screen with your pointer. Drag her to another display to move her there. Roaming and following stay on the current display.
+- **添加和分化**　「添加」可以任选一位角色。「分化」会从当前桌宠身后跳出一位相同的角色。她们都会奔跑、跳跃、爬墙、逗猫，也能坐在窗沿上荡腿。
+- **跟随鼠标**　可以让翩翩跟着鼠标跑，穗穗继续坐着。手动指定动作会关闭这只桌宠的跟随。打开右键菜单也只暂停选中的这一只。
+- **全局缩放和上限**　两位角色共用 20% 到 120% 六档缩放，桌宠总数上限可设为 1 到 20 只。调低上限会移除多出的桌宠，保留你右键选中的那只。
+- **删除和退出**　「删除」移除选中的桌宠，「退出」关闭整个应用。已有桌宠时，重复启动不会增加数量。
+- **多屏**　Windows 启动时，满穗会落在鼠标所在的屏幕上。拖动桌宠可以换屏，自主活动和跟随鼠标都留在当前屏幕。
 
 <details>
-<summary>See the pet size controls in the Mac menu bar</summary>
+<summary><strong>外观与透明度 · 查看林翩翩的两种效果</strong></summary>
 
-<img src="docs/images/macos/tray-en-GB.png" width="548" alt="See the pet size controls in the Mac menu bar">
+右键桌宠，打开 **外观**。点击名称切换模式，把指针放在对应行上，用滚轮或触控板调节不透明度。每次调整 5 个百分点，范围为 10% 到 100%。每只桌宠分别记住两种模式的数值，直到退出应用。新添加或分化出的桌宠从普通模式 100% 开始。
+
+下面两张图在 Mac 上使用同一个舞姿和背景拍摄。每排从左到右依次为 10%、25%、40%、60%、80% 和 100%。
+
+**普通** · Windows 和 macOS，默认 100%
+
+<img src="docs/images/macos/normal.png" width="100%" alt="普通模式下林翩翩从近乎透明到完全不透明">
+
+**液态玻璃** · macOS 26 及以上，默认 80%
+
+<img src="docs/images/macos/liquid-glass.png" width="100%" alt="液态玻璃模式下林翩翩的发梢和衣袖透出晚霞">
 
 </details>
 
-## Install
+<details>
+<summary><strong>语言、开机自启动与检查更新</strong></summary>
 
-**All three [v1.1.0 downloads](https://github.com/fb00bf/ManSuiCat/releases/tag/v1.1.0) include Java 17 and the character assets.** No system Java installation is needed.
+右键桌宠或托盘图标，选择 **语言**，可以切换 21 种语言。选择会在重启后保留。**设置** 窗口会在打开菜单的屏幕上出现。
 
-| Platform | Download | Launch |
+<p align="center">
+  <img src="docs/images/macos/settings-zh-CN.png" width="476" alt="ManSuiCat v1.2.0 设置窗口，可开启开机自启动或检查更新">
+</p>
+
+- **系统控制**　开机自启动默认关闭。开启后，下次登录当前账户时，满穗会自动出现。在 macOS 13 及以上系统中，可在「系统设置 → 通用 → 登录项 → 登录时打开」看到 **ManSuiCat**。从系统设置切回 ManSuiCat时，开关会同步刷新。移动或移除应用前，请先关闭该选项。
+- **版本与更新**　点「检查更新」才会连接 GitHub。发现新版本后，点击更新会先下载并核对 SHA-256。Mac 版会替换应用并重启，Windows 安装版会打开安装向导，免安装版会打开下载目录，解压 ZIP 后即可使用。
+- **从旧版升级**　v0.9.0 及以前的版本请先通过下方安装包或 Homebrew 升级。通过 Homebrew 安装的用户建议继续用 Homebrew 更新，以便同步版本记录。
+
+</details>
+
+## 下载安装
+
+**[最新稳定版](https://github.com/fb00bf/ManSuiCat/releases/latest) 的三个版本都自带 Java 17 和两位角色的素材。** 没装过 Java 也能直接使用。
+
+| 系统 | 下载 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | [EXE installer · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-setup.exe) | Choose an install folder, then open ManSuiCat from Start |
-| Windows x64 | [Portable ZIP · 47 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-windows-x64-portable.zip) | Extract the entire folder, then double-click `ManSuiCat.exe` |
-| Apple silicon · macOS 11+ | [Mac ZIP · 32 MiB](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/ManSuiCat-1.1.0-macos-arm64.zip) | Unzip and drag `ManSuiCat.app` to Applications |
+| Windows x64 | [EXE 安装版](https://github.com/fb00bf/ManSuiCat/releases/latest) | 选择安装目录，安装后从开始菜单打开 |
+| Windows x64 | [ZIP 免安装版](https://github.com/fb00bf/ManSuiCat/releases/latest) | 完整解压后，双击文件夹里的 `ManSuiCat.exe` |
+| macOS 11 及以上 · Apple 芯片 | [Mac ZIP](https://github.com/fb00bf/ManSuiCat/releases/latest) | 解压后将 `ManSuiCat.app` 拖入「应用程序」 |
 
-Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Apple notarization. Your system may prompt you on first launch. Download from this repository and check the [SHA-256 checksums](https://github.com/fb00bf/ManSuiCat/releases/download/v1.1.0/SHA256SUMS.txt). [Latest release](https://github.com/fb00bf/ManSuiCat/releases/latest)
+Windows 版未签名，Mac 版使用本地签名，未经 Apple 公证。首次打开时系统可能会提示确认。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/latest)。[最新版本](https://github.com/fb00bf/ManSuiCat/releases/latest)
 
-**First launch on Mac** · If macOS cannot verify the developer, check the source and checksum first. If you trust this copy, try opening ManSuiCat in Finder, then go to **System Settings → Privacy & Security** and choose **Open Anyway** for ManSuiCat. If the button has disappeared, try opening the app again. Stop if macOS reports malware or a damaged file. See [Apple’s guide](https://support.apple.com/en-us/102445).
+**Mac 首次打开**　如果系统提示无法验证开发者，请先核对来源和校验值。确认可信后，在访达中尝试打开 ManSuiCat，再到「系统设置 → 隐私与安全性」找到 ManSuiCat，按提示选择「仍要打开」。如果按钮已消失，可重新尝试打开应用。若系统报告恶意软件或文件已损坏，请停止安装。参见 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
 
-### Install with Homebrew
+### 通过 Homebrew 安装
 
-On Apple silicon Macs with [Homebrew](https://brew.sh/), run the following commands to install this repository’s [Cask](Casks/mansuicat.rb) and launch the app. If you previously installed manually, quit and move the old app out of Applications first to prevent a name conflict.
+在 Apple 芯片的 Mac 上，已安装 [Homebrew](https://brew.sh/zh-cn/) 的用户可以直接运行下方命令。它使用本仓库提供的 [Cask](Casks/mansuicat.rb)。若已手动安装，请先退出并把旧的 `ManSuiCat.app` 移到其他目录备份，避免同名冲突。
 
 ```sh
 brew tap fb00bf/mansuicat https://github.com/fb00bf/ManSuiCat.git && brew install --cask fb00bf/mansuicat/mansuicat
@@ -126,63 +95,63 @@ open -a ManSuiCat
 ```
 
 <details>
-<summary><strong>Update or remove</strong></summary>
+<summary><strong>更新和卸载</strong></summary>
 
-Choose **Quit** from the pet menu first. Normal removal keeps preferences.
+先右键桌宠并选择「退出」。普通卸载会保留偏好设置。
 
-- **Homebrew** users can run `brew update && brew upgrade --cask fb00bf/mansuicat/mansuicat` to update or `brew uninstall --cask fb00bf/mansuicat/mansuicat` to remove.
-- **Manual Mac installs** can be updated by replacing the app or removed by moving it to the Trash.
-- **Windows installer** users can run a newer installer to upgrade. Remove ManSuiCat from Installed apps in Windows Settings.
-- **Portable Windows** users can extract the next release into a fresh folder and delete the old folder. Both editions share preferences under `%LOCALAPPDATA%\ManSuiCat`.
+- **Homebrew** 运行 `brew update && brew upgrade --cask fb00bf/mansuicat/mansuicat` 更新，或运行 `brew uninstall --cask fb00bf/mansuicat/mansuicat` 卸载。
+- **Mac 手动安装** 用新版替换原应用，卸载时将应用移到废纸篓。
+- **Windows 安装版** 运行新版安装程序即可更新。在系统设置的「已安装的应用」中选择 ManSuiCat 卸载。
+- **Windows 免安装版** 将新版完整解压至新文件夹。卸载时删除旧版文件夹。两个版本共用 `%LOCALAPPDATA%\ManSuiCat` 中的设置。
 
 </details>
 
-## Development
+## 开发
 
-[Roadmap](docs/roadmap.md) · [Packaging](docs/packaging.md) · [Windows build notes](win/README.md)
+[添加角色](docs/characters.md) · [后续计划](docs/roadmap.md) · [打包流程](docs/packaging.md) · [Windows 构建说明](win/README.md)
 
 <details>
-<summary><strong>Build from source</strong></summary>
+<summary><strong>从源码运行</strong></summary>
 
-Use JDK 17. The [character frames and configuration](src/embedded) are included. The first build downloads Nashorn, ASM and, on Windows, JNA. It checks the [shared](src/dependencies.sha256) and [Windows](win/jna.sha256) SHA-256 manifests and caches dependencies under `.local/deps`.
+开发时使用 JDK 17。仓库内含 [人物帧及配置](src/embedded)。首次构建会下载 Nashorn、ASM 和 Windows 所需的 JNA，并根据[公共清单](src/dependencies.sha256)与 [Windows 清单](win/jna.sha256)核对 SHA-256。缓存目录为 `.local/deps`。
 
 ### macOS
 
-Install the Xcode Command Line Tools. Building Liquid Glass requires the macOS 26 SDK or later. From the repository root, build and run the tests, then quit any previous version before installing.
+安装 Xcode 命令行工具。构建液态玻璃功能需要 macOS 26 或更高版本的 SDK。在仓库根目录构建并测试，安装前先退出旧版。
 
 ```sh
 ./mac/build.sh
-./mac/test-motion.sh
+MANSUI_TEST_LIVE=true ./mac/test-motion.sh
 ./mac/install.sh
 open /Applications/ManSuiCat.app
 ```
 
-The development build uses the Mac’s Java 17 installation. Run `dist/ManSuiCat.app` directly or install it as shown above. On Apple silicon, `./mac/package.sh` downloads a verified Corretto 17 JDK and builds a ZIP with a trimmed runtime. See [packaging](docs/packaging.md) for both platforms.
+开发版本使用本机的 Java 17。也可以直接打开 `dist/ManSuiCat.app`。运行 `./mac/package.sh` 会下载校验过的 Corretto 17，在 Apple 芯片上生成自带精简运行环境的 ZIP。两端打包流程见[发布说明](docs/packaging.md)。
 
-On first launch, ManSuiCat copies previous preferences from `~/Library/Application Support/ManSuiCompanion` if available. Current settings and logs live in `~/Library/Application Support/ManSuiCat`. The app estimates the bottom Dock's width when Accessibility access is unavailable.
+首次启动时会从 `~/Library/Application Support/ManSuiCompanion` 复制已有偏好，保留旧文件。新设置和日志存放在 `~/Library/Application Support/ManSuiCat`。没有辅助功能权限时会估算底部程序坞的宽度，边缘位置可能有轻微偏差。
 
 ### Windows
 
-With Windows PowerShell 5.1 or PowerShell 7 and JDK 17, run from the repository root.
+准备 Windows PowerShell 5.1 或 PowerShell 7，在仓库根目录运行以下命令。
 
 ```powershell
 .\win\run.ps1
 ```
 
-Use `-BuildOnly` to compile without launching. See the [Windows build notes](win/README.md) for path overrides. Preferences live under `%LOCALAPPDATA%\ManSuiCat`.
+添加 `-BuildOnly` 可仅构建。自定义素材与 JDK 路径的方式见 [Windows 说明](win/README.md)。设置存放在 `%LOCALAPPDATA%\ManSuiCat`。
 
 </details>
 
-The [shared engine](src/README.md) handles animation, menus and movement. [mac](mac) and [win](win) implement platform windows and geometry. [Pack.java](src/build/Pack.java) selects the frames and XML for each character. [Icons.java](src/build/Icons.java) prepares the tray image and Windows icon from a shared source.
+[公共引擎](src/README.md)负责动画、菜单和移动。[mac](mac) 和 [win](win) 分别实现两端的窗口和边界检测。[Pack.java](src/build/Pack.java) 选取各角色的动作帧和对应 XML。[Icons.java](src/build/Icons.java) 使用同一张头像生成托盘图片和 Windows 图标。
 
-## Acknowledgments
+## 致谢
 
-| Contributor | Contribution |
+| 贡献者 | 致谢 |
 | --- | --- |
-| **Neuro desktop pet team** | The desktop companion code that ManSuiCat builds on. |
-| **乐观者之说** | The Bilibili creator who gave us permission to make this adaptation. [Find the original video on Bilibili](https://search.bilibili.com/all?keyword=点击领取满穗桌宠) |
-| **杂食咸鱼** | The artist behind Man Sui’s character illustrations. |
+| **Neuro 桌宠团队** | 感谢团队提供的桌宠引擎代码，ManSuiCat 在此基础上继续开发。 |
+| **乐观者之说** | 感谢这位 B 站 UP 主授予本项目二次创作许可。[在 B 站搜索《点击领取满穗桌宠》](https://search.bilibili.com/all?keyword=点击领取满穗桌宠) |
+| **杂食咸鱼** | 感谢画师为满穗绘制的角色美术。 |
 
-We also thank Yuki Yamada of Group Finity, [Kilkakon](https://kilkakon.com/shimeji/) and the Shimeji-ee contributors.
+也感谢 Group Finity 的 Yuki Yamada、[Kilkakon](https://kilkakon.com/shimeji/) 和 Shimeji-ee 的贡献者。
 
-We adapted the engine from Neurolings.jar using CFR 0.152. See the [engine license](src/SHIMEJI-LICENSE.txt) and [third-party notices](src/notices/THIRD-PARTY.txt). The [MIT license](LICENSE) applies to independent code additions. The character art and app icon remain with their respective rights holders.
+项目使用 CFR 0.152 从 Neurolings.jar 还原引擎并进行修改。参见[原引擎许可与署名](src/SHIMEJI-LICENSE.txt)和[第三方许可](src/notices/THIRD-PARTY.txt)。[MIT 许可](LICENSE)适用于独立新增的代码，角色素材与应用图标的权利归各自权利人所有。
