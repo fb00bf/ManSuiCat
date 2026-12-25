@@ -11,44 +11,41 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="下载 Windows 安装版"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="下载 Windows 免安装版"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg"><img src="docs/images/download/macos.svg" height="36" alt="下载 Mac 版 DMG，适用于 Apple 芯片"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe"><strong>Windows 安装版 EXE</strong></a> ·
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip"><strong>Windows 免安装版 ZIP</strong></a> ·
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg"><strong>macOS DMG</strong></a>
 </p>
 
-## 一起玩吧
+## 桌面上的一天
 
-打开 ManSuiCat，满穗会先从屏幕上方落下来。右键点她，选 **添加 → 林翩翩**，翩翩也来啦。
+打开 ManSuiCat，满穗会从屏幕上方落下来。右键点她，选择 **添加 → 林翩翩**，桌面上就有了两位小伙伴。
 
-按住鼠标左键，把她们一个个拎到窗沿上，分别选 **动作 → 坐下荡腿**，就能看她们并排晃着小脚。要是你正忙，就由着她们四处逛逛。等你再抬头，说不定她们已经爬到屏幕顶上了。
+你写完一段话，刚才还在桌面上散步的穗穗和翩翩，可能已经爬到了窗口顶上。把她们拖到同一段窗沿，分别右键选择 **动作 → 坐下荡腿**，就能看她们并排晃着脚。
 
-右键点穗穗，选 **动作 → 万穗万穗**，她会换上金装给你比个心。想看翩翩跳舞，就右键点她，选 **动作 → 翩翩起舞**。
+再试试 **动作** 菜单里的第一项。给穗穗选 **万穗万穗**，她会换上金装，朝你比个心。给翩翩选 **翩翩起舞**，她会转个圈、轻轻跃起，最后鞠躬谢幕。
 
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/images/macos/mansui-zh-CN.png" alt="满穗的动作菜单，选中「万穗万穗」"><br><strong>满穗 · 万穗万穗</strong></td>
-    <td align="center" width="50%"><img src="docs/images/macos/lin-zh-CN.png" alt="林翩翩的动作菜单，选中「翩翩起舞」"><br><strong>林翩翩 · 翩翩起舞</strong></td>
-  </tr>
-</table>
+<img src="docs/images/macos/menus-zh-CN.jpg" width="100%" alt="左边是满穗的「万穗万穗」，右边是林翩翩的「翩翩起舞」">
 
 ## 动作展示
 
+<img src="docs/images/macos/dock-actions.gif" width="100%" alt="穗穗和翩翩在 Mac 程序坞上逗猫、比心、跳舞、荡腿、爬行、分化、奔跑、跳跃、拥抱和抛起同伴">
+
 <p align="center">
-  <img src="docs/images/macos/dock-actions.gif" width="100%" alt="Mac 程序坞上的穗穗和翩翩。上排展示逗猫、比心、起舞、荡腿和爬行，下排展示分化、奔跑、跳跃、拥抱和抛起同伴。">
+  <a href="docs/images/showcase.gif">开场动图</a> · <a href="docs/images/macos/dock-actions.gif">程序坞动图</a> · <a href="docs/images/macos/menus-zh-CN.jpg">动作菜单大图</a>
 </p>
 
-- **抱一抱。** 等她们在同一段窗沿或桌面底边站稳，右键点其中一位，选 **动作 → 拥抱同伴**。头顶留够空间，还能试试 **抛起同伴**。如果选项是灰色的，等她们都闲下来，或换一段更宽的窗沿。
-- **追着鼠标跑。** 给谁勾上 **跟随鼠标**，谁就跟着你跑。选一个动作，她就会停下来。用多块屏幕时，可以直接把她拖到另一块屏幕上。
-- **再添个伴。** 用 **添加** 挑一位新伙伴。试试 **分化**，你会看到另一个她从身后跳出来。**全局缩放** 有 20% 到 120% 六档，**全局上限** 可以设为 1 到 20 只。
-- **休息一下。** 点 **删除** 只会送走眼前这一位，点 **退出** 就能让大家一起收工。
+- **拥抱和抛接**　等她们在同一段窗沿或桌面底边站稳，右键点其中一人，选 **动作 → 拥抱同伴**。上方留够空间，还能试试 **抛起同伴**。如果选项是灰色的，等她们停下来，或换一段更宽的窗沿。
+- **跟随鼠标**　勾选后，角色会跟着光标跑。选一个动作就能停下来。用多块屏幕时，也可以直接把她拖到另一块屏幕上。
+- **添加和分化**　用 **添加** 挑选新伙伴。试试对穗穗点一下 **分化**，就会有另一个穗穗从她身后跳出来。**全局缩放** 提供 20% 到 120% 六档大小，**全局上限** 可以设为 1 到 20。
+- **删除和退出**　**删除** 只移除当前角色，**退出** 会关闭 ManSuiCat。
 
-找不到她们时，也可以右键点 Windows 托盘或 Mac 菜单栏里的头像。菜单里有 21 种语言可选。想每天开机就见到穗穗，在 **设置** 里打开 **开机自启动** 即可。
+右键点 Windows 托盘或 Mac 菜单栏里的头像，也能打开菜单。菜单支持 21 种语言。想每天开机就见到穗穗，可以在 **设置** 里打开 **开机自启动**。
 
 ## 外观与透明度
 
-有时穗穗正好坐在你读到的那行字上。舍不得把她拖走？右键打开 **外观**，把光标停在模式名称上，轻轻滚动鼠标滚轮或用触控板上下滑动，就能让字透出来。翩翩的透明度可以单独调。
+穗穗和翩翩的透明度可以分开调。右键点角色，打开 **外观**，把光标停在模式名称上，滚动滚轮或用双指在触控板上滑动。每次调整 5 个百分点，点击名称即可切换模式。
 
-下面每张图的上排是 **普通**（默认 100%），下排是 **液态玻璃**（默认 80%，需要 macOS 26 或更高版本）。点模式名称就能切换。不透明度每次调 5 个百分点，越往右看，角色越清晰。
+下图从左到右，不透明度逐渐增大。上排是 **普通**（默认 100%），下排是 **液态玻璃**（默认 80%，需要 macOS 26 或更高版本）。
 
 <img src="docs/images/macos/opacity-mansui.jpg" width="100%" alt="晚霞下的满穗。上排普通，下排液态玻璃，从左至右为 10%、25%、40%、60%、80%、100% 不透明度。">
 
@@ -56,7 +53,7 @@
 
 ## 下载安装
 
-选适合你电脑的版本就好，安装包里已经带上了 Java 17 和全部角色。
+安装包已包含 Java 17 和全部角色，无需额外配置。
 
 ### Windows（x64）
 

@@ -77,6 +77,25 @@ public final class PetActionTest {
         check(pet.getAnchor().y < 500, "Throw lost its upward velocity");
     }
 
+    private static void checkPianpianScale() {
+        // Only compare grounded poses. The bow, jump and crouch have different silhouettes.
+        for (boolean right : new boolean[]{false, true}) {
+            var stand = ImagePairs.getImage("/LinPianpian/shime1.png", right);
+            for (String name : new String[]{"shime1a", "shime2", "dance01", "dance18", "toss"}) {
+                var frame = ImagePairs.getImage("/LinPianpian/" + name + ".png", right);
+                check(frame.getCenter().equals(stand.getCenter()) && frame.getSize().equals(stand.getSize()),
+                        "Changed canvas or anchor for " + name);
+                check(frame.getPadding().bottom() == 0, "Lost ground contact for " + name);
+                check(Math.abs(frame.heightAboveLedge() - stand.heightAboveLedge()) <= 4 * Manager.scale() + 1,
+                        "Unexpected height change from standing to " + name);
+            }
+            var fall = ImagePairs.getImage("/LinPianpian/shime4.png", right);
+            int height = fall.heightAboveLedge() - fall.getPadding().bottom();
+            check(height >= stand.heightAboveLedge() * 0.85 - 1 && height < stand.heightAboveLedge(),
+                    "Falling pose lost its proportions");
+        }
+    }
+
     private static void dance() {
         var action = pet.getBehavior();
         var origin = new Point(pet.getAnchor());
@@ -349,6 +368,7 @@ public final class PetActionTest {
             LayoutFixture.set(NativeFactory.getInstance().getEnvironment(), new Rectangle(500, 1080, 800, 89));
             for (int scale : Manager.SCALE_PERCENTAGES) {
                 group.setScalePercent(scale);
+                if ("LinPianpian".equals(imageSet)) checkPianpianScale();
                 floor();
                 walkingAndFalling();
                 climbing();

@@ -11,44 +11,41 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" height="36" alt="Download the Windows installer"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" height="36" alt="Download the portable Windows ZIP"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg"><img src="docs/images/download/macos.svg" height="36" alt="Download the Mac DMG for Apple silicon"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe"><strong>Windows installer (EXE)</strong></a> ·
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip"><strong>Windows portable (ZIP)</strong></a> ·
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg"><strong>macOS (DMG)</strong></a>
 </p>
 
-## Come and play
+## A day on your desktop
 
-Open ManSuiCat and Man Sui will drop in from the top of your screen. Right-click her and choose **Add → Lin Pianpian** to bring her friend along. If you see a Chinese menu, choose **语言 → English** first.
+Man Sui drops in from the top of your screen when you open ManSuiCat. Right-click her and choose **Add → Lin Pianpian** to bring them together. If the menu opens in Chinese, select **语言 → English** first.
 
-Drag them onto the same window ledge and choose **Actions → Swing legs** for each of them. They’ll sit side by side, feet dangling over the edge. Leave them to explore and you might catch one climbing all the way up your screen.
+They’ll wander around and climb your windows while you work. To sit them side by side, drag them to the top edge of the same window, then right-click each one and choose **Actions → Swing legs**.
 
-Right-click Man Sui and choose **Actions → Make a heart** to see her put on her golden outfit and make a heart for you. To watch Lin Pianpian dance, right-click her and choose **Actions → Dance**.
+The first item in **Actions** is unique to each character. Pick **Make a heart** for Man Sui to see her change into her golden outfit, or **Dance** for Lin Pianpian to watch her twirl.
 
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/images/macos/mansui-en-GB.png" alt="Man Sui’s Actions menu with Make a heart highlighted"><br><strong>Man Sui · Make a heart</strong></td>
-    <td align="center" width="50%"><img src="docs/images/macos/lin-en-GB.png" alt="Lin Pianpian’s Actions menu with Dance highlighted"><br><strong>Lin Pianpian · Dance</strong></td>
-  </tr>
-</table>
+<img src="docs/images/macos/menus-en-GB.jpg" width="100%" alt="Man Sui’s Make a heart action on the left and Lin Pianpian’s Dance on the right">
 
 ## Actions in motion
 
+<img src="docs/images/macos/dock-actions.gif" width="100%" alt="Man Sui and Lin Pianpian play with a kitten, make a heart, dance, swing their legs, crawl, split, run, jump, hug and toss each other on the Mac Dock.">
+
 <p align="center">
-  <img src="docs/images/macos/dock-actions.gif" width="100%" alt="Man Sui and Lin Pianpian on the Mac Dock. Above, they play with a kitten, make a heart, dance, swing their legs and crawl. Below, they split, run, jump, hug and toss each other.">
+  <a href="docs/images/showcase.gif">Intro GIF</a> · <a href="docs/images/macos/dock-actions.gif">Dock GIF</a> · <a href="docs/images/macos/menus-en-GB.jpg">Full-size menus</a>
 </p>
 
-- **Give a hug.** Once both are free on the same ledge or at the bottom of your desktop, right-click either one and pick **Actions → Hug a friend**. With enough room overhead, try **Toss a friend**.
-- **Play chase.** Turn on **Follow cursor** for one of them. Picking an action stops the chase. If you use several displays, drag her to the one you want her to explore.
-- **Make room for more.** Choose a character with **Add** or try **Split** to see a twin hop out from behind her. **Pet size** has six settings from 20% to 120%. **Pet limit** lets you choose how many can join in, from 1 to 20.
-- **Take a break.** Choose **Remove** to say goodbye to just one companion, or **Quit** to send everyone home.
+- **Hugs and tosses** · Once both characters are idle on the same ledge or at the bottom of the desktop, right-click either one and choose **Actions → Hug a friend**. With enough room overhead, try **Toss a friend**. If an option is greyed out, wait for both to stop moving or try a wider ledge.
+- **Follow cursor** · Turn this on to have a character follow your pointer. Choosing an action ends the chase. You can also drag a character between displays.
+- **Add and split** · Choose **Add** to pick a character or **Split** to create a twin. **Pet size** offers six sizes from 20% to 120%. Set **Pet limit** to a number from 1 to 20.
+- **Remove and quit** · **Remove** takes just the selected character off your desktop. **Quit** closes ManSuiCat.
 
-You can also right-click the portrait in the Windows system tray or Mac menu bar. Pick **Language** to choose from 21 languages, or turn on **Launch at login** in **Settings** to start each day with Man Sui.
+Right-click the portrait in the Windows system tray or the Mac menu bar to open the menu. Choose from 21 languages under **Language** or enable **Launch at login** in **Settings**.
 
 ## Appearance and opacity
 
-Has Man Sui settled right on the line you’re reading? Right-click her, open **Appearance** and scroll over the mode name with your mouse or trackpad until you can read through her. Lin Pianpian can keep her own setting.
+Each character has her own opacity setting. Right-click her, open **Appearance** and scroll over the mode name with your mouse or trackpad. Each step changes opacity by five percentage points. Click a mode name to switch.
 
-In each picture, the top row shows **Normal** (100% by default) and the bottom row shows **Liquid Glass** (80% by default, macOS 26 or later). Click a mode name to switch. Each scroll step changes opacity by five percentage points.
+Opacity increases from left to right. The top row shows **Normal** (100% by default). The bottom row shows **Liquid Glass** (80% by default, macOS 26 or later).
 
 <img src="docs/images/macos/opacity-mansui.jpg" width="100%" alt="Man Sui at sunset in Normal and Liquid Glass modes at 10%, 25%, 40%, 60%, 80% and 100% opacity.">
 

@@ -1,6 +1,8 @@
 /* Shimeji-ee Group, adapted from Neurolings.jar with CFR 0.152. See src/SHIMEJI-LICENSE.txt. */
 package com.group_finity.mascot.image;
 
+import com.group_finity.mascot.CharacterDefinition.FrameScale;
+import com.group_finity.mascot.Main;
 import com.group_finity.mascot.NativeFactory;
 import java.awt.Dimension;
 import java.awt.Point;
@@ -21,19 +23,23 @@ public final class ImagePairLoader {
         ImagePairs.load(key, source, scale);
     }
 
-    private static BufferedImage read(String name) throws IOException {
-        BufferedImage image = ImageIO.read(new File("./img/" + name));
+    private record Artwork(BufferedImage image, FrameScale scale) {}
+
+    private static Artwork read(String name) throws IOException {
+        File file = new File("./img/" + name);
+        BufferedImage image = ImageIO.read(file);
         if (image == null) throw new IOException("Cannot decode " + name);
-        return image;
+        var character = Main.getInstance().getCharacters().byImageSet(file.getParentFile().getName());
+        return new Artwork(image, character == null ? FrameScale.ORIGINAL : character.frameScale(file.getName()));
     }
 
     // Decode once. Rasterize only when the pose is used, always from its original pixels.
-    record Source(BufferedImage left, BufferedImage right, int x, int y, Filter filter) {
+    record Source(Artwork left, Artwork right, int x, int y, Filter filter) {
         ImagePair render(double scale) {
             int cx = (int) Math.round(x * scale), cy = (int) Math.round(y * scale);
-            Dimension size = scaledSize(left, scale);
+            Dimension size = scaledSize(left.image(), scale);
             BufferedImage a = renderPixels(left, size, filter);
-            Dimension other = right == null ? new Dimension(size) : scaledSize(right, scale);
+            Dimension other = right == null ? new Dimension(size) : scaledSize(right.image(), scale);
             BufferedImage b = right == null ? mirror(a) : renderPixels(right, other, filter);
             return new ImagePair(new MascotImage(a, new Point(cx, cy), size),
                     new MascotImage(b, new Point(other.width - cx, cy), other));
@@ -45,7 +51,8 @@ public final class ImagePairLoader {
                 Math.max(1, (int) Math.round(src.getHeight() * scale)));
     }
 
-    private static BufferedImage renderPixels(BufferedImage source, Dimension size, Filter filter) {
+    private static BufferedImage renderPixels(Artwork artwork, Dimension size, Filter filter) {
+        BufferedImage source = artwork.image();
         int ratio = NativeFactory.getInstance().getSpritePixelRatio();
         int width = Math.max(size.width, Math.min(size.width * ratio, source.getWidth() * 5 / 2));
         int height = Math.max(size.height, Math.min(size.height * ratio, source.getHeight() * 5 / 2));
@@ -54,6 +61,15 @@ public final class ImagePairLoader {
         try {
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ratio > 1 || filter == Filter.BICUBIC
                     ? RenderingHints.VALUE_INTERPOLATION_BICUBIC : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            // Correct the drawing inside the canvas, never the pose anchor or its motion.
+            // Combine both scales in one draw so zoom changes always start from the original PNG.
+            FrameScale correction = artwork.scale();
+            if (correction.factor() != 1) {
+                double dx = correction.pivotX() * (1 - correction.factor());
+                double dy = correction.pivotY() * (1 - correction.factor());
+                g.translate(dx * width / source.getWidth(), dy * height / source.getHeight());
+                g.scale(correction.factor(), correction.factor());
+            }
             g.drawImage(source, 0, 0, width, height, null);
         } finally {
             g.dispose();
