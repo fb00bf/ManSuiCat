@@ -2,6 +2,12 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README-EN.md)
 
+## 1.3.1
+
+- Lin Pianpian now looks closer in size to Man Sui when they stand, walk or sit side by side.
+- Adjusted individual frames to reduce sudden changes in Lin Pianpian’s size as she runs, falls, plays with the kitten or dances. Man Sui and your existing size setting are unchanged.
+- Updated the [action previews](README-EN.md#actions-in-motion) and both guides. Text links below the download buttons still work when images fail to load.
+
 ## 1.3.0
 
 - ManSuiCat for Mac now comes in a DMG. Open it and drag ManSuiCat into Applications, or install with Homebrew.
