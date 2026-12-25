@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" alt="Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" alt="Windows ZIP"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg"><img src="docs/images/download/macos.svg" alt="macOS DMG"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" alt="Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" alt="Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-macos-arm64.dmg"><img src="docs/images/download/macos.svg" alt="macOS DMG"></a>
   <br>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.0"><strong>v1.3.0</strong></a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe">Win EXE</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip">Win ZIP</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg">Mac DMG</a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.1"><strong>v1.3.1</strong></a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-setup.exe">Win EXE</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-portable.zip">Win ZIP</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-macos-arm64.dmg">Mac DMG</a>
 </p>
 
 ## Meet Man Sui and Lin Pianpian
@@ -61,10 +61,10 @@ ManSuiCat runs on Windows and macOS. All downloads include both characters and J
 
 ### Windows (x64)
 
-- **[Download the EXE installer](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe)**. Run the installer, choose a folder and open ManSuiCat from the Start menu.
-- **[Download the portable ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip)**. Right-click the ZIP, choose **Extract All** and double-click `ManSuiCat.exe` in the extracted folder.
+- **[Download the EXE installer](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-setup.exe)**. Run the installer, choose a folder and open ManSuiCat from the Start menu.
+- **[Download the portable ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-portable.zip)**. Right-click the ZIP, choose **Extract All** and double-click `ManSuiCat.exe` in the extracted folder.
 
-If Windows reports an unknown publisher, check the download source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt) first.
+If Windows reports an unknown publisher, check the download source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/SHA256SUMS.txt) first.
 
 ### macOS (Apple silicon, macOS 11 or later)
 
@@ -80,11 +80,11 @@ open -a ManSuiCat
 
 #### DMG
 
-[Download the Mac DMG](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg). Open the disk image and drag **ManSuiCat** on the left into **Applications** on the right. Once the copy finishes, eject the disk image and open ManSuiCat from Applications.
+[Download the Mac DMG](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-macos-arm64.dmg). Open the disk image and drag **ManSuiCat** on the left into **Applications** on the right. Once the copy finishes, eject the disk image and open ManSuiCat from Applications.
 
 **Upgrading from v1.2.0 or earlier on Mac?** Older versions can’t install DMG updates. Quit the old app and use the DMG once, choosing **Replace** when prompted. If you installed with Homebrew, use the upgrade command below.
 
-If macOS can’t verify the developer, check the source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/SHA256SUMS.txt). If you trust this copy, follow [Apple’s guide](https://support.apple.com/en-us/102445) to choose **Open Anyway** under **System Settings → Privacy & Security**. Stop if macOS reports malware or a damaged file.
+If macOS can’t verify the developer, check the source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/SHA256SUMS.txt). If you trust this copy, follow [Apple’s guide](https://support.apple.com/en-us/102445) to choose **Open Anyway** under **System Settings → Privacy & Security**. Stop if macOS reports malware or a damaged file.
 
 ## Updates and removal
 
