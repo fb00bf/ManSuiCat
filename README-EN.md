@@ -7,22 +7,24 @@
 <p align="center">Let Man Sui and Lin Pianpian keep you company every day.</p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="#actions-in-motion">Actions in motion</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.0">v1.3.0</a> · <a href="CHANGELOG.md">Changelog</a>
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="#actions-in-motion">Actions</a> · <a href="#install">Install</a> · <a href="CHANGELOG.md">Changes</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe"><strong>Windows installer (EXE)</strong></a> ·
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip"><strong>Windows portable (ZIP)</strong></a> ·
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg"><strong>macOS (DMG)</strong></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" alt="Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" alt="Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg"><img src="docs/images/download/macos.svg" alt="macOS DMG"></a>
+  <br>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.0"><strong>v1.3.0</strong></a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-setup.exe">Win EXE</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-windows-x64-portable.zip">Win ZIP</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.0/ManSuiCat-1.3.0-macos-arm64.dmg">Mac DMG</a>
 </p>
 
-## A day on your desktop
+## Meet Man Sui and Lin Pianpian
 
-Man Sui drops in from the top of your screen when you open ManSuiCat. Right-click her and choose **Add → Lin Pianpian** to bring them together. If the menu opens in Chinese, select **语言 → English** first.
+Man Sui and Lin Pianpian wander across your desktop, climb the sides of windows and stop to rest on the ledge. Let them explore on their own, or right-click either one to pick an action.
 
-They’ll wander around and climb your windows while you work. To sit them side by side, drag them to the top edge of the same window, then right-click each one and choose **Actions → Swing legs**.
+Man Sui drops in first. Right-click her and switch to **语言 → English** if the menu opens in Chinese. Choose **Add → Lin Pianpian** to bring them together. To see them sit side by side, drag them to the top edge of the same window and choose **Actions → Swing legs** for each one.
 
-The first item in **Actions** is unique to each character. Pick **Make a heart** for Man Sui to see her change into her golden outfit, or **Dance** for Lin Pianpian to watch her twirl.
+Each character has a signature move at the top of **Actions**. Choose **Make a heart** to see Man Sui change into her golden outfit, or **Dance** to watch Lin Pianpian spin, leap and take a bow.
 
 <img src="docs/images/macos/menus-en-GB.jpg" width="100%" alt="Man Sui’s Make a heart action on the left and Lin Pianpian’s Dance on the right">
 
@@ -34,16 +36,18 @@ The first item in **Actions** is unique to each character. Pick **Make a heart**
   <a href="docs/images/showcase.gif">Intro GIF</a> · <a href="docs/images/macos/dock-actions.gif">Dock GIF</a> · <a href="docs/images/macos/menus-en-GB.jpg">Full-size menus</a>
 </p>
 
-- **Hugs and tosses** · Once both characters are idle on the same ledge or at the bottom of the desktop, right-click either one and choose **Actions → Hug a friend**. With enough room overhead, try **Toss a friend**. If an option is greyed out, wait for both to stop moving or try a wider ledge.
-- **Follow cursor** · Turn this on to have a character follow your pointer. Choosing an action ends the chase. You can also drag a character between displays.
-- **Add and split** · Choose **Add** to pick a character or **Split** to create a twin. **Pet size** offers six sizes from 20% to 120%. Set **Pet limit** to a number from 1 to 20.
-- **Remove and quit** · **Remove** takes just the selected character off your desktop. **Quit** closes ManSuiCat.
+Both characters can **Run**, **Jump** and **Pet the cat**. For a hug, drag them onto the same window ledge or to the bottom of the desktop. Right-click either one and choose **Actions → Hug a friend**. If there’s room overhead, try **Toss a friend**. If an option is greyed out, wait for both characters to land or try a wider ledge.
 
-Right-click the portrait in the Windows system tray or the Mac menu bar to open the menu. Choose from 21 languages under **Language** or enable **Launch at login** in **Settings**.
+- **Follow cursor** makes a character chase your pointer. Uncheck it or choose an action to stop. You can drag characters between displays, too.
+- **Add** lets you pick a character. Choose **Split** to make a second copy of the one you clicked.
+- **Pet size** changes the size of all characters together, with six steps from 20% to 120%. **Pet limit** sets how many can appear at once, from 1 to 20.
+- **Remove** takes one character off the desktop. Removing the last one closes ManSuiCat, as does choosing **Quit**.
+
+Right-click the portrait in the Windows system tray or Mac menu bar to add a character or change global settings. The menu is available in 21 languages. To start ManSuiCat automatically, turn on **Settings → Launch at login**.
 
 ## Appearance and opacity
 
-Each character has her own opacity setting. Right-click her, open **Appearance** and scroll over the mode name with your mouse or trackpad. Each step changes opacity by five percentage points. Click a mode name to switch.
+You can adjust each character separately. Right-click a character, open **Appearance** and scroll over the mode name with your mouse or trackpad. Each step changes the opacity by five percentage points. Click a mode name to switch modes.
 
 Opacity increases from left to right. The top row shows **Normal** (100% by default). The bottom row shows **Liquid Glass** (80% by default, macOS 26 or later).
 
@@ -53,7 +57,7 @@ Opacity increases from left to right. The top row shows **Normal** (100% by defa
 
 ## Install
 
-All downloads include Java 17 and the full cast.
+ManSuiCat runs on Windows and macOS. All downloads include both characters and Java 17.
 
 ### Windows (x64)
 

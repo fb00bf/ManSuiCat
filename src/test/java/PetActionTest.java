@@ -78,9 +78,21 @@ public final class PetActionTest {
     }
 
     private static void checkPianpianScale() {
+        var lin = Main.getInstance().getCharacters().byImageSet("LinPianpian");
+        // A pose without an override still scales about its own anchor, including new frames.
+        var seat = lin.frameScale("shime31.png", 64, 109);
+        var drag = lin.frameScale("shime5.png", 64, 128);
+        check(seat.factor() < 1 && seat.pivotX() == 64 && seat.pivotY() == 109,
+                "Dangling pose lost character scale or seat pivot");
+        check(Math.abs(drag.factor() - seat.factor() * 0.940) < 1e-9 && drag.pivotY() == 8,
+                "Drag correction lost character scale or grip pivot");
         // Only compare grounded poses. The bow, jump and crouch have different silhouettes.
         for (boolean right : new boolean[]{false, true}) {
             var stand = ImagePairs.getImage("/LinPianpian/shime1.png", right);
+            var linPad = stand.getPadding();
+            var manPad = ImagePairs.getImage("/Neuron/shime1.png", right).getPadding();
+            int widthDifference = Math.abs(linPad.left() + linPad.right() - manPad.left() - manPad.right());
+            check(widthDifference <= 2 * Manager.scale() + 1, "Standing widths differ too much");
             for (String name : new String[]{"shime1a", "shime2", "dance01", "dance18", "toss"}) {
                 var frame = ImagePairs.getImage("/LinPianpian/" + name + ".png", right);
                 check(frame.getCenter().equals(stand.getCenter()) && frame.getSize().equals(stand.getSize()),
@@ -311,8 +323,10 @@ public final class PetActionTest {
         for (int i = 0; i < 50 && pet.getAnchor().y < 300; i++) step(1);
         check(pet.getAnchor().y == 300, "Window jump did not return to ledge");
         walkOffEdge(300, 300, "WindowDrop");
-        window(148);
-        place(600, 148, false);
+        // Just enough headroom for the seated mouse-watching pose of this character.
+        int seat = 39 + ImagePairs.getImage("/" + pet.getImageSet() + "/shime26.png", false).heightAboveLedge();
+        window(seat);
+        place(600, seat, false);
         options(EnumSet.of(SIT, DANGLE, WATCH, CRAWL));
         play(DANGLE);
         step(8);
@@ -321,7 +335,7 @@ public final class PetActionTest {
         play(SIT);
         step(2);
         pose("shime11");
-        check(pet.getBounds().getMaxY() == 148, "Low ledge sit");
+        check(pet.getBounds().getMaxY() == seat, "Low ledge sit");
         // The gap must fit the tallest pose, including intermediate frames.
         int low = 0;
         for (var name : new String[]{"shime20", "shime21"}) {

@@ -12,6 +12,7 @@ import java.util.Set;
 public final class CharacterDefinition {
     private final String id;
     private final String imageSet;
+    private final double characterScale;
     private final int hugApproachOffset;
     private final Properties values;
     private final Map<String, FrameScale> frameScales = new HashMap<>();
@@ -37,6 +38,14 @@ public final class CharacterDefinition {
         values = read(file);
         imageSet = values.getProperty("imageSet", "").strip();
         if (!imageSet.matches("[A-Za-z0-9_-]+")) throw new IOException("Invalid imageSet in " + file);
+        try {
+            characterScale = Double.parseDouble(values.getProperty("characterScale", "1"));
+        } catch (NumberFormatException e) {
+            throw new IOException("Invalid characterScale in " + file, e);
+        }
+        if (!(characterScale > 0 && characterScale <= 2)) {
+            throw new IOException("Expected characterScale in (0, 2] in " + file);
+        }
         // Half the separation at the end of the reach, in unscaled sprite coordinates.
         try {
             hugApproachOffset = Integer.parseInt(values.getProperty("hugApproachOffset", "23").strip());
@@ -77,7 +86,13 @@ public final class CharacterDefinition {
     public String menuTheme() { return values.getProperty("menuTheme", "wheat").strip(); }
     public int hugApproachOffset() { return hugApproachOffset; }
     public Set<String> scaledFrames() { return Set.copyOf(frameScales.keySet()); }
-    public FrameScale frameScale(String name) { return frameScales.getOrDefault(name, FrameScale.ORIGINAL); }
+
+    /** Scale about the pose anchor unless the drawing has its own contact point. */
+    public FrameScale frameScale(String name, int anchorX, int anchorY) {
+        FrameScale frame = frameScales.get(name);
+        if (frame == null) return new FrameScale(characterScale, anchorX, anchorY);
+        return new FrameScale(characterScale * frame.factor(), frame.pivotX(), frame.pivotY());
+    }
 
     public String displayName(String tag) {
         return switch (tag) {

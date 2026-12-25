@@ -19,18 +19,20 @@ public final class ImagePairLoader {
     public static void load(String name, String rightName, Point center, double scale, Filter filter) throws IOException {
         String key = name + (rightName == null ? "" : rightName);
         if (ImagePairs.contains(key)) return;
-        var source = new Source(read(name), rightName == null ? null : read(rightName), center.x, center.y, filter);
+        var source = new Source(read(name, center), rightName == null ? null : read(rightName, center),
+                center.x, center.y, filter);
         ImagePairs.load(key, source, scale);
     }
 
     private record Artwork(BufferedImage image, FrameScale scale) {}
 
-    private static Artwork read(String name) throws IOException {
+    private static Artwork read(String name, Point center) throws IOException {
         File file = new File("./img/" + name);
         BufferedImage image = ImageIO.read(file);
         if (image == null) throw new IOException("Cannot decode " + name);
         var character = Main.getInstance().getCharacters().byImageSet(file.getParentFile().getName());
-        return new Artwork(image, character == null ? FrameScale.ORIGINAL : character.frameScale(file.getName()));
+        return new Artwork(image, character == null ? FrameScale.ORIGINAL
+                : character.frameScale(file.getName(), center.x, center.y));
     }
 
     // Decode once. Rasterize only when the pose is used, always from its original pixels.
