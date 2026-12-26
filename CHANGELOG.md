@@ -2,10 +2,12 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README-EN.md)
 
-## 1.4.0 (unreleased, GitHub source only)
+## 1.4.0
 
-- Added **AI link**, off by default. Each pet can follow Codex or DeepSeek Harness and independently show or hide work, question and unread indicators.
-- The question mark tilts every 2 seconds while the client awaits input. The unread envelope moves every 2.4 seconds and clears automatically when the client’s desktop window comes to the front.
+- Added **AI link**, off by default. Right-click a pet to link it to Codex or DeepSeek Harness. Multiple pets can follow the same client.
+- Three dots bounce while a task runs. A question mark tilts every 2 seconds when the client needs input. An envelope opens every 2.4 seconds after a task finishes in the background and clears when you bring the client’s desktop window forward. Each indicator has its own switch.
+- Click-through bubbles use each pet’s menu colors and glide around the pet as it climbs or turns. AI link uses local session events and needs no API key.
+- Fixed pets slipping behind the Mac Dock and windows on Windows. Both characters now follow the visible Dock edges, hop onto rounded corners and start walking as soon as they land.
 
 ## 1.3.1
 

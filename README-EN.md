@@ -7,7 +7,7 @@
 <p align="center">Let Man Sui and Lin Pianpian keep you company every day.</p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="#actions-in-motion">Actions</a> · <a href="#install">Install</a> · <a href="CHANGELOG.md">Changes</a>
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="#actions-in-motion">Actions</a> · <a href="#ai-link">AI link</a> · <a href="#install">Install</a> · <a href="CHANGELOG.md">Changes</a>
 </p>
 
 <p align="center">
@@ -55,17 +55,25 @@ Opacity increases from left to right. The top row shows **Normal** (100% by defa
 
 <img src="docs/images/macos/opacity-lin.jpg" width="100%" alt="Lin Pianpian in the moonlight in Normal and Liquid Glass modes at 10%, 25%, 40%, 60%, 80% and 100% opacity.">
 
-## AI link (1.4.0, unreleased)
+## AI link
 
-Available in the GitHub source only. Right-click a pet and turn on **AI link**. Click the label or arrow to choose **Codex** (default) or **DeepSeek Harness**. Each pet follows one client. Restarting ManSuiCat resets the link settings to their defaults, with AI link off. Every new pet starts with these defaults, including copies created by **Split**.
+Let Man Sui follow **Codex** and Lin Pianpian follow **DeepSeek Harness**. While you work in another window, each pet’s bubble tells you whether a task is running, needs your input or has finished.
 
-All three indicators are enabled by default. You can switch each one off. No icon appears when the client is idle or its current state is hidden.
+1. Right-click Man Sui and turn on the switch next to **AI link**. **Codex** is selected by default.
+2. Right-click Lin Pianpian and turn on her switch. Click the **AI link** label or arrow and select **DeepSeek Harness**.
+3. Choose which indicators to show. All three are on by default. To see only questions and completed tasks, turn off **Show working**.
 
-- **Working** · Three dots bounce in turn.
-- **Question** · A question mark tilts every 2 seconds when the client records an explicit request for input. Switching to the app leaves the question visible.
-- **Unread** · An envelope moves every 2.4 seconds for tasks completed since monitoring began. A result counts as read when the client’s desktop window is in front at completion or comes to the front later. Focusing a terminal won’t mark it as read.
+| Pet bubbles | Status | When it appears |
+| :---: | --- | --- |
+| <img src="docs/images/ai/working.gif" width="92" alt="Three dots bounce in turn"> | Working | The client is running a task. The bubble disappears when the client is idle. |
+| <img src="docs/images/ai/asking.gif" width="92" alt="A question mark tilts every 2 seconds"> | Question | The client records a request for input or approval. Bringing the app forward leaves the question mark visible until you respond or the request ends. |
+| <img src="docs/images/ai/unread.gif" width="92" alt="An envelope opens every 2.4 seconds"> | Unread | A task finished in the background. Bringing the client’s desktop window to the front clears the envelope. If the window was already in front when the task finished, no envelope appears. |
 
-While any pet has AI link on, ManSuiCat reads both clients’ local session records for fields such as event types and timestamps. Monitoring stops when all links are off. AI link does not collect or store message text, require API keys or send network requests.
+Each pet follows one client. Several pets can follow the same client and share its status while keeping their own display preferences. AI link is off by default. Restarting ManSuiCat resets these preferences. Newly added pets and copies created by **Split** start with the defaults too.
+
+**Local detection** · While any pet has AI link on, ManSuiCat reads both clients’ local session records for event types and timestamps. Monitoring stops when all links are off. AI link never saves or uploads conversation text. You can keep your official or third-party API configuration without sharing a key with ManSuiCat.
+
+The question mark depends on the client recording an explicit waiting event. Automatic read detection uses the desktop client’s foreground window. Switching to a terminal won’t clear the envelope.
 
 ## Install
 
@@ -129,7 +137,7 @@ Uninstalling leaves your preferences in `~/Library/Application Support/ManSuiCat
 
 ## Credits and notes
 
-I’m [fb00bf](https://github.com/fb00bf), the creator of ManSuiCat. I drew Lin Pianpian’s animations by hand. I hope you enjoy them!
+I’m [fb00bf](https://github.com/fb00bf), the creator of ManSuiCat. I created Lin Pianpian’s animations myself. I hope you enjoy them!
 
 Thank you to **杂食咸鱼** for drawing Man Sui and her animations.
 
