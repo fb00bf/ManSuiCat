@@ -10,6 +10,7 @@ import com.group_finity.mascot.win.jna.RECT;
 import com.group_finity.mascot.win.jna.User32;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
+import java.awt.EventQueue;
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -56,6 +57,7 @@ class WindowsEnvironment extends Environment {
     private String[] filters;
     private Window active;
     private Pointer foreground;
+    private long nextOrderCheck;
     private int skip;
     private boolean nativeUnavailable;
 
@@ -133,7 +135,13 @@ class WindowsEnvironment extends Environment {
 
     private static boolean visible(Pointer handle) {
         var api = User32.INSTANCE;
-        if (!api.IsWindowVisible(handle) || api.IsIconic(handle) || api.IsZoomed(handle)) return false;
+        return !api.IsZoomed(handle) && onDesktop(handle);
+    }
+
+    // Other virtual desktops can contain WS_VISIBLE windows, too.
+    static boolean onDesktop(Pointer handle) {
+        var api = User32.INSTANCE;
+        if (!api.IsWindowVisible(handle) || api.IsIconic(handle)) return false;
         var cloaked = new IntByReference();
         return Dwmapi.INSTANCE.DwmGetWindowAttribute(handle, Dwmapi.DWMWA_CLOAKED, cloaked, Integer.BYTES) != 0
                 || cloaked.getValue() == 0;
@@ -170,7 +178,15 @@ class WindowsEnvironment extends Environment {
     private void updateWindow() {
         var api = User32.INSTANCE;
         var handle = api.GetForegroundWindow();
-        if (skip > 0 && Objects.equals(handle, foreground) && api.GetAsyncKeyState(User32.VK_LBUTTON) >= 0) {
+        boolean changed = !Objects.equals(handle, foreground);
+        // The taskbar and non-activating overlays can move above a paused pet
+        // without changing the foreground. Check once per group, not per frame.
+        long now = System.nanoTime();
+        if (changed || now - nextOrderCheck >= 0) {
+            nextOrderCheck = now + 1_000_000_000L;
+            EventQueue.invokeLater(WindowsPetWindow::restoreOrder);
+        }
+        if (skip > 0 && !changed && api.GetAsyncKeyState(User32.VK_LBUTTON) >= 0) {
             skip--;
             // Do not replay a previous displacement while reusing a sample.
             if (active != null) activeIE.set(activeIE.toRectangle());

@@ -20,7 +20,7 @@ final class WindowsTranslucentWindow implements TranslucentWindow {
     record Sprite(BufferedImage pixels) implements NativeImage {}
     private record Frame(Rectangle bounds, NativeImage image) {}
 
-    private final JWindow window = new JWindow();
+    private final JWindow window = new WindowsPetWindow();
     private final AtomicReference<Frame> pending = new AtomicReference<>();
     private volatile boolean disposed;
     private Sprite sprite;
@@ -63,7 +63,9 @@ final class WindowsTranslucentWindow implements TranslucentWindow {
             if (!frame.bounds().equals(window.getBounds())) window.setBounds(frame.bounds());
             return;
         }
+        boolean showing = !window.isVisible() && frame.image() != null;
         TranslucentWindow.super.present(frame.bounds(), frame.image());
+        if (showing) WindowsPetWindow.restoreOrder();
     }
 
     @Override public void setAppearance(boolean glass, int opacity) {

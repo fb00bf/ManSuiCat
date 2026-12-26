@@ -4,6 +4,10 @@ import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.image.ImagePairLoader;
 import com.group_finity.mascot.image.ImagePairs;
 import com.group_finity.mascot.win.WindowsTranslucentWindow.Sprite;
+import com.group_finity.mascot.win.jna.User32;
+import com.sun.jna.Native;
+import com.sun.jna.Platform;
+import com.sun.jna.Pointer;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.EventQueue;
@@ -16,6 +20,8 @@ import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.BooleanSupplier;
+import javax.swing.JDialog;
 import javax.swing.JWindow;
 
 /** Run from an isolated copy of the bundled Windows pack. */
@@ -155,6 +161,72 @@ public final class WindowsRenderingTest {
         return mismatches < 300;
     }
 
+    private static boolean above(Pointer front, Pointer back) {
+        var api = User32.INSTANCE;
+        var window = api.GetWindow(back, User32.GW_HWNDFIRST);
+        for (int i = 0; window != null && i < 128; i++, window = api.GetWindow(window, User32.GW_HWNDNEXT)) {
+            if (window.equals(front)) return true;
+            if (window.equals(back)) return false;
+        }
+        return false;
+    }
+
+    private static void await(BooleanSupplier condition, String detail) throws InterruptedException {
+        long end = System.nanoTime() + 2_000_000_000L;
+        while (!condition.getAsBoolean()) {
+            check(System.nanoTime() < end, detail);
+            Thread.sleep(20);
+        }
+    }
+
+    // No capture or pointer movement required. Cover a stationary pet with a
+    // second topmost window, just as a non-activating toolbar can do.
+    private static void stacking(Rectangle work) throws Exception {
+        var api = User32.INSTANCE;
+        var bounds = new Rectangle(work.x + 8, work.y + 8, 24, 24);
+        var view = new WindowsTranslucentWindow();
+        var pet = (JWindow) view.asComponent();
+        var cover = new JWindow();
+        var menu = new JDialog();
+        try {
+            EventQueue.invokeAndWait(() -> view.setAlwaysOnTop(true));
+            view.present(bounds, sprite("/Neuron/shime1.png", false));
+            EventQueue.invokeAndWait(() -> {
+                cover.setFocusableWindowState(false);
+                cover.setBounds(bounds);
+                cover.setVisible(true);
+                cover.setAlwaysOnTop(true);
+            });
+            var petHandle = Native.getWindowPointer(pet);
+            var coverHandle = Native.getWindowPointer(cover);
+            await(() -> above(coverHandle, petHandle), "Cannot cover pet with a topmost window");
+            EventQueue.invokeAndWait(() -> {
+                menu.setUndecorated(true);
+                menu.setFocusableWindowState(false);
+                menu.setBounds(bounds);
+                menu.setAlwaysOnTop(true);
+                menu.setVisible(true);
+                WindowsPetWindow.restoreOrder();
+            });
+            var menuHandle = Native.getWindowPointer(menu);
+            await(() -> above(menuHandle, petHandle), "Pet obscures its menu");
+            EventQueue.invokeAndWait(() -> {
+                menu.dispose();
+                WindowsPetWindow.restoreOrder();
+            });
+            await(() -> above(petHandle, coverHandle), "Pet did not recover above topmost window");
+            check(!petHandle.equals(api.GetForegroundWindow()), "Pet stole foreground focus");
+            EventQueue.invokeAndWait(() -> check(pet.getBounds().equals(bounds), "Z order moved or resized pet"));
+        } finally {
+            view.dispose();
+            EventQueue.invokeAndWait(() -> {
+                cover.dispose();
+                menu.dispose();
+            });
+        }
+        System.out.println("Windows pet stacking, menu priority and non-activation passed");
+    }
+
     private static void live(GraphicsDevice device, Rectangle work) throws Exception {
         var bounds = new Rectangle(work.x + (work.width - 128) / 2, work.y + (work.height - 128) / 2, 128, 128);
         var robot = new Robot(device);
@@ -203,6 +275,7 @@ public final class WindowsRenderingTest {
         var env = new WindowsEnvironment();
         env.init();
         check(env.getWorkArea().toRectangle().equals(desktop.getMaximumWindowBounds()), "Primary work area");
+        if (Platform.isWindows()) stacking(desktop.getMaximumWindowBounds());
         var screens = env.captureLayout().screens();
         for (var device : desktop.getScreenDevices()) {
             var config = device.getDefaultConfiguration();

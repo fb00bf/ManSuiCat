@@ -1,6 +1,7 @@
 package com.group_finity.mascot.mac;
 
 import com.group_finity.mascot.Manager;
+import com.group_finity.mascot.NativeFactory;
 import com.group_finity.mascot.environment.DesktopLayout;
 import com.group_finity.mascot.image.ImagePairLoader;
 import com.group_finity.mascot.image.ImagePairs;
@@ -216,6 +217,38 @@ public final class MacRenderingTest {
         return max;
     }
 
+    private static void checkLevels(int count) throws Exception {
+        var probe = new ProcessBuilder("./WindowLevels", Long.toString(ProcessHandle.current().pid()),
+                Integer.toString(count)).inheritIO().start();
+        check(probe.waitFor() == 0, "Expected menu above pet and pet above Dock");
+    }
+
+    private static void checkOverlay(MacTranslucentWindow view, MascotImage sprite) throws Exception {
+        var rect = new Rectangle(120, 160, 128, 128);
+        view.present(rect, sprite.getImage());
+        EventQueue.invokeAndWait(() -> {});
+        checkLevels(1);
+        var menu = new JWindow[1];
+        try {
+            EventQueue.invokeAndWait(() -> {
+                menu[0] = new JWindow();
+                menu[0].setFocusableWindowState(false);
+                menu[0].setAlwaysOnTop(true);
+                menu[0].setBounds(120, 160, 100, 100);
+                NativeFactory.getInstance().showMenu(menu[0]);
+            });
+            checkLevels(2);
+            view.present(null, null);
+            EventQueue.invokeAndWait(() -> {});
+            view.present(rect, sprite.getImage());
+            EventQueue.invokeAndWait(() -> {});
+            checkLevels(2);
+        } finally {
+            EventQueue.invokeAndWait(() -> { if (menu[0] != null) menu[0].dispose(); });
+        }
+        checkLevels(1);
+    }
+
     private static void checkWindow() throws Exception {
         MacTranslucentWindow[] holder = new MacTranslucentWindow[1];
         EventQueue.invokeAndWait(() -> holder[0] = new MacTranslucentWindow());
@@ -234,6 +267,8 @@ public final class MacRenderingTest {
         var target = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB_PRE);
         try {
             EventQueue.invokeAndWait(() -> {
+                view.setAlwaysOnTop(true);
+                check(!window.getFocusableWindowState(), "Sprite should not take focus");
                 check(Boolean.FALSE.equals(window.getRootPane().getClientProperty("apple.awt.draggableWindowBackground")),
                         "Native dragging must be disabled");
                 check(!window.isOpaque() && !window.getContentPane().isOpaque(), "Window is opaque");
@@ -255,6 +290,7 @@ public final class MacRenderingTest {
                 }
             });
             if (Boolean.getBoolean("mansui.test.live")) {
+                checkOverlay(view, frames.get(0));
                 checkTopContact(view, window, "Neuron");
                 checkTopContact(view, window, "LinPianpian");
                 if (view.supportsGlass()) {
@@ -267,6 +303,7 @@ public final class MacRenderingTest {
                         Thread.sleep(40);
                     }
                     var last = frames.get(frames.size() - 1);
+                    checkLevels(1);
                     EventQueue.invokeAndWait(() -> {
                         var g = target.createGraphics();
                         g.scale(2, 2);

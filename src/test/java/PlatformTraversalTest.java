@@ -125,31 +125,67 @@ public final class PlatformTraversalTest {
                     require(pet.getAnchor().x == wall && contact == wall, "clipped screen edge");
                 }
                 require(pet.getAnchor().y < 600, "stuck on screen edge at " + scale);
-                checkRoundedCorner(dir, null);
             }
             WindowTraversalTest.checkCrawlClearance();
         }
-        checkRoundedCorner(1, group);
-        group.setScalePercent(100);
-        System.out.println("Both screen edges and rounded Dock climbs passed at all six scales");
+        checkDockScales(group);
+        pet.dispose();
+        Main app = Main.getInstance();
+        if (!app.loadConfiguration("LinPianpian")) throw new AssertionError("Cannot load Lin Pianpian");
+        config = app.getConfiguration("LinPianpian");
+        pet = new Mascot("LinPianpian");
+        require(group.add(pet), "could not attach Lin Pianpian");
+        checkDockScales(group);
+        System.out.println("Screen edges and both characters' rounded Dock climbs passed at all six scales");
     }
 
-    private static void checkRoundedCorner(int dir, Manager resize) throws Exception {
-        int edge = dir > 0 ? platform.x : platform.x + platform.width;
-        int radius = 29;
-        walk(edge - dir * 60, 1169, 900);
-        boolean attached = false;
+    private static void checkDockScales(Manager group) throws Exception {
+        for (int scale : Manager.SCALE_PERCENTAGES) {
+            group.setScalePercent(scale);
+            for (int dir : new int[]{1, -1}) {
+                checkRoundedCorner(platform, dir, null);
+                checkRoundedCorner(new Rectangle(852, 1127, 96, 42), dir, null);
+            }
+        }
+        checkRoundedCorner(platform, 1, group);
+        group.setScalePercent(100);
+    }
+
+    private static void checkRoundedCorner(Rectangle dock, int dir, Manager resize) throws Exception {
+        LayoutFixture.set(environment(), dock);
+        int edge = dir > 0 ? dock.x : dock.x + dock.width;
+        int radius = Math.min(dock.width / 2, dock.height / 3);
+        walk(edge - dir * 80, 1169, 900);
+        boolean attached = false, paused = false;
+        double lastCenter = 0;
+        int lastBottom = 0;
         for (int tick = 0; tick < 1300; tick++) {
             pet.tick();
             var p = pet.getAnchor();
-            if (p.y == platform.y) {
-                require(attached && (p.x - edge) * dir >= radius, "missed top of rounded corner");
+            if (resize != null && p.x == edge && p.y <= 1130 && !attached) resize.setScalePercent(20);
+            var b = pet.getBounds();
+            var pad = pet.getImage().getPadding();
+            double center = b.getCenterX() + (pad.left() - pad.right()) / 2.0;
+            if (p.y == dock.y) {
+                int step = (p.x - edge) * dir;
+                require(attached && paused && step >= radius && step <= dock.width / 2, "missed top of rounded corner");
+                require(Math.abs(lastBottom - dock.y) <= 2, "tail jumped vertically at top");
+                require(Math.abs(center - lastCenter) <= 6, "visible body jumped sideways at top");
                 return;
             }
-            if (p.x != edge) continue;
-            if (resize != null && !attached && p.y <= 1130) resize.setScalePercent(20);
-            attached = resize == null || resize.getScalePercent() == 20;
-            var b = pet.getBounds();
+            lastCenter = center;
+            lastBottom = b.y + b.height - pad.bottom();
+            if (p.x == edge) {
+                attached = resize == null || resize.getScalePercent() == 20;
+                require(lastBottom <= dock.getMaxY(), "clipped at base of Dock");
+                if (!paused && p.y - dock.y <= radius) {
+                    pet.setPaused(true);
+                    pet.tick();
+                    require(p.equals(pet.getAnchor()) && b.equals(pet.getBounds()), "paused corner moved");
+                    pet.setPaused(false);
+                    paused = true;
+                }
+            }
             double distance = Double.POSITIVE_INFINITY;
             // Signed distance from the visible silhouette to the rounded rectangle.
             for (int y = 0; y < b.height; y++) {
@@ -157,10 +193,15 @@ public final class PlatformTraversalTest {
                 if (margin == b.width) continue;
                 int x = dir > 0 ? b.x + b.width - margin : b.x + margin;
                 int dx = Math.max(0, radius + (edge - x) * dir);
-                int dy = Math.max(0, platform.y + radius - (b.y + y + 1));
+                int dy = Math.max(0, dock.y + radius - (b.y + y + 1));
                 distance = Math.min(distance, Math.hypot(dx, dy) - radius);
             }
-            require(distance >= -1.6 && distance <= 0.6, "Dock contact distance " + distance);
+            if (p.x == edge) {
+                // Nearest logical point can differ by half a point on each axis.
+                require(Math.abs(distance) <= Math.sqrt(0.5), "Dock contact distance " + distance);
+            } else {
+                require(distance >= -1, "last stride overlapped Dock by " + -distance);
+            }
         }
         throw new AssertionError("stalled on Dock");
     }

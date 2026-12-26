@@ -198,29 +198,53 @@ public class MascotEnvironment {
         return Math.min(platform.getWidth() / 2, platform.getHeight() / 3);
     }
 
+    // Distance the leading canvas edge can extend past the wall at a given height.
+    private static int platformInset(MascotImage pose, boolean right, int radius, int topRow) {
+        int inset = pose.getSize().width;
+        for (int row = Math.max(0, topRow); row < pose.getSize().height; row++) {
+            int gap = pose.sideInset(row, right);
+            if (gap >= inset) continue;
+            int dy = Math.max(0, radius - (row - topRow + 1));
+            int corner = radius - (int) Math.round(Math.sqrt(radius * radius - dy * dy));
+            inset = Math.min(inset, gap + corner);
+        }
+        return inset;
+    }
+
+    public static int platformReach(MascotImage pose, Area platform, boolean right) {
+        int center = right ? pose.getSize().width - pose.getCenter().x : pose.getCenter().x;
+        int inset = platformInset(pose, right, platformRadius(platform), pose.getCenter().y - platform.getHeight());
+        return Math.max(1, center - inset);
+    }
+
     private void alignPlatformPose(Rectangle bounds, Area platform, boolean right) {
         var pose = mascot.getImage();
         int radius = platformRadius(platform);
+        int bottom = bounds.height - pose.getPadding().bottom();
+        int height = platform.getHeight();
         int remaining = mascot.getAnchor().y - platform.getTop();
-        int center = right ? bounds.width - pose.getCenter().x : pose.getCenter().x;
+        // Track x - y from first grip to the last visible row clearing the lip.
+        // Measuring both axes avoids a large horizontal step at the top tangent.
+        int start = platformInset(pose, right, radius, bottom - height) - height;
+        int end = pose.sideInset(bottom - 1, right) + radius;
+        int travel = end - (int) Math.round((end - start) * (double) remaining / height);
 
-        // Ease the leading foot onto the lip. A tail extending below it isn't a foothold.
-        int foot = bounds.height - 1;
-        while (foot > bounds.height / 2 && pose.sideInset(foot, right) >= center) foot--;
-        int lift = bounds.height - foot - 1;
-        int depth = remaining * remaining / (remaining + lift);
-        bounds.y = Math.min(platform.getBottom() - bounds.height, platform.getTop() + depth - foot - 1);
-
-        // Find the first opaque point that touches the straight wall or its quarter circle.
-        int reach = Integer.MIN_VALUE;
-        for (int row = Math.max(0, platform.getTop() - bounds.y - 1); row < bounds.height; row++) {
+        // Slide the silhouette diagonally towards the Dock until its first contact.
+        // Each leading pixel meets the wall, the top, or the quarter circle between.
+        double depth = height;
+        for (int row = bottom - 1; row >= Math.max(0, bottom - height); row--) {
             int inset = pose.sideInset(row, right);
             if (inset == bounds.width) continue;
-            int dy = Math.max(0, radius - (bounds.y + row + 1 - platform.getTop()));
-            int corner = radius - (int) Math.round(Math.sqrt(radius * radius - dy * dy));
-            reach = Math.max(reach, center - inset - corner);
+            int rise = bottom - 1 - row;
+            int d = travel - inset + rise;
+            double y = d <= -radius ? -d : d >= radius ? 0
+                    : radius - (d + Math.sqrt(2.0 * radius * radius - d * d)) / 2;
+            depth = Math.min(depth, rise + y);
         }
-        if (reach != Integer.MIN_VALUE) bounds.x -= (right ? 1 : -1) * (reach - WINDOW_OVERLAP);
+        int y = (int) Math.round(depth);
+        int x = travel + y;
+        bounds.x = right ? platform.getLeft() + x - bounds.width : platform.getRight() - x;
+        bounds.y = platform.getTop() + y - bottom;
     }
 
     private Rectangle keepOnScreen(Rectangle bounds) {

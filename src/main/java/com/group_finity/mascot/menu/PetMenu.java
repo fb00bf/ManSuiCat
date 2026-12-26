@@ -4,6 +4,7 @@ import com.group_finity.mascot.CharacterDefinition;
 import com.group_finity.mascot.Main;
 import com.group_finity.mascot.Manager;
 import com.group_finity.mascot.Mascot;
+import com.group_finity.mascot.NativeFactory;
 import com.group_finity.mascot.PetAction;
 import com.group_finity.mascot.settings.SettingsWindow;
 import java.awt.*;
@@ -453,7 +454,7 @@ public final class PetMenu extends JDialog {
                 Math.max(area.y, Math.min(y, area.y + area.height - submenu.getHeight())));
         expanded = parent;
         parent.repaint();
-        if (isShowing()) submenu.setVisible(true);
+        if (isShowing()) NativeFactory.getInstance().showMenu(submenu);
     }
 
     private void closeSubmenu() {
@@ -709,7 +710,7 @@ public final class PetMenu extends JDialog {
         int y = Math.min(cursor.y - 8, area.y + area.height - getHeight());
         setLocation(Math.max(area.x, x), Math.max(area.y, y));
         opened = System.nanoTime();
-        setVisible(true);
+        NativeFactory.getInstance().showMenu(this);
         refresh.start();
         pointer.start();
         getContentPane().requestFocusInWindow();

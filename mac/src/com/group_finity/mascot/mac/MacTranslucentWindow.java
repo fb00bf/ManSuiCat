@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JComponent;
 import javax.swing.JWindow;
 import org.mansui.macos.DisplayWorkArea;
+import org.mansui.macos.Geometry;
 
 final class MacTranslucentWindow implements TranslucentWindow {
     record Sprite(BufferedImage pixels, int topPadding) implements NativeImage {}
@@ -62,6 +63,7 @@ final class MacTranslucentWindow implements TranslucentWindow {
     }
 
     MacTranslucentWindow() {
+        window.setFocusableWindowState(false);
         var root = window.getRootPane();
         root.putClientProperty("Window.shadow", Boolean.FALSE);
         // Dragged.tick already positions the pet from screen coordinates.
@@ -133,7 +135,9 @@ final class MacTranslucentWindow implements TranslucentWindow {
         if (disposed) return;
         changed = cropTop != next.crop();
         cropTop = next.crop();
+        boolean showing = next.image() != null && !window.isVisible();
         TranslucentWindow.super.present(next.bounds(), next.image());
+        if (showing && window.isAlwaysOnTop()) Geometry.aboveDock(window, false);
     }
 
     @Override

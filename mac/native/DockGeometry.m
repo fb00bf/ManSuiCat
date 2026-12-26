@@ -2,8 +2,27 @@
 #import <ApplicationServices/ApplicationServices.h>
 #include <jni.h>
 #include <unistd.h>
+#import "AWTWindow.h"
 
 static NSString *const dockID = @"com.apple.dock";
+
+// AWT's floating level is below the Dock. Set the level once per show,
+// without making the sprite key or repeatedly moving it to the front.
+JNIEXPORT void JNICALL Java_org_mansui_macos_Geometry_setOverlayLevel(
+        JNIEnv *env, jclass type, jobject source, jboolean menu) {
+    (void)type;
+    NSWindow *window = awtWindow(env, source);
+    if (!window) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!window.contentView) return;
+        NSWindowCollectionBehavior behavior = window.collectionBehavior;
+        behavior &= ~(NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenPrimary |
+                      NSWindowCollectionBehaviorFullScreenNone);
+        window.collectionBehavior = behavior | NSWindowCollectionBehaviorCanJoinAllSpaces |
+                                    NSWindowCollectionBehaviorFullScreenAuxiliary;
+        window.level = CGWindowLevelForKey(kCGOverlayWindowLevelKey) + (menu ? 1 : 0);
+    });
+}
 
 // WindowServer orders these front to back, even when a menu or an accessory
 // app temporarily owns keyboard focus. Read geometry only, in AWT screen points.

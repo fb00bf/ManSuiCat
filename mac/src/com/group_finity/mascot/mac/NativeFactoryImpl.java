@@ -8,6 +8,7 @@ import com.group_finity.mascot.image.TranslucentWindow;
 import com.group_finity.mascot.mac.MacEnvironment;
 import com.group_finity.mascot.mac.MacTranslucentWindow;
 import java.awt.image.BufferedImage;
+import org.mansui.macos.Geometry;
 
 public class NativeFactoryImpl
 extends NativeFactory {
@@ -36,5 +37,11 @@ extends NativeFactory {
     @Override
     public TranslucentWindow newTransparentWindow() {
         return new MacTranslucentWindow();
+    }
+
+    @Override
+    public void showMenu(java.awt.Window menu) {
+        super.showMenu(menu);
+        Geometry.aboveDock(menu, true);
     }
 }

@@ -6,6 +6,7 @@ import com.group_finity.mascot.config.Configuration;
 import com.group_finity.mascot.environment.Area;
 import com.group_finity.mascot.environment.MascotEnvironment;
 import com.group_finity.mascot.exception.*;
+import com.group_finity.mascot.image.MascotImage;
 import java.awt.Point;
 import java.util.Map;
 
@@ -43,9 +44,15 @@ final class PlatformMotion {
         var platforms = mascot.getEnvironment().getPlatforms();
         if (platforms.isEmpty()) return false;
         Point to = mascot.getAnchor();
-        // Enter the climb within reach. The current pose's contour sets the exact grip.
-        int reach = Math.max(1, mascot.getBounds().width / 8);
         for (Area p : platforms) {
+            int reach = 1;
+            var pose = mascot.getImage();
+            if (pose != null && from.y == p.getBottom() && to.y == from.y && from.x != to.x) {
+                int gap = to.x > from.x ? p.getLeft() - to.x : to.x - p.getRight();
+                if (Math.abs(gap) <= pose.getSize().width) {
+                    reach = MascotEnvironment.platformReach(pose, p, to.x > from.x);
+                }
+            }
             Contact hit = contact(p, from, to, reach);
             if (hit == Contact.NONE) continue;
             try {
@@ -55,8 +62,9 @@ final class PlatformMotion {
                         int edge = direction > 0 ? p.getLeft() : p.getRight();
                         var climb = new Climb(config, p, edge, direction);
                         mascot.setLookRight(direction > 0);
-                        // Keep this last stride outside. Its pose may reach much farther than a hand.
-                        if ((to.x - edge) * direction >= 0) mascot.setAnchor(new Point(edge - direction, to.y));
+                        // Stop the last stride at its visible contour without backing up.
+                        int gap = Math.min(reach, (edge - from.x) * direction);
+                        mascot.setAnchor(new Point(edge - direction * gap, to.y));
                         mascot.setBehavior(new UserBehavior("PlatformClimb", climb, config, true));
                     }
                     case DROP_LEFT, DROP_RIGHT -> {
@@ -115,8 +123,16 @@ final class PlatformMotion {
         public boolean hasNext() throws VariableException {
             if (!onTop) return true;
             int target = Math.min(platform.getWidth() / 2,
-                    MascotEnvironment.platformRadius(platform) + mascot.getEnvironment().bodyHeight() / 2);
+                    MascotEnvironment.platformRadius(platform) + visibleWidth(mascot.getImage()) / 2);
             return (mascot.getAnchor().x - edge) * direction < target && walk.hasNext();
+        }
+
+        private static int visibleWidth(MascotImage pose) {
+            return pose.getSize().width - pose.getPadding().left() - pose.getPadding().right();
+        }
+
+        private int centerInset(MascotImage pose) {
+            return (direction > 0 ? pose.getPadding().right() : pose.getPadding().left()) + visibleWidth(pose) / 2;
         }
 
         public void next() throws LostGroundException, VariableException {
@@ -130,10 +146,18 @@ final class PlatformMotion {
                 mascot.setAnchor(new Point(edge, mascot.getAnchor().y));
             } else {
                 onTop = true;
-                mascot.setAnchor(new Point(edge + direction * MascotEnvironment.platformRadius(platform),
-                        platform.getTop()));
+                // Keep the visible center steady as the climbing pose changes into a walking pose.
+                var pose = mascot.getImage();
+                int bottom = pose.getSize().height - pose.getPadding().bottom() - 1;
+                int radius = MascotEnvironment.platformRadius(platform);
+                int center = radius + pose.sideInset(bottom, direction > 0) - centerInset(pose);
+                mascot.setAnchor(new Point(edge + direction * radius, platform.getTop()));
                 walk.init(mascot);
                 if (walk.hasNext()) walk.next();
+                var step = mascot.getImage();
+                int anchor = direction > 0 ? step.getSize().width - step.getCenter().x : step.getCenter().x;
+                int landing = Math.min(platform.getWidth() / 2, Math.max(radius, center + centerInset(step) - anchor));
+                mascot.setAnchor(new Point(edge + direction * landing, platform.getTop()));
             }
         }
     }

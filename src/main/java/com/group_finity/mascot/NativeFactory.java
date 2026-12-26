@@ -46,6 +46,11 @@ public abstract class NativeFactory {
 
     public abstract TranslucentWindow newTransparentWindow();
 
+    /** Platform adapters can place the menu above the desktop sprites. */
+    public void showMenu(java.awt.Window menu) {
+        menu.setVisible(true);
+    }
+
     static {
         NativeFactory.resetInstance();
     }

@@ -23,6 +23,21 @@ public final class Geometry {
 
     static native int dockSpan(int x, int y, int width, int height, int inset, int[] span);
 
+    private static native void setOverlayLevel(java.awt.Window window, boolean menu);
+
+    private static boolean overlayAvailable = AVAILABLE;
+
+    /** Called on the AWT event thread once the peer has been shown. */
+    public static void aboveDock(java.awt.Window window, boolean menu) {
+        if (!overlayAvailable) return;
+        try {
+            setOverlayLevel(window, menu);
+        } catch (LinkageError unavailable) {
+            overlayAvailable = false;
+            Logger.getLogger(Geometry.class.getName()).warning("Using AWT window level: " + unavailable);
+        }
+    }
+
     /** Returns 1 for a valid frame, 0 when absent, -1 when reusing an idle sample. */
     public static native int frontWindow(int[] frame, boolean required);
 
