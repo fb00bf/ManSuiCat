@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" alt="Windows EXE"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" alt="Windows ZIP"></a>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-macos-arm64.dmg"><img src="docs/images/download/macos.svg" alt="macOS DMG"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-setup.exe"><img src="docs/images/download/setup.svg" alt="Windows EXE"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-portable.zip"><img src="docs/images/download/portable.svg" alt="Windows ZIP"></a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-macos-arm64.dmg"><img src="docs/images/download/macos.svg" alt="macOS DMG"></a>
   <br>
-  <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.3.1"><strong>v1.3.1</strong></a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-setup.exe">Windows 安装版</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-portable.zip">免安装版</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-macos-arm64.dmg">Mac 版</a>
+  <a href="https://github.com/fb00bf/ManSuiCat/releases/tag/v1.4.0"><strong>v1.4.0</strong></a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-setup.exe">Windows 安装版</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-portable.zip">免安装版</a> · <a href="https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-macos-arm64.dmg">Mac 版</a>
 </p>
 
 ## 桌面互动
@@ -81,10 +81,10 @@ ManSuiCat 支持 Windows 和 macOS。所有版本都自带 Java 17 和全部角�
 
 ### Windows（x64）
 
-- **[下载安装版 EXE](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-setup.exe)**。双击安装包，选择安装位置。安装完成后，从开始菜单打开 ManSuiCat。
-- **[下载免安装版 ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-windows-x64-portable.zip)**。右键压缩包，选择「全部解压缩」，打开解压后的文件夹，双击 `ManSuiCat.exe`。
+- **[下载安装版 EXE](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-setup.exe)**。双击安装包，选择安装位置。安装完成后，从开始菜单打开 ManSuiCat。
+- **[下载免安装版 ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-portable.zip)**。右键压缩包，选择「全部解压缩」，打开解压后的文件夹，双击 `ManSuiCat.exe`。
 
-如果系统提示发布者未知，请先核对下载来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/SHA256SUMS.txt)。
+如果系统提示发布者未知，请先核对下载来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/SHA256SUMS.txt)。
 
 ### macOS（Apple 芯片，macOS 11 及以上）
 
@@ -100,11 +100,11 @@ open -a ManSuiCat
 
 #### DMG 安装
 
-[下载 Mac 版 DMG](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/ManSuiCat-1.3.1-macos-arm64.dmg)，双击打开，把左侧的 **ManSuiCat** 拖到右侧的 **应用程序**。复制完成后推出磁盘映像，再从「应用程序」里打开 ManSuiCat。
+[下载 Mac 版 DMG](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-macos-arm64.dmg)，双击打开，把左侧的 **ManSuiCat** 拖到右侧的 **应用程序**。复制完成后推出磁盘映像，再从「应用程序」里打开 ManSuiCat。
 
 **还在用 v1.2.0 或更早的 Mac 版？** 旧版的应用内更新无法识别 DMG。这次请先退出旧版，再将新版拖到「应用程序」，选择「替换」。通过 Homebrew 安装的用户可以直接使用下方的升级命令。
 
-如果首次打开时提示无法验证开发者，请先核对来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.3.1/SHA256SUMS.txt)。确认可信后，按 [Apple 的说明](https://support.apple.com/zh-cn/102445)在「系统设置 → 隐私与安全性」中选择「仍要打开」。如果系统提示文件损坏或含有恶意软件，请停止安装。
+如果首次打开时提示无法验证开发者，请先核对来源和 [SHA-256 校验值](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/SHA256SUMS.txt)。确认可信后，按 [Apple 的说明](https://support.apple.com/zh-cn/102445)在「系统设置 → 隐私与安全性」中选择「仍要打开」。如果系统提示文件损坏或含有恶意软件，请停止安装。
 
 ## 更新与卸载
 
