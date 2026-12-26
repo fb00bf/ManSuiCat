@@ -17,6 +17,7 @@ class MacEnvironment extends Environment {
     private final int[] frame = new int[6]; // PID, window number, x, y, width, height
     private final Rectangle bounds = new Rectangle();
     private final HashSet<Integer> touchedProcesses = new HashSet<>();
+    private volatile int visiblePid;
     private int currentPID, windowNumber, skip;
     private Area activeIE = new Area();
 
@@ -42,6 +43,8 @@ class MacEnvironment extends Environment {
         return Geometry.AVAILABLE ? Geometry.frontWindow(result, required) : 0;
     }
 
+    int visiblePid() { return visiblePid; }
+
     private void updateFrontmostWindow() {
         int status = sampleWindow(frame, skip == 0);
         if (status < 0) {
@@ -50,6 +53,8 @@ class MacEnvironment extends Environment {
             if (activeIE.isVisible()) activeIE.set(bounds);
             return;
         }
+        // Full screen windows can acknowledge a task even though pets cannot climb them.
+        visiblePid = status == 0 ? 0 : frame[0];
         skip = IDLE_INTERVAL - 1;
         if (status != 0) bounds.setBounds(frame[2], frame[3], frame[4], frame[5]);
         if (status == 0 || !usableWindow()) {

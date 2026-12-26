@@ -30,6 +30,8 @@ mkdir -p "$contents/MacOS" "$resources/java/deps" "$resources/pack" "$resources/
 while read -r expected filename; do
     case "$filename" in
         nashorn-core-*) group=org/openjdk/nashorn; version=15.6 ;;
+        jackson-core-*) group=com/fasterxml/jackson/core; version=2.21.3 ;;
+        aircompressor-*) group=io/airlift; version=0.27 ;;
         asm-*) group=org/ow2/asm; version=7.3.1 ;;
         *) echo "未知依赖 $filename" >&2; exit 1 ;;
     esac

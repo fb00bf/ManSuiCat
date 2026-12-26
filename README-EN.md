@@ -55,6 +55,18 @@ Opacity increases from left to right. The top row shows **Normal** (100% by defa
 
 <img src="docs/images/macos/opacity-lin.jpg" width="100%" alt="Lin Pianpian in the moonlight in Normal and Liquid Glass modes at 10%, 25%, 40%, 60%, 80% and 100% opacity.">
 
+## AI link (1.4.0, unreleased)
+
+Available in the GitHub source only. Right-click a pet and turn on **AI link**. Click the label or arrow to choose **Codex** (default) or **DeepSeek Harness**. Each pet follows one client. Restarting ManSuiCat resets the link settings to their defaults, with AI link off. Every new pet starts with these defaults, including copies created by **Split**.
+
+All three indicators are enabled by default. You can switch each one off. No icon appears when the client is idle or its current state is hidden.
+
+- **Working** · Three dots bounce in turn.
+- **Question** · A question mark tilts every 2 seconds when the client records an explicit request for input. Switching to the app leaves the question visible.
+- **Unread** · An envelope moves every 2.4 seconds for tasks completed since monitoring began. A result counts as read when the client’s desktop window is in front at completion or comes to the front later. Focusing a terminal won’t mark it as read.
+
+While any pet has AI link on, ManSuiCat reads both clients’ local session records for fields such as event types and timestamps. Monitoring stops when all links are off. AI link does not collect or store message text, require API keys or send network requests.
+
 ## Install
 
 ManSuiCat runs on Windows and macOS. All downloads include both characters and Java 17.

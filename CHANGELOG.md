@@ -2,6 +2,11 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README-EN.md)
 
+## 1.4.0 (unreleased, GitHub source only)
+
+- Added **AI link**, off by default. Each pet can follow Codex or DeepSeek Harness and independently show or hide work, question and unread indicators.
+- The question mark tilts every 2 seconds while the client awaits input. The unread envelope moves every 2.4 seconds and clears automatically when the client’s desktop window comes to the front.
+
 ## 1.3.1
 
 - Lin Pianpian now looks closer in size to Man Sui when they stand, walk or sit side by side.

@@ -6,6 +6,8 @@ import com.group_finity.mascot.Manager;
 import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.NativeFactory;
 import com.group_finity.mascot.PetAction;
+import com.group_finity.mascot.ai.AiClient;
+import com.group_finity.mascot.ai.AiState;
 import com.group_finity.mascot.settings.SettingsWindow;
 import java.awt.*;
 import java.awt.event.*;
@@ -20,11 +22,15 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 /** Focusable context menu for the otherwise non-focusable transparent pet. */
 public final class PetMenu extends JDialog {
-    private enum Palette {
+    enum Palette {
         WHEAT(false), CELADON(true);
 
         final Color start, end, border, ink, accent, disabled, hover, pressed, thumb;
         final Color field, fieldBorder, fieldDivider, selection, arrowHover, arrowDisabled;
+
+        static Palette forTheme(String theme) {
+            return "celadon".equals(theme) ? CELADON : WHEAT;
+        }
 
         Palette(boolean celadon) {
             start = new Color(celadon ? 0xECF4DF : 0xFFF9E6);
@@ -72,6 +78,8 @@ public final class PetMenu extends JDialog {
     private final JButton split = new JButton(text("split"));
     private final JButton actions = new JButton(text("actions"));
     private final JButton appearance = new JButton(text("appearance"));
+    private final JButton ai = new JButton(text("ai"));
+    private final JCheckBox aiEnabled = new JCheckBox("");
     private final JButton scale = new JButton(text("scale"));
     private final JToggleButton follow = new JToggleButton(text("follow"));
     private final JTextField input = new JTextField(2);
@@ -111,7 +119,7 @@ public final class PetMenu extends JDialog {
         super((Window) null, Main.NAME, ModalityType.MODELESS, config);
         this.pet = pet;
         character = pet == null ? null : Main.getInstance().getCharacters().byImageSet(pet.getImageSet());
-        palette = character != null && "celadon".equals(character.menuTheme()) ? Palette.CELADON : Palette.WHEAT;
+        palette = Palette.forTheme(character == null ? null : character.menuTheme());
         this.manager = manager;
         setType(Type.UTILITY);
         setUndecorated(true);
@@ -137,6 +145,7 @@ public final class PetMenu extends JDialog {
         menuWidth = Math.max(204, Math.max(fm.stringWidth(text("scale")) + 96,
                 fm.stringWidth(text("limit")) + fm.stringWidth(text("unit")) + 106));
         menuWidth = Math.max(menuWidth, fm.stringWidth(text("language")) + fm.stringWidth(MenuText.name(tag)) + 62);
+        if (pet != null) menuWidth = Math.max(menuWidth, fm.stringWidth(ai.getText()) + 92);
         for (var item : new AbstractButton[]{add, split, remove, actions, appearance, follow, language, settings, quit}) {
             menuWidth = Math.max(menuWidth, fm.stringWidth(item.getText()) + 52);
         }
@@ -175,6 +184,7 @@ public final class PetMenu extends JDialog {
             appearance.addActionListener(e -> toggleSubmenu(appearance));
             body.add(row(appearance));
             body.add(row(follow));
+            body.add(aiRow());
         }
         body.add(row(scale));
         body.add(limitRow());
@@ -231,7 +241,7 @@ public final class PetMenu extends JDialog {
                     g.setColor(model.isPressed() ? palette.pressed : palette.hover);
                     g.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 12, 12);
                 }
-                if (item == add || item == actions || item == appearance || item == scale || item == language) {
+                if (item == add || item == actions || item == appearance || item == ai || item == scale || item == language) {
                     int x = c.getWidth() - 19, y = c.getHeight() / 2;
                     g.setColor(item.isEnabled() ? palette.ink : palette.disabled);
                     g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -241,6 +251,14 @@ public final class PetMenu extends JDialog {
                         String value = item == scale ? manager.getScalePercent() + "%" : MenuText.name(tag);
                         g.drawString(value, x - 14 - fm.stringWidth(value), (c.getHeight() - fm.getHeight()) / 2 + fm.getAscent());
                     }
+                } else if (item instanceof JCheckBox) {
+                    int x = c.getWidth() - 38, y = c.getHeight() / 2 - 8;
+                    g.setColor(model.isSelected() ? palette.accent : palette.field);
+                    g.fillRoundRect(x, y, 28, 16, 16, 16);
+                    g.setColor(model.isSelected() ? palette.accent : palette.fieldBorder);
+                    g.drawRoundRect(x, y, 28, 16, 16, 16);
+                    g.setColor(model.isSelected() ? Color.WHITE : palette.disabled);
+                    g.fillOval(x + (model.isSelected() ? 14 : 2), y + 2, 12, 12);
                 } else if (model.isSelected()) {
                     int x = c.getWidth() - 25, y = c.getHeight() / 2;
                     g.setColor(palette.accent);
@@ -260,13 +278,11 @@ public final class PetMenu extends JDialog {
                 g.dispose();
             }
         });
-        if (item instanceof JButton button) {
-            // Aqua pulses the dialog's default button every 50 ms. These are
-            // menu items, so let Enter activate only the focused row instead.
-            button.setDefaultCapable(false);
-            button.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "pressed");
-            button.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, true), "released");
-        }
+        // Aqua pulses the dialog's default button every 50 ms. These are
+        // menu items, so let Enter activate only the focused row instead.
+        if (item instanceof JButton button) button.setDefaultCapable(false);
+        item.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "pressed");
+        item.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, true), "released");
         item.setRolloverEnabled(true);
         item.setOpaque(false);
         item.setContentAreaFilled(false);
@@ -277,6 +293,51 @@ public final class PetMenu extends JDialog {
         item.setMaximumSize(item.getPreferredSize());
         item.setAlignmentX(Component.CENTER_ALIGNMENT);
         return item;
+    }
+
+    // Keep the switch independent of the label and chevron. The submenu can
+    // be configured without turning on monitoring for this pet.
+    private JButton aiRow() {
+        row(ai);
+        ai.setLayout(new BorderLayout());
+        ai.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 27));
+        ai.addActionListener(e -> toggleSubmenu(ai));
+        row(aiEnabled);
+        aiEnabled.setPreferredSize(new Dimension(48, ROW_HEIGHT));
+        aiEnabled.getAccessibleContext().setAccessibleName(ai.getText());
+        aiEnabled.addActionListener(e -> {
+            if (!closing && attached()) pet.ai().setEnabled(aiEnabled.isSelected());
+        });
+        ai.add(aiEnabled, BorderLayout.EAST);
+        return ai;
+    }
+
+    private void aiOptions(JPanel rows) {
+        var clients = new ButtonGroup();
+        for (var client : AiClient.values()) {
+            var choice = new JRadioButton(switch (client) {
+                case CODEX -> "Codex";
+                case DEEPSEEK -> "DeepSeek Harness";
+            });
+            clients.add(choice);
+            choice.setSelected(pet.ai().client() == client);
+            choice.addActionListener(e -> {
+                if (!closing && expanded == ai && attached()) pet.ai().setClient(client);
+            });
+            rows.add(row(choice));
+        }
+        rows.add(divider());
+        rows.add(stateOption("aiWorking", AiState.WORKING));
+        rows.add(stateOption("aiAsking", AiState.ASKING));
+        rows.add(stateOption("aiUnread", AiState.UNREAD));
+    }
+
+    private AbstractButton stateOption(String key, AiState state) {
+        var choice = new JCheckBox(text(key), pet.ai().shows(state));
+        choice.addActionListener(e -> {
+            if (!closing && expanded == ai && attached()) pet.ai().setShown(state, choice.isSelected());
+        });
+        return row(choice);
     }
 
     private final class OpacityChoice extends JButton {
@@ -361,6 +422,8 @@ public final class PetMenu extends JDialog {
         } else if (parent == appearance) {
             rows.add(row(new OpacityChoice(false)));
             if (pet.supportsGlass()) rows.add(row(new OpacityChoice(true)));
+        } else if (parent == ai) {
+            aiOptions(rows);
         } else if (parent == scale) {
             for (int percent : Manager.SCALE_PERCENTAGES) {
                 JButton choice = new JButton(percent + "%");
@@ -388,13 +451,14 @@ public final class PetMenu extends JDialog {
         }
         int width = parent == scale ? 92 : 146;
         for (var child : rows.getComponents()) {
-            var button = (JButton) child;
+            if (!(child instanceof AbstractButton button)) continue;
             var fm = button.getFontMetrics(button.getFont());
             int valueWidth = parent == appearance ? fm.stringWidth("100%") + 14 : 0;
+            if (button instanceof JCheckBox) valueWidth = 8;
             width = Math.max(width, fm.stringWidth(button.getText()) + 52 + valueWidth);
         }
         for (var child : rows.getComponents()) {
-            child.setPreferredSize(new Dimension(width, ROW_HEIGHT));
+            child.setPreferredSize(new Dimension(width, child.getPreferredSize().height));
             child.setMaximumSize(child.getPreferredSize());
         }
         Rectangle area = workArea();
@@ -605,6 +669,7 @@ public final class PetMenu extends JDialog {
         if (pet == null) return;
         split.setEnabled(manager.canSplit(pet));
         follow.setSelected(pet.isFollowingMouse());
+        aiEnabled.setSelected(pet.ai().enabled());
         if (!choices.isEmpty()) {
             var available = manager.availableActions(pet);
             choices.forEach((action, choice) -> choice.setEnabled(available.contains(action)));

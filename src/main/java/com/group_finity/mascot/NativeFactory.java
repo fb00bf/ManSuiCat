@@ -1,7 +1,8 @@
 /* Shimeji-ee Group, adapted from Neurolings.jar with CFR 0.152. See src/SHIMEJI-LICENSE.txt. */
 package com.group_finity.mascot;
 
-import com.group_finity.mascot.Main;
+import com.group_finity.mascot.ai.AiClient;
+import javax.swing.JWindow;
 import com.group_finity.mascot.environment.Environment;
 import com.group_finity.mascot.environment.MascotEnvironment;
 import com.group_finity.mascot.image.NativeImage;
@@ -45,6 +46,14 @@ public abstract class NativeFactory {
     }
 
     public abstract TranslucentWindow newTransparentWindow();
+
+    /** Unknown, hidden and minimized windows do not acknowledge an unread task. */
+    public AiClient foregroundClient() { return null; }
+
+    /** Return a non-focusable, click-through window, or null when unsupported. */
+    public JWindow newIndicatorWindow() { return null; }
+
+    public boolean showIndicator(JWindow window) { return false; }
 
     /** Platform adapters can place the menu above the desktop sprites. */
     public void showMenu(java.awt.Window menu) {

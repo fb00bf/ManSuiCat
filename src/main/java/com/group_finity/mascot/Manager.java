@@ -2,6 +2,7 @@
 package com.group_finity.mascot;
 
 import com.group_finity.mascot.action.Breed;
+import com.group_finity.mascot.ai.AiMonitor;
 import com.group_finity.mascot.action.Sequence;
 import com.group_finity.mascot.behavior.UserBehavior;
 import com.group_finity.mascot.config.Configuration;
@@ -26,6 +27,7 @@ public class Manager {
     private static final String LIMIT = "MascotLimit";
     private volatile boolean exitOnLastRemoved = true;
     private Thread thread;
+    private final AiMonitor ai = new AiMonitor();
 
     public void setExitOnLastRemoved(boolean exitOnLastRemoved) {
         this.exitOnLastRemoved = exitOnLastRemoved;
@@ -54,6 +56,8 @@ public class Manager {
                 }
             } catch (InterruptedException stopped) {
                 Thread.currentThread().interrupt();
+            } finally {
+                ai.close();
             }
         }, "ManSuiCat-motion");
         thread.start();
@@ -76,7 +80,14 @@ public class Manager {
             // A birth counts immediately but first animates on the next tick.
             List<Mascot> frame = List.copyOf(mascots);
             for (Mascot mascot : frame) mascot.tick();
-            for (Mascot mascot : frame) mascot.apply();
+            boolean linked = false;
+            for (Mascot mascot : frame) {
+                mascot.apply();
+                linked |= mascot.ai().enabled();
+            }
+            ai.setActive(linked);
+            List<java.awt.Rectangle> occupied = linked ? new ArrayList<>() : List.of();
+            for (Mascot mascot : frame) mascot.updateSignal(ai, occupied);
         }
         if (this.isExitOnLastRemoved() && getCount() == 0) {
             Main.getInstance().exit();

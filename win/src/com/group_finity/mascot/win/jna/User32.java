@@ -12,6 +12,8 @@ public interface User32 extends StdCallLibrary {
     int GW_HWNDFIRST = 0;
     int GW_HWNDNEXT = 2;
     int WS_EX_TOPMOST = 0x0008;
+    int WS_EX_TRANSPARENT = 0x0020;
+    int WS_EX_LAYERED = 0x80000;
     int WS_EX_TOOLWINDOW = 0x80;
     int WS_EX_NOACTIVATE = 0x08000000;
     int SWP_NOSIZE = 0x0001;
@@ -27,6 +29,7 @@ public interface User32 extends StdCallLibrary {
     Pointer GetShellWindow();
     short GetAsyncKeyState(int key);
     int GetWindowThreadProcessId(Pointer window, IntByReference processId);
+    int SetWindowLongW(Pointer window, int index, int value);
     int GetWindowLongW(Pointer window, int index);
     boolean IsWindowVisible(Pointer window);
     boolean IsIconic(Pointer window);

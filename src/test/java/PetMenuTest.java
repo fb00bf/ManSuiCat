@@ -1,5 +1,7 @@
 package com.group_finity.mascot;
 
+import com.group_finity.mascot.ai.AiClient;
+import com.group_finity.mascot.ai.AiState;
 import com.group_finity.mascot.environment.LayoutFixture;
 import com.group_finity.mascot.menu.MenuText;
 import com.group_finity.mascot.menu.PetMenu;
@@ -170,7 +172,7 @@ public final class PetMenuTest {
                 .map(JWindow.class::cast).findFirst().orElseThrow();
         PetMenu menu = open(source, pet, manager, false);
         check(menu.isFocusableWindow(), "Number entry cannot receive focus");
-        checkRows(menu, "添加", "分化", "删除", "动作", "外观", "跟随鼠标", "全局缩放", "limit", "divider", "语言", "设置", "退出");
+        checkRows(menu, "添加", "分化", "删除", "动作", "外观", "跟随鼠标", "AI 联动", "全局缩放", "limit", "divider", "语言", "设置", "退出");
         check(button(menu, "退出").isEnabled(), "Quit unavailable while paused");
         check(button(menu, "更多…") == null && button(menu, "应用") == null, "Legacy menu actions");
         check(find(menu, c -> c instanceof JLabel l && (l.getText().contains("当前")
@@ -409,13 +411,7 @@ public final class PetMenuTest {
             check(pet.isGlass() && pet.opacity(true) == 70, "Select glass by click");
         }
         check(menu.isDisplayable() && options.isDisplayable(), "Opacity closed the menu");
-        for (boolean released : new boolean[]{false, true}) {
-            var key = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, released);
-            var binding = trigger.getInputMap().get(key);
-            var action = trigger.getActionMap().get(binding);
-            check(action != null, "Missing focused Enter action");
-            action.actionPerformed(new ActionEvent(trigger, ActionEvent.ACTION_PERFORMED, "Enter"));
-        }
+        pressEnter(trigger);
         check(menu.isDisplayable() && !options.isDisplayable(), "Enter did not collapse appearance");
         menu.dispose();
         menu = new PetMenu(source, pet, manager);
@@ -431,6 +427,74 @@ public final class PetMenuTest {
         pet.dispose();
         other.dispose();
         source.dispose();
+    }
+
+    private static void pressEnter(AbstractButton trigger) {
+        for (boolean released : new boolean[]{false, true}) {
+            var key = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, released);
+            var binding = trigger.getInputMap().get(key);
+            var action = trigger.getActionMap().get(binding);
+            check(action != null, "Missing focused Enter action");
+            action.actionPerformed(new ActionEvent(trigger, ActionEvent.ACTION_PERFORMED, "Enter"));
+        }
+    }
+
+    private static JToggleButton toggle(Container parent, String text) {
+        return (JToggleButton) find(parent, c -> c instanceof JToggleButton b && text.equals(b.getText()));
+    }
+
+    private static void checkAi() {
+        var manager = new Population();
+        var pet = new Mascot("Neuron");
+        var other = new Mascot("Neuron");
+        pet.setManager(manager);
+        other.setManager(manager);
+        var source = new JWindow();
+        var menu = new PetMenu(source, pet, manager);
+        if (Boolean.getBoolean("mansui.test.live")) menu.open(new Point(100, 120));
+        var trigger = button(menu, "AI 联动");
+        var master = toggle(trigger, "");
+        var options = submenu(menu, "AI 联动");
+        var codex = toggle(options, "Codex");
+        var deepSeek = toggle(options, "DeepSeek Harness");
+        check(!master.isSelected() && !pet.ai().enabled() && codex.isSelected() && !deepSeek.isSelected(),
+                "AI defaults");
+        deepSeek.doClick(0);
+        deepSeek.doClick(0);
+        check(!codex.isSelected() && deepSeek.isSelected() && pet.ai().client() == AiClient.DEEPSEEK
+                && !pet.ai().enabled(), "Client selection changed activation or lost exclusivity");
+        pressEnter(master);
+        check(master.isSelected() && pet.ai().enabled() && options.isDisplayable(), "Master switch closed options");
+        capture(menu.getContentPane(), "MANSUI_AI_MENU_CAPTURE");
+        capture(options.getContentPane(), "MANSUI_AI_CAPTURE");
+        String[] labels = {"显示工作中状态", "显示询问状态", "显示未读状态"};
+        AiState[] states = {AiState.WORKING, AiState.ASKING, AiState.UNREAD};
+        for (int i = 0; i < states.length; i++) {
+            var item = toggle(options, labels[i]);
+            check(item.isSelected(), "AI state not selected by default");
+            item.doClick(0);
+            for (var state : states) {
+                check(pet.ai().visible(state) == (state == states[i] ? AiState.IDLE : state),
+                        "AI state toggles are coupled");
+            }
+            item.doClick(0);
+        }
+        toggle(options, labels[1]).doClick(0);
+        check(!other.ai().enabled() && other.ai().client() == AiClient.CODEX && other.ai().shows(AiState.ASKING),
+                "Shared AI settings between two pets of the same character");
+        master.doClick(0);
+        menu.dispose();
+        menu = new PetMenu(source, pet, manager);
+        options = submenu(menu, "AI 联动");
+        check(!toggle(button(menu, "AI 联动"), "").isSelected() && toggle(options, "DeepSeek Harness").isSelected()
+                && !toggle(options, labels[1]).isSelected(), "AI preferences lost on disable or reopen");
+        toggle(options, "Codex").doClick(0);
+        check(toggle(options, "Codex").isSelected() && !toggle(options, "DeepSeek Harness").isSelected()
+                && pet.ai().client() == AiClient.CODEX, "Codex did not replace DeepSeek");
+        menu.dispose();
+        source.dispose();
+        pet.dispose();
+        other.dispose();
     }
 
     private static void checkLanguages() {
@@ -481,13 +545,25 @@ public final class PetMenuTest {
             menu = new PetMenu(source, pet, manager);
             checkRows(menu, MenuText.get(tag, "add"), MenuText.get(tag, "split"), MenuText.get(tag, "remove"),
                     MenuText.get(tag, "actions"), MenuText.get(tag, "appearance"), MenuText.get(tag, "follow"),
-                    MenuText.get(tag, "scale"), "limit", "divider",
+                    MenuText.get(tag, "ai"), MenuText.get(tag, "scale"), "limit", "divider",
                     MenuText.get(tag, "language"), MenuText.get(tag, "settings"), MenuText.get(tag, "quit"));
             var caption = (JLabel) find(menu, c -> c instanceof JLabel l && l.getLabelFor() != null);
             check(caption != null && MenuText.get(tag, "limit").equals(caption.getText())
                     && caption.getWidth() >= caption.getPreferredSize().width, "Clipped or wrong limit " + tag);
             check(arrow(menu, MenuText.get(tag, "increase")) != null
                     && arrow(menu, MenuText.get(tag, "decrease")) != null, "Limit arrows " + tag);
+            var link = button(menu, MenuText.get(tag, "ai"));
+            var master = toggle(link, "");
+            check(master.getWidth() > 0 && master.getX() >= link.getFontMetrics(link.getFont()).stringWidth(link.getText()) + 11
+                    && master.getX() + master.getWidth() <= link.getWidth() - 23, "Clipped AI control " + tag);
+            var ai = submenu(menu, link.getText());
+            for (String key : new String[]{"aiWorking", "aiAsking", "aiUnread"}) {
+                var label = MenuText.get(tag, key);
+                var item = toggle(ai, label);
+                check(item != null && !label.isBlank() && !key.equals(label)
+                        && item.getFontMetrics(item.getFont()).stringWidth(label) + 52 <= item.getWidth(),
+                        "Missing or clipped AI option " + tag + " " + key);
+            }
             var names = submenu(menu, MenuText.get(tag, "add"));
             String[] expected = switch (tag) {
                 case "zh-CN" -> new String[]{"满穗", "林翩翩", "万穗万穗", "翩翩起舞"};
@@ -695,6 +771,7 @@ public final class PetMenuTest {
             SwingUtilities.invokeAndWait(PetMenuTest::checkCharacters);
             SwingUtilities.invokeAndWait(PetMenuTest::checkPairMenu);
             SwingUtilities.invokeAndWait(PetMenuTest::checkAppearance);
+            SwingUtilities.invokeAndWait(PetMenuTest::checkAi);
             SwingUtilities.invokeAndWait(PetMenuTest::checkLanguages);
             if (Boolean.getBoolean("mansui.test.live")) {
                 SwingUtilities.invokeAndWait(PetMenuTest::checkTrayPosition);
@@ -702,7 +779,7 @@ public final class PetMenuTest {
                 checkPointerExit();
             }
             checkSilentChanges();
-            System.out.println("Pet and tray menus, 21 languages, action list, appearance, settings, scale, limit and independent controls passed");
+            System.out.println("Pet and tray menus, 21 languages, AI link, action list, appearance, settings, scale, limit and independent controls passed");
         } finally {
             SwingUtilities.invokeAndWait(() -> {
                 for (Window w : Window.getWindows()) w.dispose();

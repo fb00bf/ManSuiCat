@@ -1,5 +1,7 @@
 package com.group_finity.mascot;
 
+import com.group_finity.mascot.ai.AiState;
+import com.group_finity.mascot.ai.AiClient;
 import java.awt.Point;
 import java.awt.Rectangle;
 import com.group_finity.mascot.environment.LayoutFixture;
@@ -48,6 +50,20 @@ public final class PopulationTest {
         require(group.latest != parent && group.latest.getImageSet().equals(parent.getImageSet()), "Wrong split target");
     }
 
+    private static void link(Mascot parent) {
+        parent.ai().setClient(AiClient.DEEPSEEK);
+        parent.ai().setEnabled(true);
+        parent.ai().setShown(AiState.UNREAD, false);
+    }
+
+    private static void checkNewborn(Mascot parent, Mascot child) {
+        require(parent.ai().enabled() && parent.ai().client() == AiClient.DEEPSEEK
+                && !parent.ai().shows(AiState.UNREAD), "Split reset the parent");
+        require(!child.ai().enabled() && child.ai().client() == AiClient.CODEX
+                && child.ai().shows(AiState.WORKING) && child.ai().shows(AiState.ASKING)
+                && child.ai().shows(AiState.UNREAD), "Newborn inherited AI settings");
+    }
+
     private static void exercise(Group group) throws Exception {
         var app = Main.getInstance();
         var settings = app.getProperties();
@@ -63,11 +79,13 @@ public final class PopulationTest {
         parent.setAnchor(new Point(x, area.getBottom()));
         group.add(parent);
         group.setLimit(2, parent);
+        link(parent);
         parent.setAppearance(false, 35);
         if (parent.supportsGlass()) parent.setAppearance(true, 55);
         require(group.split(parent), "Manual split should work with automatic births disabled");
         animate(group, parent);
         Mascot child = group.latest;
+        checkNewborn(parent, child);
         require(!child.isGlass() && child.opacity(false) == 100 && child.opacity(true) == 80,
                 "A new pet must start in Normal at full opacity with fresh glass settings");
         child.setAppearance(false, 20);
@@ -113,11 +131,13 @@ public final class PopulationTest {
         require(group.latest.getAnchor().y == hangingBounds.getMaxY() - 1, "Incorrect hanging split origin");
         group.latest.dispose();
         settings.setProperty("Breeding", "true");
+        link(survivor);
         survivor.setAppearance(false, 45);
         survivor.setAnchor(new Point(250, 1169));
         survivor.setBehavior(app.getConfiguration("Neuron").buildBehavior("SplitIntoTwo"));
         for (int i = 0; i < 40; i++) survivor.tick();
         require(group.getCount() == 2, "Automatic birth was blocked below cap");
+        checkNewborn(survivor, group.latest);
         require(!group.latest.isGlass() && group.latest.opacity(false) == 100 && survivor.opacity(false) == 45,
                 "Automatic birth must start in Normal and preserve the parent's opacity");
         survivor.setBehavior(app.getConfiguration("Neuron").buildBehavior("SplitIntoTwo"));

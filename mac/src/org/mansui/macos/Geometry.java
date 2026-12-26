@@ -41,6 +41,10 @@ public final class Geometry {
     /** Returns 1 for a valid frame, 0 when absent, -1 when reusing an idle sample. */
     public static native int frontWindow(int[] frame, boolean required);
 
+    public static native boolean passThrough(java.awt.Window window);
+
+    public static native String foregroundBundle(int visiblePid);
+
     public static native boolean moveWindow(int[] frame, int x, int y);
 
     public static native void restoreWindows(int pid, int x, int y, int width, int height);

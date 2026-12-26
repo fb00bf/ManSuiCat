@@ -24,6 +24,28 @@ JNIEXPORT void JNICALL Java_org_mansui_macos_Geometry_setOverlayLevel(
     });
 }
 
+// These bubbles must never intercept a click intended for another app or pet.
+JNIEXPORT jboolean JNICALL Java_org_mansui_macos_Geometry_passThrough(
+        JNIEnv *env, jclass type, jobject source) {
+    (void)type;
+    NSWindow *window = awtWindow(env, source);
+    if (!window) return JNI_FALSE;
+    dispatch_async(dispatch_get_main_queue(), ^{ window.ignoresMouseEvents = YES; });
+    return JNI_TRUE;
+}
+
+// The active application alone is insufficient: macOS can keep it active
+// after its last window is minimized. Require the front visible window's PID.
+JNIEXPORT jstring JNICALL Java_org_mansui_macos_Geometry_foregroundBundle(
+        JNIEnv *env, jclass type, jint pid) {
+    (void)type;
+    @autoreleasepool {
+        NSRunningApplication *app = NSWorkspace.sharedWorkspace.frontmostApplication;
+        if (!app || app.hidden || app.processIdentifier != pid || !app.bundleIdentifier) return NULL;
+        return (*env)->NewStringUTF(env, app.bundleIdentifier.UTF8String);
+    }
+}
+
 // WindowServer orders these front to back, even when a menu or an accessory
 // app temporarily owns keyboard focus. Read geometry only, in AWT screen points.
 JNIEXPORT jint JNICALL Java_org_mansui_macos_Geometry_frontWindow(

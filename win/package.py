@@ -39,7 +39,8 @@ def fetch(dest, url, expected):
 def build_app(app, version):
     jars = app / "deps"
     jars.mkdir(parents=True)
-    groups = {"asm": "org/ow2/asm", "nashorn": "org/openjdk/nashorn", "jna": "net/java/dev/jna"}
+    groups = {"asm": "org/ow2/asm", "nashorn": "org/openjdk/nashorn", "jna": "net/java/dev/jna",
+              "jackson": "com/fasterxml/jackson/core", "aircompressor": "io/airlift"}
     for manifest in ("src/dependencies.sha256", "win/jna.sha256"):
         for line in (ROOT / manifest).read_text().splitlines():
             if not line.strip():

@@ -1,6 +1,10 @@
 /* Shimeji-ee Group, adapted from Neurolings.jar with CFR 0.152. See src/SHIMEJI-LICENSE.txt. */
 package com.group_finity.mascot;
 
+import com.group_finity.mascot.ai.AiIndicator;
+import com.group_finity.mascot.ai.AiMonitor;
+import com.group_finity.mascot.ai.AiSettings;
+import com.group_finity.mascot.ai.AiState;
 import com.group_finity.mascot.behavior.Behavior;
 import com.group_finity.mascot.environment.MascotEnvironment;
 import com.group_finity.mascot.exception.CantBeAliveException;
@@ -28,6 +32,8 @@ implements Serializable {
     private static AtomicInteger lastId = new AtomicInteger();
     private final int id;
     private final String imageSet;
+    private final AiSettings ai = new AiSettings();
+    private AiIndicator indicator;
     private final TranslucentWindow window = NativeFactory.getInstance().newTransparentWindow();
     private volatile Manager manager = null;
     private Point anchor = new Point(0, 0);
@@ -180,8 +186,33 @@ implements Serializable {
         if (isAnimating()) present();
     }
 
+    public AiSettings ai() { return ai; }
+
+    // Keep updating signals while a pet is paused or its menu is open.
+    synchronized void updateSignal(AiMonitor monitor, java.util.List<Rectangle> occupied) {
+        if (disposed) return;
+        AiState state = ai.visible(monitor.state(ai.client()));
+        if (state == AiState.IDLE || image == null) {
+            if (indicator != null) {
+                indicator.close();
+                indicator = null;
+            }
+            return;
+        }
+        if (indicator == null) indicator = new AiIndicator(imageSet);
+        var current = split;
+        if (current == null) indicator.show(this, state, getBounds(), image, occupied);
+        else indicator.show(this, state, current.bounds(this), current.image(), occupied);
+    }
+
+    private synchronized void closeSignal() {
+        if (indicator != null) indicator.close();
+        indicator = null;
+    }
+
     public void dispose() {
         disposed = true;
+        closeSignal();
         split = null;
         PetMenu.closeFor(this);
         log.log(Level.INFO, "destroy mascot ({0})", this);

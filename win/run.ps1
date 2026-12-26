@@ -38,12 +38,14 @@ if ($LASTEXITCODE -ne 0 -or $version -notmatch '^javac 17(\D|$)') {
 $manifests = @((Join-Path $project 'src\dependencies.sha256'), (Join-Path $PSScriptRoot 'jna.sha256'))
 $jars = foreach ($line in Get-Content -LiteralPath $manifests) {
     if (-not $line.Trim()) { continue }
-    if ($line -notmatch '^([a-f0-9]{64})\s+((asm(?:-[a-z]+)?|nashorn-core|jna)-(\d+(?:\.\d+)+)\.jar)$') {
+    if ($line -notmatch '^([a-f0-9]{64})\s+((asm(?:-[a-z]+)?|nashorn-core|jackson-core|aircompressor|jna)-(\d+(?:\.\d+)+)\.jar)$') {
         throw "Invalid dependency entry: $line"
     }
     $hash, $file, $artifact, $release = $Matches[1], $Matches[2], $Matches[3], $Matches[4]
     $group = switch ($artifact) {
         'nashorn-core' { 'org/openjdk/nashorn' }
+        'jackson-core' { 'com/fasterxml/jackson/core' }
+        'aircompressor' { 'io/airlift' }
         'jna' { 'net/java/dev/jna' }
         default { 'org/ow2/asm' }
     }
