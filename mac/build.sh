@@ -49,6 +49,9 @@ done < "$project/src/dependencies.sha256"
 lib="$contents/Frameworks/libDockGeometry.dylib"
 minimum="$(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' "$here/Info.plist")"
 clang=(/usr/bin/xcrun clang "-mmacosx-version-min=$minimum" -O2 -Wall -Wextra -fobjc-arc)
+"${clang[@]}" -I"$java_home/include" -I"$java_home/include/darwin" -framework AppKit -framework ApplicationServices \
+    "$here/tests/DockGeometryTest.m" -o "$stage/DockGeometryTest"
+"$stage/DockGeometryTest"
 "${clang[@]}" -I"$java_home/include" -I"$java_home/include/darwin" -dynamiclib -framework AppKit -framework ApplicationServices \
     -install_name @rpath/libDockGeometry.dylib "$here/native/DockGeometry.m" -o "$lib"
 /usr/bin/codesign --force --sign - "$lib"

@@ -3,6 +3,7 @@ package com.group_finity.mascot;
 import com.group_finity.mascot.behavior.UserBehavior;
 import com.group_finity.mascot.config.Configuration;
 import com.group_finity.mascot.environment.LayoutFixture;
+import com.group_finity.mascot.image.ImagePairs;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Map;
@@ -64,6 +65,10 @@ public final class PlatformTraversalTest {
         pet.setBehavior(new UserBehavior("WalkAlongWorkAreaFloor", action, config, true));
     }
 
+    private static boolean hopping() {
+        return pet.getBehavior() instanceof UserBehavior b && b.hoppingOntoPlatform();
+    }
+
     static void traverse(int dir) throws Exception {
         int edge = dir == 1 ? 158 : 1642;
         walk(edge - 94 * dir, 1169, 900);
@@ -72,7 +77,8 @@ public final class PlatformTraversalTest {
             Point from = pet.getAnchor();
             pet.tick();
             Point to = pet.getAnchor();
-            require(to.y <= from.y && from.y - to.y <= 2, "non-continuous climb");
+            if (hopping()) continue;
+            if (to.y > 1080) require(to.y <= from.y && from.y - to.y <= 2, "non-continuous climb");
             if (to.y > 1080 && to.y < 1169) {
                 sawClimb = true;
                 require((edge - to.x) * dir >= 0 && pet.getImage() != null, "invalid wall pose");
@@ -143,7 +149,7 @@ public final class PlatformTraversalTest {
         for (int scale : Manager.SCALE_PERCENTAGES) {
             group.setScalePercent(scale);
             for (int dir : new int[]{1, -1}) {
-                checkRoundedCorner(platform, dir, null);
+                checkRoundedCorner(new Rectangle(125, 1080, 1550, 89), dir, null);
                 checkRoundedCorner(new Rectangle(852, 1127, 96, 42), dir, null);
             }
         }
@@ -156,36 +162,54 @@ public final class PlatformTraversalTest {
         int edge = dir > 0 ? dock.x : dock.x + dock.width;
         int radius = Math.min(dock.width / 2, dock.height / 3);
         walk(edge - dir * 80, 1169, 900);
-        boolean attached = false, paused = false;
-        double lastCenter = 0;
-        int lastBottom = 0;
+        boolean attached = false, paused = false, resized = false;
+        int flight = 0;
+        double lastCenter = 0, lastY = 0;
         for (int tick = 0; tick < 1300; tick++) {
             pet.tick();
             var p = pet.getAnchor();
-            if (resize != null && p.x == edge && p.y <= 1130 && !attached) resize.setScalePercent(20);
+            if (resize != null && p.x == edge && !hopping() && p.y <= 1145 && !resized) {
+                resize.setScalePercent(20);
+                resized = true;
+            }
             var b = pet.getBounds();
             var pad = pet.getImage().getPadding();
             double center = b.getCenterX() + (pad.left() - pad.right()) / 2.0;
-            if (p.y == dock.y) {
-                int step = (p.x - edge) * dir;
-                require(attached && paused && step >= radius && step <= dock.width / 2, "missed top of rounded corner");
-                require(Math.abs(lastBottom - dock.y) <= 2, "tail jumped vertically at top");
-                require(Math.abs(center - lastCenter) <= 6, "visible body jumped sideways at top");
-                return;
-            }
-            lastCenter = center;
-            lastBottom = b.y + b.height - pad.bottom();
-            if (p.x == edge) {
-                attached = resize == null || resize.getScalePercent() == 20;
-                require(lastBottom <= dock.getMaxY(), "clipped at base of Dock");
-                if (!paused && p.y - dock.y <= radius) {
+            double cy = b.getCenterY() + (pad.top() - pad.bottom()) / 2.0;
+            int bottom = b.y + b.height - pad.bottom();
+            require(bottom <= dock.getMaxY(), "clipped at base of Dock");
+            if (hopping()) {
+                require(++flight <= 24, "stalled above Dock");
+                require(pet.getImage() == ImagePairs.getImage(config.motionPose("Jumping", 0).getImageName(),
+                        dir > 0), "kept climbing during takeoff");
+                require(Math.abs(center - lastCenter) <= 7 && Math.abs(cy - lastY) <= 14, "jerky takeoff");
+                if (!paused) {
                     pet.setPaused(true);
                     pet.tick();
                     require(p.equals(pet.getAnchor()) && b.equals(pet.getBounds()), "paused corner moved");
                     pet.setPaused(false);
                     paused = true;
                 }
+            } else if (p.y == dock.y) {
+                int step = (p.x - edge) * dir;
+                require(attached || dock.height < b.height / 2, "skipped a full-height climb");
+                require(resize == null || resized, "missed resize during climb");
+                require(paused && flight > 1 && step >= radius && step <= dock.width / 2, "missed rounded corner");
+                require(pet.getImage() == ImagePairs.getImage(config.motionPose("Walk", 0).getImageName(),
+                        dir > 0) && bottom == dock.y, "did not step immediately onto Dock");
+                require(Math.abs(center - lastCenter) <= 6 && Math.abs(cy - lastY) <= 6, "body jumped on landing");
+                return;
+            } else if (p.x == edge) {
+                attached = true;
+                require(flight == 0 && (center - edge) * dir < 0, "climbing pose already over Dock");
+                // The tail may hang below the front shoe. Check the leading half of the sprite.
+                int foot = b.height - pad.bottom();
+                while (foot > 0 && pet.getImage().sideInset(foot - 1, dir > 0) >= b.width / 2) foot--;
+                require(b.y + foot - dock.y >= (b.height - pad.top() - pad.bottom()) / 5,
+                        "front foot reached lip while still climbing");
             }
+            lastCenter = center;
+            lastY = cy;
             double distance = Double.POSITIVE_INFINITY;
             // Signed distance from the visible silhouette to the rounded rectangle.
             for (int y = 0; y < b.height; y++) {
@@ -196,11 +220,11 @@ public final class PlatformTraversalTest {
                 int dy = Math.max(0, dock.y + radius - (b.y + y + 1));
                 distance = Math.min(distance, Math.hypot(dx, dy) - radius);
             }
-            if (p.x == edge) {
+            if (!hopping() && p.x == edge) {
                 // Nearest logical point can differ by half a point on each axis.
                 require(Math.abs(distance) <= Math.sqrt(0.5), "Dock contact distance " + distance);
             } else {
-                require(distance >= -1, "last stride overlapped Dock by " + -distance);
+                require(distance >= -1, "stride or hop overlapped Dock by " + -distance);
             }
         }
         throw new AssertionError("stalled on Dock");

@@ -219,6 +219,11 @@ public class Configuration {
         return builder != null && builder.fitsAboveLedge(space);
     }
 
+    /** Custom packs without a jump animation can step over the lip in their walking pose. */
+    public String platformJumpFrame() {
+        return motionPose(actionBuilders.containsKey("Jumping") ? "Jumping" : "Walk", 0).getImageName();
+    }
+
     /** Sample a single motion track without applying its velocity. */
     public Pose motionPose(String name, int tick) {
         return actionBuilders.get(name).motionPose(tick);

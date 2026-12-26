@@ -6,6 +6,7 @@ import com.group_finity.mascot.config.Configuration;
 import com.group_finity.mascot.environment.Area;
 import com.group_finity.mascot.environment.MascotEnvironment;
 import com.group_finity.mascot.exception.*;
+import com.group_finity.mascot.image.ImagePairs;
 import com.group_finity.mascot.image.MascotImage;
 import java.awt.Point;
 import java.util.Map;
@@ -16,6 +17,10 @@ final class PlatformMotion {
 
     static boolean climbing(Action action) {
         return action instanceof Climb climb && !climb.onTop && climb.platform.isVisible();
+    }
+
+    static boolean hopping(Action action) {
+        return action instanceof Climb climb && climb.hopTick > 0 && !climb.onTop;
     }
 
     static Contact contact(Area p, Point from, Point to, int reach) {
@@ -102,7 +107,10 @@ final class PlatformMotion {
         private final int edge, direction;
         private final Action climb, walk;
         private Mascot mascot;
+        private final String jumpFrame;
         private boolean onTop;
+        private int hopTick, hopDuration;
+        private int startX, startY;
 
         Climb(Configuration config, Area platform, int edge, int direction)
                 throws ActionInstantiationException {
@@ -113,6 +121,7 @@ final class PlatformMotion {
             climb = config.buildAction("ClimbWall", Map.of("BorderType", "None",
                     "TargetY", Integer.toString(platform.getTop())));
             walk = config.buildAction("Walk", Map.of());
+            jumpFrame = config.platformJumpFrame();
         }
 
         public void init(Mascot mascot) throws VariableException {
@@ -131,8 +140,52 @@ final class PlatformMotion {
             return pose.getSize().width - pose.getPadding().left() - pose.getPadding().right();
         }
 
-        private int centerInset(MascotImage pose) {
-            return (direction > 0 ? pose.getPadding().right() : pose.getPadding().left()) + visibleWidth(pose) / 2;
+        // Find the lowest leading pixel ahead of the body anchor. Both
+        // characters raise a front foot while the tail hangs well below it.
+        private boolean readyToHop() {
+            var pose = mascot.getImage();
+            int bottom = pose.getSize().height - pose.getPadding().bottom();
+            int front = direction > 0 ? pose.getSize().width - pose.getCenter().x : pose.getCenter().x;
+            int foot = bottom;
+            while (foot > pose.getPadding().top() && pose.sideInset(foot - 1, direction > 0) >= front) foot--;
+            // When the raised foot is within one short step (about a
+            // quarter of the visible body), the hands have reached the lip.
+            int reach = (bottom - pose.getPadding().top()) / 4;
+            if (mascot.getAnchor().y - (bottom - foot) <= platform.getTop() + reach) return true;
+            // At small scales a large corner can carry the whole body past
+            // the vertical side before the foot reaches the usual height.
+            var bounds = mascot.getBounds();
+            var pad = pose.getPadding();
+            double center = bounds.getCenterX() + (pad.left() - pad.right()) / 2.0;
+            return (center - edge) * direction >= 0;
+        }
+
+        private void hop() throws LostGroundException, VariableException {
+            int radius = MascotEnvironment.platformRadius(platform);
+            if (++hopTick >= hopDuration) {
+                onTop = true;
+                var landing = new Point(edge + direction * radius, platform.getTop());
+                mascot.setAnchor(landing);
+                walk.init(mascot);
+                if (walk.hasNext()) walk.next();
+                mascot.setAnchor(landing);
+                return;
+            }
+            // Move the visible center across the corner while the feet clear
+            // the lip. Use the current scaled frame even if resized in flight.
+            var pose = mascot.getImage();
+            var pad = pose.getPadding();
+            double t = (double) hopTick / hopDuration;
+            double x = startX + (radius - startX) * t * t * (3 - 2 * t);
+            // Clear the lip by the midpoint even when a small pet rounds
+            // a tall corner. Otherwise the wall can hold it back until landing.
+            double lift = Math.max(startY / 4.0, (pose.getSize().height - pad.top() - pad.bottom()) / 10.0);
+            double y = startY * (1 - t) * (1 - t) - 4 * lift * t * (1 - t);
+            int cx = (pose.getSize().width + pad.left() - pad.right()) / 2;
+            int ax = edge + direction * (int) Math.round(x) + pose.getCenter().x - cx;
+            int ay = platform.getTop() + (int) Math.round(y) + pose.getCenter().y - pose.getSize().height + pad.bottom();
+            ax = MascotEnvironment.limitPlatformApproach(pose, platform, direction > 0, ax, ay);
+            mascot.setAnchor(new Point(ax, ay));
         }
 
         public void next() throws LostGroundException, VariableException {
@@ -141,24 +194,24 @@ final class PlatformMotion {
                 walk.next();
                 return;
             }
-            if (climb.hasNext()) climb.next();
-            if (mascot.getAnchor().y > platform.getTop()) {
+            if (hopTick == 0) {
+                // Launch from the last frame actually drawn, even for a low
+                // Dock that the pet can clear directly from its last stride.
+                var bounds = mascot.getBounds();
+                var pad = mascot.getImage().getPadding();
+                if (climb.hasNext()) climb.next();
                 mascot.setAnchor(new Point(edge, mascot.getAnchor().y));
-            } else {
-                onTop = true;
-                // Keep the visible center steady as the climbing pose changes into a walking pose.
-                var pose = mascot.getImage();
-                int bottom = pose.getSize().height - pose.getPadding().bottom() - 1;
-                int radius = MascotEnvironment.platformRadius(platform);
-                int center = radius + pose.sideInset(bottom, direction > 0) - centerInset(pose);
-                mascot.setAnchor(new Point(edge + direction * radius, platform.getTop()));
-                walk.init(mascot);
-                if (walk.hasNext()) walk.next();
-                var step = mascot.getImage();
-                int anchor = direction > 0 ? step.getSize().width - step.getCenter().x : step.getCenter().x;
-                int landing = Math.min(platform.getWidth() / 2, Math.max(radius, center + centerInset(step) - anchor));
-                mascot.setAnchor(new Point(edge + direction * landing, platform.getTop()));
+                if (!readyToHop()) return;
+                int center = bounds.x + (bounds.width + pad.left() - pad.right()) / 2;
+                startX = (center - edge) * direction;
+                startY = bounds.y + bounds.height - pad.bottom() - platform.getTop();
+                int travel = MascotEnvironment.platformRadius(platform) - startX;
+                // Smoothstep peaks at 1.5 times the mean horizontal speed.
+                // Keep the peak near six points per tick even on a tall Dock.
+                hopDuration = Math.max(7, (travel + 3) / 4);
+                mascot.setImage(ImagePairs.getImage(jumpFrame, direction > 0));
             }
+            hop();
         }
     }
 }

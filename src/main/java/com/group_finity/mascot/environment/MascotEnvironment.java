@@ -5,6 +5,7 @@ import com.group_finity.mascot.Main;
 import com.group_finity.mascot.Manager;
 import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.NativeFactory;
+import com.group_finity.mascot.behavior.UserBehavior;
 import com.group_finity.mascot.environment.Area;
 import com.group_finity.mascot.environment.Border;
 import com.group_finity.mascot.environment.ComplexArea;
@@ -217,34 +218,22 @@ public class MascotEnvironment {
         return Math.max(1, center - inset);
     }
 
+    /** The jump may have wider sleeves than the last climbing pose. */
+    public static int limitPlatformApproach(MascotImage pose, Area platform, boolean right, int x, int y) {
+        int topRow = platform.getTop() - (y - pose.getCenter().y);
+        if (topRow >= pose.getSize().height - pose.getPadding().bottom()) return x;
+        int inset = platformInset(pose, right, platformRadius(platform), topRow);
+        return right ? Math.min(x, platform.getLeft() + inset - pose.getSize().width + pose.getCenter().x)
+                     : Math.max(x, platform.getRight() - inset + pose.getCenter().x);
+    }
+
     private void alignPlatformPose(Rectangle bounds, Area platform, boolean right) {
         var pose = mascot.getImage();
-        int radius = platformRadius(platform);
-        int bottom = bounds.height - pose.getPadding().bottom();
-        int height = platform.getHeight();
-        int remaining = mascot.getAnchor().y - platform.getTop();
-        // Track x - y from first grip to the last visible row clearing the lip.
-        // Measuring both axes avoids a large horizontal step at the top tangent.
-        int start = platformInset(pose, right, radius, bottom - height) - height;
-        int end = pose.sideInset(bottom - 1, right) + radius;
-        int travel = end - (int) Math.round((end - start) * (double) remaining / height);
-
-        // Slide the silhouette diagonally towards the Dock until its first contact.
-        // Each leading pixel meets the wall, the top, or the quarter circle between.
-        double depth = height;
-        for (int row = bottom - 1; row >= Math.max(0, bottom - height); row--) {
-            int inset = pose.sideInset(row, right);
-            if (inset == bounds.width) continue;
-            int rise = bottom - 1 - row;
-            int d = travel - inset + rise;
-            double y = d <= -radius ? -d : d >= radius ? 0
-                    : radius - (d + Math.sqrt(2.0 * radius * radius - d * d)) / 2;
-            depth = Math.min(depth, rise + y);
-        }
-        int y = (int) Math.round(depth);
-        int x = travel + y;
-        bounds.x = right ? platform.getLeft() + x - bounds.width : platform.getRight() - x;
-        bounds.y = platform.getTop() + y - bottom;
+        // Climb vertically. Only the part of the sprite below the lip can
+        // touch the wall. The short hop onto the top has its own trajectory.
+        bounds.y = mascot.getAnchor().y - bounds.height + pose.getPadding().bottom();
+        int inset = platformInset(pose, right, platformRadius(platform), platform.getTop() - bounds.y);
+        bounds.x = right ? platform.getLeft() + inset - bounds.width : platform.getRight() - inset;
     }
 
     private Rectangle keepOnScreen(Rectangle bounds) {
@@ -269,6 +258,9 @@ public class MascotEnvironment {
         Area w = getActiveIE();
         Point p = mascot.getAnchor();
         if (mascot.isDragging() || mascot.getImage() == null) return bounds;
+        if (mascot.getBehavior() instanceof UserBehavior b && b.hoppingOntoPlatform()) {
+            return keepOnScreen(bounds);
+        }
         for (Area platform : impl.getPlatforms()) {
             boolean right = mascot.isLookRight();
             if (platform.isVisible() && p.x == (right ? platform.getLeft() : platform.getRight())

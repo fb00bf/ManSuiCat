@@ -161,7 +161,84 @@ static CGRect measuredFrame(CGRect screen, int inset) {
     return CGRectNull;
 }
 
-// Without Accessibility, estimate from Dock preferences and unpinned running
+// At half height the Dock is one continuous interval, including its corners.
+// Probe the middle and both ends to support centered and pinned Docks.
+static CGRect dockInterval(CGRect screen, int inset, BOOL (^hit)(NSInteger)) {
+    NSInteger start = CGRectGetMinX(screen), end = CGRectGetMaxX(screen);
+    if (end - start <= inset) return CGRectNull;
+    NSInteger seed = start + (end - start) / 2;
+    if (!hit(seed)) {
+        seed = start + inset / 2;
+        if (!hit(seed)) {
+            seed = end - 1 - inset / 2;
+            if (!hit(seed)) return CGRectNull;
+        }
+    }
+
+    NSInteger left = start, right = seed;
+    while (left < right) {
+        NSInteger mid = left + (right - left) / 2;
+        if (hit(mid)) right = mid;
+        else left = mid + 1;
+    }
+    NSInteger first = left;
+    right = end;
+    left = seed + 1;
+    while (left < right) {
+        NSInteger mid = left + (right - left) / 2;
+        if (hit(mid)) left = mid + 1;
+        else right = mid;
+    }
+    // Ignore whole-screen hit masks, partial overlays and changing boundaries.
+    if (right - first <= inset || (first == start && right == end) ||
+        (first > start + inset && right < end - inset && labs((first - start) - (end - right)) > 2) ||
+        !hit(first) || !hit(right - 1) || (first > start && hit(first - 1)) ||
+        (right < end && hit(right))) return CGRectNull;
+    return CGRectMake(first, CGRectGetMaxY(screen) - inset, right - first, inset);
+}
+
+// WindowServer hit testing follows the actual Dock shape, even when its
+// compositing window covers the entire display. No events are generated.
+static CGRect hitTestFrame(CGRect screen, int inset) {
+    pid_t pid = [NSRunningApplication runningApplicationsWithBundleIdentifier:dockID].firstObject.processIdentifier;
+    if (pid <= 0) return CGRectNull;
+    NSArray *windows = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID));
+    NSInteger above = 0;
+    NSMutableSet *targets = [NSMutableSet set];
+    for (NSDictionary *window in windows) {
+        NSNumber *number = window[(__bridge NSString *)kCGWindowNumber];
+        if ([window[(__bridge NSString *)kCGWindowOwnerPID] intValue] == pid &&
+            [window[(__bridge NSString *)kCGWindowLayer] intValue] == kCGDockWindowLevel) {
+            [targets addObject:number];
+        } else if (!targets.count) {
+            // Start immediately below the preceding window to skip our own pets.
+            above = number.integerValue;
+        }
+    }
+    if (!targets.count) return CGRectNull;
+
+    CGRect (^measure)(void) = ^{
+        NSScreen *primary = NSScreen.screens.firstObject;
+        if (!primary) return CGRectNull;
+        CGFloat y = NSMaxY(primary.frame) - CGRectGetMaxY(screen) + inset / 2.0;
+        return dockInterval(screen, inset, ^BOOL(NSInteger x) {
+            NSInteger number = [NSWindow windowNumberAtPoint:NSMakePoint(x, y) belowWindowWithWindowNumber:above];
+            return [targets containsObject:@(number)];
+        });
+    };
+    if (NSThread.isMainThread) return measure();
+    // AWT and AppKit can be waiting on one another. Never dispatch_sync.
+    dispatch_semaphore_t finished = dispatch_semaphore_create(0);
+    __block CGRect result;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        result = measure();
+        dispatch_semaphore_signal(finished);
+    });
+    if (dispatch_semaphore_wait(finished, dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_MSEC))) return CGRectNull;
+    return result;
+}
+
+// As a last resort, estimate from Dock preferences and unpinned running
 // applications. Only counts are returned. No titles, paths or IDs are stored.
 static CGRect estimatedFrame(CGRect screen, int inset) {
     NSDictionary *prefs = [NSUserDefaults.standardUserDefaults persistentDomainForName:dockID];
@@ -212,6 +289,7 @@ JNIEXPORT jint JNICALL Java_org_mansui_macos_Geometry_dockSpan(
         // The shared layout task samples each display once a second.
         CGRect screen = CGRectMake(screenX, screenY, width, height);
         CGRect frame = measuredFrame(screen, bottomInset);
+        if (CGRectIsNull(frame)) frame = hitTestFrame(screen, bottomInset);
         int source = 2;
         if (CGRectIsNull(frame)) {
             frame = estimatedFrame(screen, bottomInset);

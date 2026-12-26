@@ -75,6 +75,10 @@ implements Behavior {
         return PlatformMotion.climbing(action);
     }
 
+    public boolean hoppingOntoPlatform() {
+        return PlatformMotion.hopping(action);
+    }
+
     private String getName() {
         return this.name;
     }
