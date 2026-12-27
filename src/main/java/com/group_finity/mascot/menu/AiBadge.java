@@ -33,10 +33,8 @@ public final class AiBadge extends JComponent {
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
             g.scale(getWidth() / 46.0, getHeight() / 40.0);
             g.translate(23, 20);
-            if (state == AiState.UNREAD && elapsed < 640) {
-                double bounce = Math.sin(Math.PI * elapsed / 320.0);
-                g.translate(0, -bounce * bounce * (elapsed < 320 ? 2 : 1));
-            }
+            double beat = state == AiState.UNREAD ? heartbeat(elapsed % 2400 / 2400.0) : 0;
+            g.scale(1 + .18*beat, 1 + .18*beat);
             double h = state == AiState.ASKING ? 32 : 30;
             var bubble = new RoundRectangle2D.Double(-20, -h/2, 40, h, h, h);
             g.translate(0, 1.5);
@@ -51,7 +49,7 @@ public final class AiBadge extends JComponent {
             switch (state) {
                 case WORKING -> dots(g, elapsed % 1400 / 1400.0);
                 case ASKING -> question(g, elapsed % 2000 / 2000.0);
-                case UNREAD -> mail(g, elapsed % 2400 / 2400.0);
+                case UNREAD -> mail(g, beat);
                 default -> {}
             }
         } finally {
@@ -74,19 +72,23 @@ public final class AiBadge extends JComponent {
     }
 
     private void question(Graphics2D g, double t) {
-        double tilt = -.19*pulse(t, 0, .20) + .14*pulse(t, .16, .32) - .05*pulse(t, .29, .42);
-        g.translate(0, -1.4*pulse(t, 0, .32));
-        g.rotate(tilt, 0, 6);
-        g.setStroke(stroke(2.7f));
+        // Rock around the dot. The lift trails each swing so there's no idle hold.
+        double phase = 2*Math.PI*t;
+        double swing = Math.sin(2*phase);
+        double lift = Math.sin(4*phase - .7);
+        g.setColor(palette.border);
+        sparkle(g, -11, -.5 - 1.5*swing, 2.6 + 1.1*swing);
+        sparkle(g, 11, 1.5 + 1.5*swing, 2.6 - 1.1*swing);
+        g.setColor(palette.accent);
+        g.translate(0, 1.75*lift - .5);
+        g.rotate(.28*swing + .05*Math.sin(phase), 0, 6);
+        g.setStroke(stroke(3f));
         var hook = new Path2D.Double();
         hook.moveTo(-4.4, -4.1);
         hook.curveTo(-4.2, -9.4, 5, -9.5, 5, -4.3);
         hook.curveTo(5, -1.2, .1, -1.3, .1, 1.95);
         g.draw(hook);
-        g.fill(new Ellipse2D.Double(-1.55, 5.25, 3.3, 3.3));
-        g.setColor(palette.border);
-        sparkle(g, -10, 0, 2.1 + 1.6*pulse(t, 0, .36));
-        sparkle(g, 9, 3, 1.7 + 1.5*pulse(t, .12, .48));
+        g.fill(new Ellipse2D.Double(-1.7, 5.25, 3.6, 3.6));
     }
 
     private static void sparkle(Graphics2D g, double x, double y, double radius) {
@@ -103,31 +105,30 @@ public final class AiBadge extends JComponent {
         return new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
     }
 
-    private void mail(Graphics2D g, double t) {
-        double lift = pulse(t, .05, .36);
-        double open = pulse(t, .07, .34);
-        g.translate(0, 1 - 1.6*lift);
-        g.rotate(.05*pulse(t, .17, .36) - .07*pulse(t, .05, .22));
-        var body = new RoundRectangle2D.Double(-10, -7, 20, 14, 5, 5);
+    private static double heartbeat(double t) {
+        // A small contraction, a strong beat, a softer echo and a slow recovery.
+        return -.08*pulse(t, 0, .16) + .22*pulse(t, .11, .33)
+                + .15*pulse(t, .31, .55) - .09*pulse(t, .51, 1);
+    }
+
+    private void mail(Graphics2D g, double beat) {
+        g.scale(1 + beat, 1 + beat);
+        var body = new RoundRectangle2D.Double(-10.5, -7.5, 21, 15, 5, 5);
         g.setColor(palette.start);
         g.fill(body);
         g.setStroke(stroke(1.2f));
         g.setColor(palette.border);
-        g.draw(new Line2D.Double(-9, 6, -2, 0));
-        g.draw(new Line2D.Double(9, 6, 2, 0));
-        g.setStroke(stroke(1.55f));
+        g.draw(new Line2D.Double(-9.5, 6.5, -2, 0));
+        g.draw(new Line2D.Double(9.5, 6.5, 2, 0));
+        g.setStroke(stroke(1.65f));
         g.setColor(palette.accent);
         g.draw(body);
         var flap = new Path2D.Double();
-        flap.moveTo(-9.3, -5.6);
-        flap.lineTo(0, 1.6 - 13*open);
-        flap.lineTo(9.3, -5.6);
-        g.setColor(open > .55 ? palette.end : palette.start);
-        g.fill(flap);
-        g.setColor(palette.accent);
+        flap.moveTo(-9.6, -6);
+        flap.lineTo(0, 1.6);
+        flap.lineTo(9.6, -6);
         g.draw(flap);
-        g.translate(0, 1.1 - 6.8*open);
-        g.scale(1 + .22*lift, 1 + .22*lift);
+        g.translate(0, 1.1);
         var heart = new Path2D.Double();
         heart.moveTo(0, 3);
         heart.curveTo(-7, -.6, -2, -4.5, 0, -1.8);

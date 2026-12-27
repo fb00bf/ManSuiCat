@@ -12,7 +12,7 @@ public final class DeepSeekSourceTest {
     private static final long NOW = System.currentTimeMillis();
     private static final Clock CLOCK = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC);
 
-    private static String row(long time, String type, String fields) {
+    static String row(long time, String type, String fields) {
         return "{\"time\":" + time + ",\"type\":\"" + type + "\",\"data\":{" + fields + "}}\n";
     }
 
@@ -28,11 +28,11 @@ public final class DeepSeekSourceTest {
         return bytes.toByteArray();
     }
 
-    private static void append(Path path, String rows) throws IOException {
+    static void append(Path path, String rows) throws IOException {
         Files.write(path, frame(rows), StandardOpenOption.APPEND);
     }
 
-    private static Path session(Path root, String id, int depth) throws IOException {
+    static Path session(Path root, String id, int depth) throws IOException {
         Path dir = Files.createDirectories(root.resolve("project").resolve("session-" + id));
         return Files.write(dir.resolve("session.v4.jsonl.zstd"),
                 frame("{\"type\":\"session\",\"version\":4,\"delegationDepth\":" + depth + "}\n"));
@@ -87,15 +87,78 @@ public final class DeepSeekSourceTest {
         expect(source, AiState.IDLE, NOW - 50);
     }
 
+    private static void pendingRequests(Path root) throws IOException {
+        Path path = session(root, "pending", 0);
+        var source = new DeepSeekSource(root, CLOCK);
+        String start = row(NOW, "turn/start", "");
+        String question = row(NOW, "tool/call", "\"name\":\"ask_user_question\",\"callId\":\"x\"");
+        String approval = row(NOW, "approval/asked", "\"id\":\"x\"");
+        append(path, start + row(NOW, "step/start", "\"name\":\"ask_user_question\""));
+        expect(source, AiState.WORKING, 0);
+        append(path, question + approval);
+        expect(source, AiState.ASKING, 0);
+        // The same ID in the two namespaces still represents two separate requests.
+        append(path, row(NOW, "approval/decided", "\"id\":\"x\"") + row(NOW, "step/end", ""));
+        expect(source, AiState.ASKING, 0);
+        append(path, row(NOW, "tool/result", "\"callId\":\"x\",\"message\":{\"content\":[]}"));
+        expect(source, AiState.WORKING, 0);
+        append(path, question + approval);
+        expect(source, AiState.ASKING, 0);
+        append(path, start);
+        expect(source, AiState.WORKING, 0);
+        append(path, turn("interrupted"));
+        expect(source, AiState.IDLE, 0);
+    }
+
+    private static void outcomes(Path root) throws IOException {
+        for (String outcome : List.of("error", "interrupted", "completed")) {
+            Path dir = root.resolve(outcome);
+            Path first = session(dir, "first", 0);
+            Path second = session(dir, "second", 0);
+            var source = new DeepSeekSource(dir, CLOCK);
+            long completion = outcome.equals("completed") ? NOW : 0;
+            append(first, row(NOW, "turn/start", "") + row(NOW, "approval/asked", "\"id\":\"a\""));
+            append(second, row(NOW, "turn/start", ""));
+            expect(source, AiState.ASKING, 0);
+            append(first, turn(outcome));
+            expect(source, AiState.WORKING, completion);
+            append(second, turn("interrupted"));
+            expect(source, AiState.IDLE, completion);
+            // Trailing cleanup for the ended turn must not resurrect it.
+            append(first, row(NOW, "approval/decided", "\"id\":\"a\"") + row(NOW, "step/end", ""));
+            expect(source, AiState.IDLE, completion);
+            expect(new DeepSeekSource(dir, CLOCK), AiState.IDLE, completion);
+            append(first, row(NOW, "turn/start", ""));
+            expect(source, AiState.WORKING, completion);
+        }
+    }
+
+    private static void inheritedHistory(Path root) throws IOException {
+        Path file = session(root, "fork", 0);
+        String ask = row(NOW, "tool/call", "\"name\":\"ask_user_question\",\"callId\":\"x\"");
+        Files.write(file, frame("{\"type\":\"session\",\"version\":4,\"isSeeded\":true}\n"
+                + turn("completed") + row(NOW, "turn/start", "") + ask));
+        var source = new DeepSeekSource(root, CLOCK);
+        expect(source, AiState.IDLE, 0);
+        append(file, "{\"type\":\"session/end-seed\"}\n" + row(NOW, "turn/start", ""));
+        expect(source, AiState.WORKING, 0);
+        append(file, ask);
+        expect(source, AiState.ASKING, 0);
+        append(file, turn("completed"));
+        expect(source, AiState.IDLE, NOW);
+    }
+
     private static void bounds(Path root) throws IOException {
         Path first = session(root, "first", 0);
         byte[] padding = new byte[600_000];
         Arrays.fill(padding, (byte) 1);
         Files.write(first, padding, StandardOpenOption.APPEND);
-        append(first, row(NOW - 16 * 60_000L, "step/start", ""));
+        // The bounded tail can begin between steps, after the turn header.
+        append(first, row(NOW - 16 * 60_000L, "step/end", ""));
         var source = new DeepSeekSource(root, CLOCK);
         expect(source, AiState.IDLE, 0);
-        append(first, row(NOW, "step/start", ""));
+        append(first, row(NOW, "step/end", ""));
+        expect(new DeepSeekSource(root, CLOCK), AiState.WORKING, 0);
         expect(source, AiState.WORKING, 0);
         append(first, "not json\n");
         append(first, row(NOW, "user/message", "\"content\":\"" + "x".repeat(2_200_000) + "\""));
@@ -110,6 +173,9 @@ public final class DeepSeekSourceTest {
         try {
             expect(new DeepSeekSource(root.resolve("missing"), CLOCK), AiState.IDLE, 0);
             lifecycle(root.resolve("lifecycle"));
+            pendingRequests(root.resolve("pending"));
+            outcomes(root.resolve("outcomes"));
+            inheritedHistory(root.resolve("history"));
             bounds(root.resolve("bounds"));
             System.out.println("DeepSeek Harness status tests passed");
         } finally {

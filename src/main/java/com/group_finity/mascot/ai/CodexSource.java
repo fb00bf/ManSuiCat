@@ -81,12 +81,14 @@ public final class CodexSource implements AiSource {
     private static final class Rollout {
         private BasicFileAttributes previous;
         private long offset, lastActivity, completed;
-        private boolean child, running, asyncQuestion, truncated;
-        private final Set<String> prompts = new HashSet<>();
+        private boolean child, running, truncated;
+        private String turn = "";
+        private final Set<String> questions = new HashSet<>(), asyncQuestions = new HashSet<>();
+        private final Set<String> approvals = new HashSet<>();
 
         AiState state(long now) {
             if (!running) return AiState.IDLE;
-            if (asyncQuestion || !prompts.isEmpty()) {
+            if (!questions.isEmpty() || !asyncQuestions.isEmpty() || !approvals.isEmpty()) {
                 return now - lastActivity <= QUESTION_TIMEOUT ? AiState.ASKING : AiState.IDLE;
             }
             return now - lastActivity <= WORK_TIMEOUT ? AiState.WORKING : AiState.IDLE;
@@ -100,8 +102,9 @@ public final class CodexSource implements AiSource {
             try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)) {
                 if (fresh) {
                     offset = lastActivity = completed = 0;
-                    truncated = running = asyncQuestion = false;
-                    prompts.clear();
+                    truncated = running = false;
+                    turn = "";
+                    clearRequests();
                     // A forked subagent embeds a copy of the parent's events and
                     // metadata. Only the first header identifies this file.
                     int size = channel.read(ByteBuffer.wrap(buffer, 0, 32 * 1024));
@@ -120,7 +123,8 @@ public final class CodexSource implements AiSource {
                     // A complete turn, including its reply or cancellation, may
                     // have fallen outside our read window. Never resurrect it.
                     running = false;
-                    answered();
+                    turn = "";
+                    clearRequests();
                     truncated = true;
                 }
                 channel.position(start);
@@ -174,27 +178,35 @@ public final class CodexSource implements AiSource {
 
         private void accept(Event event) {
             if (event.time <= 0) return;
-            lastActivity = event.time;
             if (truncated && (event.kind.equals("response_item") || event.type.equals("token_count"))) {
                 // The turn boundary can precede the bounded tail in a long-running session.
                 running = true;
             }
             if (event.kind.equals("event_msg")) {
                 switch (event.type) {
-                    case "task_started", "turn_started", "task_complete", "turn_complete", "turn_aborted",
-                            "turn_failed", "task_aborted" -> {
-                        truncated = asyncQuestion = false;
-                        prompts.clear();
-                        running = event.type.endsWith("_started");
-                        if (!event.failed && event.type.endsWith("_complete")) {
-                            completed = Math.max(completed, event.time);
-                        }
+                    case "task_started", "turn_started" -> {
+                        truncated = false;
+                        clearRequests();
+                        running = true;
+                        turn = event.turn;
                     }
-                    case "request_user_input", "exec_approval_request", "apply_patch_approval_request",
-                            "request_permissions", "elicitation_request" -> ask(event.call);
-                    case "user_message", "user_input_response", "approval_response" -> answered();
+                    case "task_complete", "turn_complete", "turn_aborted", "turn_failed", "task_aborted", "task_failed" -> {
+                        if (!event.failed && event.type.endsWith("_complete")) completed = Math.max(completed, event.time);
+                        // A delayed end still counts for unread, but must not end the newer turn.
+                        if (!turn.isEmpty() && !event.turn.isEmpty() && !turn.equals(event.turn)) return;
+                        truncated = false;
+                        clearRequests();
+                        running = false;
+                        turn = "";
+                    }
+                    case "request_user_input", "elicitation_request" -> ask(questions, event.call);
+                    case "exec_approval_request", "apply_patch_approval_request", "request_permissions" ->
+                            ask(approvals, event.call);
+                    case "approval_response" -> resolve(approvals, event.call);
+                    case "user_input_response" -> answer(event.call);
+                    case "user_message" -> answer("");
                     case "item_completed" -> {
-                        if (event.item.equals("UserMessage")) answered();
+                        if (event.item.equals("UserMessage")) answer("");
                     }
                 }
             } else if (event.kind.equals("response_item")) {
@@ -202,28 +214,44 @@ public final class CodexSource implements AiSource {
                     case "function_call", "custom_tool_call" -> {
                         if (event.name.equals("request_user_input_async")) {
                             // Its immediate function result only acknowledges delivery.
-                            running = asyncQuestion = true;
+                            ask(asyncQuestions, event.call);
                         } else if (event.name.equals("request_user_input")
                                 || event.name.equals("mcp__message_user__request_user_input")) {
-                            ask(event.call);
+                            ask(questions, event.call);
                         }
                     }
-                    case "function_call_output", "custom_tool_call_output" -> prompts.remove(event.call);
+                    case "function_call_output", "custom_tool_call_output" -> {
+                        questions.remove(event.call);
+                        approvals.remove(event.call);
+                    }
                     case "message" -> {
-                        if (event.role.equals("user")) answered();
+                        if (event.role.equals("user")) answer("");
                     }
                 }
             }
+            lastActivity = event.time;
         }
 
-        private void ask(String call) {
+        private void ask(Set<String> pending, String call) {
             running = true;
-            prompts.add(call);
+            pending.add(call);
         }
 
-        private void answered() {
-            prompts.clear();
-            asyncQuestion = false;
+        // A response to one tool must not dismiss a concurrent approval or question.
+        // Older rollouts may record a user reply without a call ID.
+        private static void resolve(Set<String> pending, String call) {
+            if (call.isEmpty()) pending.clear();
+            else pending.remove(call);
+        }
+
+        private void answer(String call) {
+            resolve(questions, call);
+            resolve(asyncQuestions, call);
+        }
+
+        private void clearRequests() {
+            answer("");
+            approvals.clear();
         }
     }
 
@@ -231,7 +259,7 @@ public final class CodexSource implements AiSource {
      * tool results, credentials and image strings are never decoded as events. */
     private static final class Event {
         long time;
-        String kind = "", type = "", item = "", role = "", name = "", call = "";
+        String kind = "", type = "", item = "", role = "", name = "", call = "", turn = "";
         boolean failed;
 
         boolean read(JsonParser p) throws IOException {
@@ -266,6 +294,7 @@ public final class CodexSource implements AiSource {
                         case "name" -> name = p.getText();
                         case "role" -> role = p.getText();
                         case "call_id" -> call = p.getText();
+                        case "turn_id" -> turn = p.getText();
                     }
                 } else p.skipChildren();
             }

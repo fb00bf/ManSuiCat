@@ -98,7 +98,7 @@ public final class DeepSeekSource implements AiSource {
     private final class Session {
         private BasicFileAttributes previous;
         private long offset, activity, completed;
-        private boolean running, child, inherited;
+        private boolean running, child, inherited, truncated;
         private final Set<String> questions = new HashSet<>(), approvals = new HashSet<>();
 
         AiState state(long now) {
@@ -119,7 +119,7 @@ public final class DeepSeekSource implements AiSource {
             try (var channel = FileChannel.open(path, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)) {
                 if (fresh) {
                     offset = activity = completed = 0;
-                    running = child = inherited = false;
+                    running = child = inherited = truncated = false;
                     questions.clear();
                     approvals.clear();
                     // The first frame identifies delegated agents, even in a large file.
@@ -128,6 +128,7 @@ public final class DeepSeekSource implements AiSource {
                 previous = attrs;
                 if (child) return;
                 long start = Math.max(offset, attrs.size() - input.capacity());
+                if (start > offset) truncated = true;
                 read(channel, start, (int) (attrs.size() - start), false);
             }
         }
@@ -184,14 +185,18 @@ public final class DeepSeekSource implements AiSource {
             if (inherited || e.time <= 0) return;
             switch (e.type) {
                 case "turn/start", "turn/end" -> {
+                    truncated = false;
                     running = e.type.equals("turn/start");
                     questions.clear();
                     approvals.clear();
                     if (!running && e.reason.equals("completed")) completed = Math.max(completed, e.time);
                 }
                 case "step/start", "step/end", "tool/call" -> {
+                    // A trailing step cannot reopen a finished turn. A bounded tail,
+                    // however, can start midway through a turn whose header we missed.
+                    if (e.type.equals("step/end") && !running && !truncated) return;
                     running = true;
-                    if (e.name.equals("ask_user_question")) questions.add(e.call);
+                    if (e.type.equals("tool/call") && e.name.equals("ask_user_question")) questions.add(e.call);
                 }
                 case "tool/result" -> questions.remove(e.call);
                 case "approval/asked" -> { running = true; approvals.add(e.id); }
@@ -223,6 +228,7 @@ public final class DeepSeekSource implements AiSource {
         }
 
         private void data(JsonParser p) throws IOException {
+            String messageCall = "";
             while (p.nextToken() == JsonToken.FIELD_NAME) {
                 String key = p.currentName();
                 JsonToken token = p.nextToken();
@@ -231,7 +237,7 @@ public final class DeepSeekSource implements AiSource {
                     case "callId" -> call = p.getValueAsString("");
                     case "id" -> id = p.getValueAsString("");
                     case "message" -> {
-                        if (token == JsonToken.START_OBJECT) call = field(p, "toolCallId");
+                        if (token == JsonToken.START_OBJECT) messageCall = field(p, "toolCallId");
                     }
                     case "reason" -> {
                         if (token == JsonToken.START_OBJECT) reason = field(p, "kind");
@@ -239,6 +245,7 @@ public final class DeepSeekSource implements AiSource {
                 }
                 p.skipChildren();
             }
+            if (call.isEmpty()) call = messageCall;
         }
 
         private String field(JsonParser p, String wanted) throws IOException {

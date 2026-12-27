@@ -1,6 +1,7 @@
 package com.group_finity.mascot.win;
 
 import com.group_finity.mascot.Mascot;
+import com.group_finity.mascot.ai.AiClient;
 import com.group_finity.mascot.image.ImagePairLoader;
 import com.group_finity.mascot.image.ImagePairs;
 import com.group_finity.mascot.win.WindowsTranslucentWindow.Sprite;
@@ -28,6 +29,31 @@ import javax.swing.JWindow;
 public final class WindowsRenderingTest {
     private static void check(boolean ok, String detail) {
         if (!ok) throw new AssertionError(detail);
+    }
+
+    private static void clients() {
+        String family = "OpenAI.Codex_2p2nqsd0c76g0";
+        String store = "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.930.3930.0_x64__2p2nqsd0c76g0\\app\\ChatGPT.exe";
+        for (var owner : new WindowsClient[]{
+                new WindowsClient("D:\\应用\\Codex.EXE", ""),
+                new WindowsClient("ChatGPT.exe", family.toUpperCase(java.util.Locale.ROOT)),
+                new WindowsClient("", family),
+                new WindowsClient(store, "")}) {
+            check(owner.client() == AiClient.CODEX, "Missed Codex " + owner);
+        }
+        for (String name : new String[]{"DeepSeek Harness.exe", "deepseekharness.exe", "DeepSeek-Harness.EXE"}) {
+            check(new WindowsClient(name, "").client() == AiClient.DEEPSEEK, name);
+        }
+        for (var owner : new WindowsClient[]{
+                new WindowsClient("", ""), new WindowsClient("chatgpt.exe", ""),
+                new WindowsClient("ChatGPT.exe", "OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0"),
+                new WindowsClient(store, "Other.App_2p2nqsd0c76g0"),
+                new WindowsClient(store.replace("OpenAI.Codex_", "Other.Codex_"), ""),
+                new WindowsClient("C:\\Codex\\WindowsTerminal.exe", ""),
+                new WindowsClient("powershell.exe", family),
+                new WindowsClient("MyCodex.exe", ""), new WindowsClient("msedge.exe", "")}) {
+            check(owner.client() == null, "Unrelated window cleared unread " + owner);
+        }
     }
 
     private static void coordinates() {
@@ -199,6 +225,9 @@ public final class WindowsRenderingTest {
             });
             var petHandle = Native.getWindowPointer(pet);
             var coverHandle = Native.getWindowPointer(cover);
+            var owner = WindowsClient.owner(coverHandle);
+            check(Path.of(owner.image()).getFileName().toString().equalsIgnoreCase("java.exe")
+                    && owner.client() == null, "Native foreground owner lookup failed " + owner);
             await(() -> above(coverHandle, petHandle), "Cannot cover pet with a topmost window");
             EventQueue.invokeAndWait(() -> {
                 menu.setUndecorated(true);
@@ -267,6 +296,7 @@ public final class WindowsRenderingTest {
     }
 
     public static void main(String[] args) throws Exception {
+        clients();
         coordinates();
         pack("Neuron", 55);
         pack("LinPianpian", 68);

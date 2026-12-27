@@ -6,9 +6,6 @@ import com.group_finity.mascot.ai.AiClient;
 import javax.swing.JWindow;
 import com.group_finity.mascot.win.jna.User32;
 import com.sun.jna.Native;
-import com.sun.jna.ptr.IntByReference;
-import java.nio.file.Path;
-import java.util.Locale;
 import com.group_finity.mascot.Mascot;
 import com.group_finity.mascot.environment.Environment;
 import com.group_finity.mascot.environment.MascotEnvironment;
@@ -34,16 +31,8 @@ extends NativeFactory {
         var api = User32.INSTANCE;
         var handle = api.GetForegroundWindow();
         if (handle == null || !WindowsEnvironment.onDesktop(handle)) return null;
-        var pid = new IntByReference();
-        api.GetWindowThreadProcessId(handle, pid);
-        String name = ProcessHandle.of(Integer.toUnsignedLong(pid.getValue()))
-                .flatMap(process -> process.info().command())
-                .map(path -> Path.of(path).getFileName().toString().toLowerCase(Locale.ROOT)).orElse("");
-        return switch (name) {
-            case "codex.exe" -> AiClient.CODEX;
-            case "deepseek harness.exe", "deepseekharness.exe", "deepseek-harness.exe" -> AiClient.DEEPSEEK;
-            default -> null;
-        };
+        var client = WindowsClient.owner(handle).client();
+        return client != null && handle.equals(api.GetForegroundWindow()) ? client : null;
     }
 
     @Override public JWindow newIndicatorWindow() { return new WindowsPetWindow(); }

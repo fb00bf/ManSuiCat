@@ -63,11 +63,17 @@ Let Man Sui follow **Codex** and Lin Pianpian follow **DeepSeek Harness**. While
 2. Right-click Lin Pianpian and turn on her switch. Click the **AI link** label or arrow and select **DeepSeek Harness**.
 3. Choose which indicators to show. All three are on by default. To see only questions and completed tasks, turn off **Show working**.
 
-| Pet bubbles | Status | When it appears |
-| :---: | --- | --- |
-| <img src="docs/images/ai/working.gif" width="92" alt="Three dots bounce in turn"> | Working | The client is running a task. The bubble disappears when the client is idle. |
-| <img src="docs/images/ai/asking.gif" width="92" alt="A question mark tilts every 2 seconds"> | Question | The client records a request for input or approval. Bringing the app forward leaves the question mark visible until you respond or the request ends. |
-| <img src="docs/images/ai/unread.gif" width="92" alt="An envelope opens every 2.4 seconds"> | Unread | A task finished in the background. Bringing the client’s desktop window to the front clears the envelope. If the window was already in front when the task finished, no envelope appears. |
+| Working | Question | Unread |
+| :---: | :---: | :---: |
+| <img src="docs/images/ai/working.gif" width="216" alt="Three dots bounce in turn above Man Sui and Lin Pianpian as they sit together"> | <img src="docs/images/ai/asking.gif" width="216" alt="Question marks sway continuously above both pets, with two twinkling stars"> | <img src="docs/images/ai/unread.gif" width="216" alt="Both pets open their arms as heart-sealed envelopes pulse above them"> |
+
+These previews show the animations in development. The v1.4.0 downloads still use the previous animations.
+
+- **Working** · Three dots bounce in turn while a task runs. The bubble disappears when the client is idle.
+- **Question** · The client is waiting for input or approval. The question mark keeps swaying even after you switch back, until you respond or the request ends.
+- **Unread** · When a task finishes in the background, a sealed envelope pulses like a heartbeat. Bringing the client’s desktop window forward clears it. If the window is already in front when the task finishes, no envelope appears.
+
+When several tasks share a client, questions take priority over running tasks. Once all tasks stop, the envelope appears if a successful completion is still unread. Failed or cancelled tasks never create a new envelope.
 
 Each pet follows one client. Several pets can follow the same client and share its status while keeping their own display preferences. AI link is off by default. Restarting ManSuiCat resets these preferences. Newly added pets and copies created by **Split** start with the defaults too.
 
