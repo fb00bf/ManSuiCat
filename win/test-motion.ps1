@@ -10,6 +10,8 @@ $tests = @(
     'NashornCompatibility',
     'com.group_finity.mascot.PlatformTraversalTest',
     'com.group_finity.mascot.PopulationTest',
+    'com.group_finity.mascot.PetStoreTest',
+    'com.group_finity.mascot.PetSessionTest',
     'com.group_finity.mascot.ai.CodexSourceTest',
     'com.group_finity.mascot.ai.DeepSeekSourceTest',
     'com.group_finity.mascot.ai.AiLinkTest',

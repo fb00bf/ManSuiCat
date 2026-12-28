@@ -76,6 +76,7 @@ public final class PetMenu extends JDialog {
     private final JButton add = new JButton(text("add"));
     private final JButton language = new JButton(text("language"));
     private final JButton split = new JButton(text("split"));
+    private final JButton remove = new JButton(text("remove"));
     private final JButton actions = new JButton(text("actions"));
     private final JButton appearance = new JButton(text("appearance"));
     private final JButton ai = new JButton(text("ai"));
@@ -138,7 +139,6 @@ public final class PetMenu extends JDialog {
         JPanel body = panel();
         body.setFocusable(true);
         setContentPane(body);
-        JButton remove = new JButton(text("remove"));
         JButton settings = new JButton(text("settings"));
         JButton quit = new JButton(text("quit"));
         var fm = getFontMetrics(menuFont);
@@ -156,8 +156,10 @@ public final class PetMenu extends JDialog {
             else updateActions();
         });
         remove.addActionListener(e -> {
-            dispose();
-            if (attached()) pet.dispose();
+            if (closing || !attached()) return;
+            if (typing.isRunning()) commit();
+            if (manager.deletePet(pet)) dispose();
+            else updateActions();
         });
         settings.addActionListener(e -> {
             var screen = getGraphicsConfiguration();
@@ -668,6 +670,7 @@ public final class PetMenu extends JDialog {
         for (var choice : addChoices) choice.setEnabled(canAdd);
         if (pet == null) return;
         split.setEnabled(manager.canSplit(pet));
+        remove.setEnabled(attached() && manager.getCount() > 1);
         follow.setSelected(pet.isFollowingMouse());
         aiEnabled.setSelected(pet.ai().enabled());
         if (!choices.isEmpty()) {
@@ -679,14 +682,14 @@ public final class PetMenu extends JDialog {
     private int enteredLimit() {
         try {
             int n = Integer.parseInt(input.getText().strip());
-            if (n >= 1 && n <= 20) return n;
+            if (n >= 1 && n <= Manager.MAX_PETS) return n;
         } catch (NumberFormatException ignored) {}
         return manager.getLimit();
     }
 
     private void step(int delta) {
         closeSubmenu();
-        save(Math.min(20, Math.max(1, enteredLimit() + delta)));
+        save(Math.min(Manager.MAX_PETS, Math.max(1, enteredLimit() + delta)));
     }
 
     private void commit() { save(enteredLimit()); }
@@ -711,7 +714,7 @@ public final class PetMenu extends JDialog {
 
     private void updateArrows(int value) {
         down.setEnabled(value > 1);
-        up.setEnabled(value < 20);
+        up.setEnabled(value < Manager.MAX_PETS);
     }
 
     public static boolean isOpenFor(Mascot pet) {

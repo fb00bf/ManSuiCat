@@ -38,30 +38,19 @@ public class MascotEnvironment {
     }
 
     public Area getWorkArea(Boolean ignoreSettings) {
-        if (this.currentWorkArea != null) {
-            if (ignoreSettings.booleanValue() || Boolean.parseBoolean(Main.getInstance().getProperties().getProperty("Multiscreen", "true"))) {
-                if (this.currentWorkArea != this.impl.getWorkArea() && this.currentWorkArea.toRectangle().contains(this.impl.getWorkArea().toRectangle()) && this.impl.getWorkArea().contains(this.mascot.getAnchor().x, this.mascot.getAnchor().y)) {
-                    this.currentWorkArea = this.impl.getWorkArea();
-                    return this.currentWorkArea;
-                }
-                if (this.currentWorkArea.contains(this.mascot.getAnchor().x, this.mascot.getAnchor().y)) {
-                    return this.currentWorkArea;
-                }
-            } else {
-                return this.currentWorkArea;
-            }
+        var screens = impl.getScreens();
+        if (screens.size() <= 1) return currentWorkArea = impl.getWorkArea();
+        boolean multiple = ignoreSettings || Boolean.parseBoolean(
+                Main.getInstance().getProperties().getProperty("Multiscreen", "true"));
+        // The desktop union can include empty space below a shorter display.
+        // Keep the same physical screen on a shared edge.
+        Point p = mascot.getAnchor();
+        if (currentWorkArea != null && screens.contains(currentWorkArea)
+                && (!multiple || currentWorkArea.contains(p.x, p.y))) return currentWorkArea;
+        for (Area area : screens) {
+            if (area.contains(p.x, p.y)) return currentWorkArea = area;
         }
-        if (this.impl.getWorkArea().contains(this.mascot.getAnchor().x, this.mascot.getAnchor().y)) {
-            this.currentWorkArea = this.impl.getWorkArea();
-            return this.currentWorkArea;
-        }
-        for (Area area : this.impl.getScreens()) {
-            if (!area.contains(this.mascot.getAnchor().x, this.mascot.getAnchor().y)) continue;
-            this.currentWorkArea = area;
-            return this.currentWorkArea;
-        }
-        this.currentWorkArea = this.impl.getWorkArea();
-        return this.currentWorkArea;
+        return currentWorkArea = impl.getWorkArea();
     }
 
     public Area getActiveIE() {

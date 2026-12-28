@@ -34,7 +34,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 public final class Main {
     public static final String NAME = "ManSuiCat";
-    public static final String VERSION = "1.4.0";
+    public static final String VERSION = "1.4.1";
     private static final Logger log = Logger.getLogger(Main.class.getName());
     private static final Main instance = new Main();
     private final Path data = dataDirectory();
@@ -131,7 +131,8 @@ public final class Main {
         for (var character : catalog.characters()) {
             if (!loadConfiguration(character.imageSet())) throw new IOException("Cannot load " + character.id());
         }
-        if (!manager.addCharacter(catalog.defaultCharacter().id())) {
+        var store = new PetStore(settings.getParent());
+        if (!manager.restore(store.load())) {
             throw new IOException("Cannot create the default character");
         }
         var image = ImageIO.read(Path.of("img/icon.png").toFile());
@@ -146,17 +147,13 @@ public final class Main {
                     PetMenu.openTray(manager);
                 } else if (SwingUtilities.isLeftMouseButton(event)) {
                     if (manager.getCount() == 0) manager.addCharacter(catalog.defaultCharacter().id());
-                } else if (SwingUtilities.isMiddleMouseButton(event) && event.getClickCount() == 2) {
-                    if (manager.isExitOnLastRemoved()) {
-                        manager.setExitOnLastRemoved(false);
-                        manager.disposeAll();
-                    } else {
-                        manager.addCharacter(catalog.defaultCharacter().id());
-                    }
                 }
             }
         });
         SystemTray.getSystemTray().add(icon);
+        // Only the instance that owns the lock and finished startup may write.
+        manager.remember(store);
+        Runtime.getRuntime().addShutdownHook(new Thread(manager::saveBeforeExit, "ManSuiCat-exit"));
         manager.start();
         LoginItem.migrateIfNeeded();
     }
@@ -229,6 +226,7 @@ public final class Main {
         if (!exiting.compareAndSet(false, true)) return;
         manager.setExitOnLastRemoved(false);
         manager.stop();
+        manager.saveBeforeExit();
         manager.disposeAll();
         System.exit(0);
     }

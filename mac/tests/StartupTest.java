@@ -1,5 +1,7 @@
 package com.group_finity.mascot;
 
+import com.group_finity.mascot.ai.AiClient;
+import com.group_finity.mascot.ai.AiState;
 import com.group_finity.mascot.menu.MenuText;
 import com.group_finity.mascot.menu.PetMenu;
 import java.awt.Container;
@@ -32,34 +34,102 @@ public final class StartupTest {
         return null;
     }
 
-    private static void checkSecondLaunch(Path state) throws Exception {
-        var second = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+    private static void launch(Path state, String phase) throws Exception {
+        boolean duplicate = phase.equals("duplicate");
+        var builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Dapple.awt.UIElement=true", "-Dmansui.data.dir=" + state.toAbsolutePath(),
-                "-cp", System.getProperty("java.class.path"), Main.class.getName()).inheritIO().start();
-        if (!second.waitFor(6, TimeUnit.SECONDS)) {
-            second.destroyForcibly();
-            throw new AssertionError("Duplicate launch did not exit");
+                "-Djava.util.logging.config.file=conf/logging.properties",
+                "-cp", System.getProperty("java.class.path"),
+                duplicate ? Main.class.getName() : StartupTest.class.getName());
+        String library = System.getProperty("mansui.dock.library");
+        if (library != null) builder.command().add(1, "-Dmansui.dock.library=" + library);
+        if (!duplicate) builder.command().add(phase);
+        builder.environment().put("CODEX_HOME", state.resolve("codex").toString());
+        builder.environment().put("DSH_HOME", state.resolve("harness").toString());
+        var child = builder.inheritIO().start();
+        if (!child.waitFor(duplicate ? 6 : 30, TimeUnit.SECONDS)) {
+            child.destroyForcibly();
+            throw new AssertionError(phase + " launch did not exit");
         }
-        if (second.exitValue() != 0) throw new AssertionError("Second launch was not a clean no-op");
+        if (child.exitValue() != 0) throw new AssertionError(phase + " launch failed");
+    }
+
+    private static void awaitVisible(int count) throws Exception {
+        var visible = new AtomicBoolean();
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (!visible.get() && System.nanoTime() < deadline) {
+            Thread.sleep(40);
+            EventQueue.invokeAndWait(() -> visible.set(Arrays.stream(Window.getWindows())
+                    .filter(w -> w instanceof JWindow && w.isShowing() && w.getWidth() == 102).count() == count));
+        }
+        if (!visible.get()) throw new AssertionError("Expected " + count + " visible pets at 80% scaling");
+    }
+
+    private static void checkRestored(Path state, Main app) throws Exception {
+        var manager = app.getManager();
+        var pets = manager.members();
+        if (pets.size() != 3 || manager.getScalePercent() != 80 || manager.getLimit() != 3
+                || !"zh-CN".equals(app.getLanguageTag())) throw new AssertionError("Restart lost global settings or pets");
+        var first = pets.get(0);
+        var lin = pets.get(1);
+        var copy = pets.get(2);
+        if (!first.getImageSet().equals("Neuron") || !lin.getImageSet().equals("LinPianpian")
+                || !copy.getImageSet().equals("Neuron") || !first.isFollowingMouse()
+                || lin.isFollowingMouse() || copy.isFollowingMouse()
+                || first.opacity(false) != 65 || lin.opacity(false) != 75 || copy.opacity(false) != 90
+                || first.isGlass() || copy.isGlass() || lin.isGlass() != lin.supportsGlass()
+                || (lin.supportsGlass() && lin.opacity(true) != 55)) {
+            throw new AssertionError("Restart lost pet order, appearance or mouse following");
+        }
+        if (!first.ai().enabled() || first.ai().client() != AiClient.CODEX || first.ai().shows(AiState.WORKING)
+                || !lin.ai().enabled() || lin.ai().client() != AiClient.DEEPSEEK || lin.ai().shows(AiState.ASKING)
+                || copy.ai().enabled() || copy.ai().client() != AiClient.DEEPSEEK || copy.ai().shows(AiState.UNREAD)
+                || !copy.ai().shows(AiState.WORKING) || !first.ai().shows(AiState.UNREAD)) {
+            throw new AssertionError("Restart lost per-pet AI settings");
+        }
+        awaitVisible(3);
+        Path file = state.resolve("conf/pets.json");
+        var bytes = Files.readAllBytes(file);
+        var modified = Files.getLastModifiedTime(file);
+        launch(state, "duplicate");
+        app.run();
+        if (!modified.equals(Files.getLastModifiedTime(file)) || !Arrays.equals(bytes, Files.readAllBytes(file))
+                || !pets.equals(manager.members())) {
+            throw new AssertionError("Duplicate launch rewrote saved pets or replaced live pets");
+        }
+        EventQueue.invokeAndWait(() -> button(new PetMenu(new JPanel(), lin, manager), "退出").doClick(0));
+        throw new AssertionError("Restored instance did not exit");
     }
 
     public static void main(String[] args) {
         try {
-            var state = Files.createTempDirectory(Path.of("."), "state");
-            System.setProperty("mansui.data.dir", state.toAbsolutePath().toString());
-            var file = Files.createDirectory(state.resolve("conf")).resolve("settings.properties");
-            Files.writeString(file, "Language=en-GB\nScaling=0.8\nMascotLimit=4\nBreeding=false\nThrowing=false\nActiveShimeji=Weuron\n");
+            if (args.length == 0) {
+                // The real Quit handler terminates the process. Relaunch against the same isolated data.
+                var state = Files.createTempDirectory(Path.of("."), "state").toAbsolutePath();
+                var file = Files.createDirectory(state.resolve("conf")).resolve("settings.properties");
+                Files.writeString(file, "Language=en-GB\nScaling=0.8\nMascotLimit=4\nBreeding=false\nThrowing=false\nActiveShimeji=Weuron\n");
+                launch(state, "initial");
+                launch(state, "restored");
+                System.out.println("Quit, restore, visible duplicate characters and single-instance protection passed.");
+                return;
+            }
+            var state = Path.of(System.getProperty("mansui.data.dir"));
+            var file = state.resolve("conf/settings.properties");
             var defaults = Path.of("conf/settings.properties");
             var before = Files.readString(defaults);
             var app = Main.getInstance();
             app.run();
+            if (args[0].equals("restored")) {
+                checkRestored(state, app);
+                return;
+            }
             var manager = app.getManager();
             if (manager.getCount("Neuron") != 1 || manager.getScalePercent() != 80 || manager.getLimit() != 4
                     || !"en-GB".equals(app.getLanguageTag())) {
                 throw new AssertionError("First launch or preference migration failed");
             }
             var original = manager.members().get(0);
-            checkSecondLaunch(state);
+            launch(state, "duplicate");
             app.run();
             manager.setLimit(3, manager.members().get(0));
             var saved = new Properties();
@@ -112,14 +182,7 @@ public final class StartupTest {
                 }
             });
             // Wait for the first animation tick and AppKit's window handoff.
-            var bothVisible = new AtomicBoolean();
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-            while (!bothVisible.get() && System.nanoTime() < deadline) {
-                Thread.sleep(40);
-                EventQueue.invokeAndWait(() -> bothVisible.set(Arrays.stream(Window.getWindows())
-                        .filter(w -> w instanceof JWindow && w.isShowing() && w.getWidth() == 102).count() == 2));
-            }
-            if (!bothVisible.get()) throw new AssertionError("Expected both pets on screen at 80% scaling");
+            awaitVisible(2);
             saved.clear();
             try (var in = Files.newInputStream(file)) { saved.load(in); }
             if (!"zh-CN".equals(saved.getProperty("Language")) || !"3".equals(saved.getProperty("MascotLimit"))
@@ -132,6 +195,22 @@ public final class StartupTest {
                         || button(menu, "设置") == null || button(menu, "退出") == null) {
                     throw new AssertionError("Tray language did not update the pet menu");
                 }
+                if (!manager.addCharacter("mansui")) throw new AssertionError("Could not add a second Man Sui");
+                var lin = manager.members().get(1);
+                var copy = manager.members().get(2);
+                original.setFollowingMouse(true);
+                original.setAppearance(false, 65);
+                original.ai().setShown(AiState.WORKING, false);
+                original.ai().setEnabled(true);
+                lin.setAppearance(false, 75);
+                if (lin.supportsGlass()) lin.setAppearance(true, 55);
+                lin.ai().setClient(AiClient.DEEPSEEK);
+                lin.ai().setShown(AiState.ASKING, false);
+                lin.ai().setEnabled(true);
+                copy.setAppearance(false, 90);
+                copy.ai().setClient(AiClient.DEEPSEEK);
+                copy.ai().setShown(AiState.UNREAD, false);
+                // Quit on the same EDT turn, before the coalesced save can fire.
                 System.out.println("Single instance, tray, language persistence and pet menu passed. Testing exit.");
                 button(menu, "退出").doClick(0);
                 throw new AssertionError("Exit did not terminate the application");

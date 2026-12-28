@@ -46,6 +46,11 @@ public abstract class Environment {
         return platforms;
     }
 
+    /** Last applied layout, in the same logical coordinates used for pet anchors. */
+    public DesktopLayout getLayout() {
+        return layout;
+    }
+
     // Replace borders only after a geometry change. Actions hold onto them
     // across ticks and expect their identity and motion deltas to be stable.
     void applyLayout(DesktopLayout next) {

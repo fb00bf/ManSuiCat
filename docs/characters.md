@@ -1,6 +1,6 @@
 # 添加桌宠角色
 
-源文件集中在 [src/embedded/characters](../src/embedded/characters)。在这个目录内创建一个角色文件夹，将它的目录名追加到 [catalog.properties](../src/embedded/characters/catalog.properties) 的 `characters` 列表。列表顺序决定“添加”子菜单的顺序，第一项也是启动时出现的角色。
+源文件集中在 [src/embedded/characters](../src/embedded/characters)。在这个目录内创建一个角色文件夹，将它的目录名追加到 [catalog.properties](../src/embedded/characters/catalog.properties) 的 `characters` 列表。列表顺序决定“添加”子菜单的顺序，首次启动或没有可恢复的角色时，程序会添加列表中的第一位。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -47,4 +47,6 @@ MANSUI_TEST_LIVE=true ./mac/test-motion.sh
 .\win\test-motion.ps1 -Live
 ```
 
-检查构建输出中的帧数，分别测试专属动作、同类分化和跨角色互动。分化开始时即占用一个全局名额。缩放对所有角色生效，外观和跟随鼠标按实例独立保存于运行时。
+检查构建输出中的帧数，分别测试专属动作、同类分化和跨角色互动。分化开始时即占用一个全局名额。全局上限可设为 1 到 50 只。缩放对所有角色生效。每只桌宠独立保存外观、跟随鼠标和 AI 联动设置，分身出生时使用默认设置。
+
+重启恢复使用角色目录名识别角色。发布后请保持目录名稳定。验证时可以添加两只同一角色，设置不同的透明度和 AI 客户端，退出再打开，确认两只都保留了各自的选择。

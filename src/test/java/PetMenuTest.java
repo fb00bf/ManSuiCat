@@ -21,7 +21,7 @@ public final class PetMenuTest {
     private static final class Population extends Manager {
         int limit = 3;
         int scale = 100;
-        Mascot kept, split, removed;
+        Mascot kept, split;
         @Override public int getScalePercent() { return scale; }
         @Override public void setScalePercent(int percent) { scale = percent; }
         @Override public int getLimit() { return limit; }
@@ -29,7 +29,7 @@ public final class PetMenuTest {
         @Override public boolean canAdd() { return getCount() < limit; }
         @Override public void setLimit(int value, Mascot keep) { limit = value; kept = keep; }
         @Override public boolean split(Mascot parent) { split = parent; return true; }
-        @Override public void remove(Mascot pet) { removed = pet; pet.setManager(null); }
+        @Override public void remove(Mascot pet) { pet.setManager(null); }
     }
 
     private static void check(boolean ok, String message) {
@@ -180,7 +180,7 @@ public final class PetMenuTest {
         JTextField input = (JTextField) find(menu, JTextField.class::isInstance);
         wheel(input, -1);
         check("4".equals(input.getText()) && manager.limit == 4, "Wheel did not apply");
-        for (String invalid : new String[]{"", "0", "21", "1.3"}) {
+        for (String invalid : new String[]{"", "0", "51", "1.3"}) {
             input.setText(invalid);
             input.postActionEvent();
             check(manager.limit == 4 && "4".equals(input.getText()), "Accepted " + invalid);
@@ -195,11 +195,11 @@ public final class PetMenuTest {
         menu = open(source, pet, manager, true);
         check(!button(menu, "添加").isEnabled() && !button(menu, "分化").isEnabled(), "Population controls enabled when full");
         input = (JTextField) find(menu, JTextField.class::isInstance);
-        input.setText("19");
+        input.setText("49");
         input.postActionEvent();
         arrow(menu, "增加上限").doClick(0);
         wheel(input, -1);
-        check(manager.limit == 20 && !arrow(menu, "增加上限").isEnabled()
+        check(manager.limit == 50 && "50".equals(input.getText()) && !arrow(menu, "增加上限").isEnabled()
                 && arrow(menu, "降低上限").isEnabled(), "Maximum buttons");
         Mascot other = new Mascot("Neuron");
         other.setManager(manager);
@@ -265,9 +265,7 @@ public final class PetMenuTest {
         menu = open(source, pet, manager, false);
         button(menu, "分化").doClick(0);
         check(manager.split == pet, "Wrong split target");
-        menu = open(source, pet, manager, false);
-        button(menu, "删除").doClick(0);
-        check(manager.removed == pet && !menu.isDisplayable(), "Wrong delete target");
+        pet.dispose();
     }
 
     private static void checkCharacters() {
@@ -287,6 +285,11 @@ public final class PetMenuTest {
             check(!tray.isDisplayable() && manager.getCount("Neuron") == 1 && manager.isExitOnLastRemoved(), "Tray add");
             var mansui = manager.members().get(0);
             var menu = new PetMenu(source, mansui, manager);
+            check(!button(menu, "删除").isEnabled() && button(menu, "退出").isEnabled(),
+                    "Last pet must disable Delete and keep Quit available");
+            button(menu, "删除").doClick(0);
+            check(menu.isDisplayable() && manager.getCount() == 1 && mansui.getManager() == manager,
+                    "Disabled delete removed the last pet");
             picker = submenu(menu, "添加");
             checkTheme(menu, "添加", picker, false);
             capture(picker.getContentPane(), "MANSUI_ADD_CAPTURE");
@@ -316,6 +319,31 @@ public final class PetMenuTest {
             checkGradient(tray, false);
             check(!button(tray, "添加").isEnabled(), "Full tray add");
             tray.dispose();
+
+            menu = new PetMenu(source, mansui, manager);
+            check(button(menu, "删除").isEnabled(), "Cannot delete one of several pets");
+            button(menu, "删除").doClick(0);
+            check(!menu.isDisplayable() && mansui.getManager() == null && manager.getCount("LinPianpian") == 2,
+                    "Wrong delete target");
+
+            menu = new PetMenu(source, lin, manager);
+            var remove = button(menu, "删除");
+            check(remove.isEnabled(), "Same-character copies must count separately");
+            // The count can change between menu refreshes and a queued click.
+            manager.members().get(1).dispose();
+            remove.doClick(0);
+            check(!remove.isEnabled() && menu.isDisplayable() && manager.getCount() == 1
+                    && lin.getManager() == manager && button(menu, "退出").isEnabled(),
+                    "Stale click removed the last pet");
+            check(manager.addCharacter("mansui"), "Could not add a second pet");
+            var input = (JTextField) find(menu, JTextField.class::isInstance);
+            input.postActionEvent();
+            check(remove.isEnabled(), "Delete stayed disabled after a second pet arrived");
+            input.setText("1");
+            remove.doClick(0);
+            check(!remove.isEnabled() && manager.getCount() == 1 && lin.getManager() == manager,
+                    "Pending limit and Delete together removed the last pet");
+            menu.dispose();
         } finally {
             manager.disposeAll();
             manager.setLimit(oldLimit, null);
@@ -516,6 +544,9 @@ public final class PetMenuTest {
         var input = (JTextField) find(tray, JTextField.class::isInstance);
         wheel(input, -1);
         check(manager.limit == 4, "Tray limit did not apply");
+        input.setText("50");
+        input.postActionEvent();
+        check(manager.limit == 50 && !arrow(tray, "增加上限").isEnabled(), "Tray maximum");
         button(submenu(tray, "全局缩放"), "80%").doClick(0);
         check(manager.scale == 80 && !tray.isDisplayable(), "Tray scale did not apply");
 

@@ -22,12 +22,43 @@ import java.util.logging.Logger;
 public class Manager {
     private static final Logger log = Logger.getLogger(Manager.class.getName());
     public static final int TICK_INTERVAL = 40;
+    public static final int MAX_PETS = 50;
+    private static final int DEFAULT_LIMIT = 20;
     public static final List<Integer> SCALE_PERCENTAGES = List.of(20, 40, 60, 80, 100, 120);
     private final List<Mascot> mascots = new ArrayList<>();
     private static final String LIMIT = "MascotLimit";
     private volatile boolean exitOnLastRemoved = true;
     private Thread thread;
     private final AiMonitor ai = new AiMonitor();
+    private volatile PetSession session;
+
+    void remember(PetStore store) {
+        session = new PetSession(store, this::snapshot);
+    }
+
+    void petsChanged() {
+        PetSession current = session;
+        if (current != null) current.changed();
+    }
+
+    void saveBeforeExit() {
+        PetSession current = session;
+        if (current != null) current.close();
+    }
+
+    List<PetStore.Entry> snapshot() {
+        synchronized (mascots) {
+            if (mascots.isEmpty()) return List.of();
+            var layout = NativeFactory.getInstance().getEnvironment().getLayout();
+            var catalog = Main.getInstance().getCharacters();
+            var records = new ArrayList<PetStore.Entry>();
+            for (var pet : mascots) {
+                var character = catalog.byImageSet(pet.getImageSet());
+                if (character != null) records.add(PetPlacement.capture(pet, character.id(), layout));
+            }
+            return records;
+        }
+    }
 
     public void setExitOnLastRemoved(boolean exitOnLastRemoved) {
         this.exitOnLastRemoved = exitOnLastRemoved;
@@ -126,15 +157,15 @@ public class Manager {
 
     public int getLimit() {
         try {
-            int saved = Integer.parseInt(Main.getInstance().getProperties().getProperty(LIMIT, "20"));
-            return Math.max(1, Math.min(20, saved));
+            String saved = Main.getInstance().getProperties().getProperty(LIMIT);
+            return saved == null ? DEFAULT_LIMIT : Math.max(1, Math.min(MAX_PETS, Integer.parseInt(saved)));
         } catch (NumberFormatException badLimit) {
-            return 20;
+            return DEFAULT_LIMIT;
         }
     }
 
     public void setLimit(int value, Mascot keep) {
-        int limit = Math.max(1, Math.min(20, value));
+        int limit = Math.max(1, Math.min(MAX_PETS, value));
         synchronized (mascots) {
             Main.getInstance().getProperties().setProperty(LIMIT, Integer.toString(limit));
             for (int i = mascots.size() - 1; mascots.size() > limit; i--) {
@@ -198,16 +229,46 @@ public class Manager {
 
     /** Add the chosen character independently of the pet that opened the menu. */
     public boolean addCharacter(String id) {
+        return create(id, null, null, 0);
+    }
+
+    /** Register the entire population before starting the motion clock, even
+     * for pets whose first frame will be delayed. Never replay a saved action. */
+    boolean restore(List<PetStore.Entry> saved) {
+        var catalog = Main.getInstance().getCharacters();
+        var pets = saved.stream().filter(e -> catalog.byId(e.character()) != null).limit(getLimit()).toList();
+        if (!pets.isEmpty()) {
+            var desktop = NativeFactory.getInstance().getEnvironment();
+            desktop.init();
+            var placement = new PetPlacement(desktop);
+            // Space arrivals by 120 ms, capping the whole group at 1.5 s.
+            int span = Math.min(120 * (pets.size() - 1), 1500);
+            for (var record : pets) {
+                int delay = span * getCount() / Math.max(1, pets.size() - 1) / TICK_INTERVAL;
+                create(record.character(), record, placement, delay);
+            }
+        }
+        return getCount() > 0 || addCharacter(catalog.defaultCharacter().id());
+    }
+
+    private boolean create(String id, PetStore.Entry saved, PetPlacement placement, int delay) {
         var app = Main.getInstance();
         var character = app.getCharacters().byId(id);
         if (character == null || !canAdd()) return false;
         var config = app.getConfiguration(character.imageSet());
         if (config == null) return false;
         var pet = new Mascot(character.imageSet());
-        pet.setAnchor(new Point(-4000, -4000));
         pet.setLookRight(Math.random() < 0.5);
         try {
-            pet.setBehavior(config.buildBehavior(null, pet));
+            if (saved == null) {
+                pet.setAnchor(new Point(-4000, -4000));
+                pet.setBehavior(config.buildBehavior(null, pet));
+            } else {
+                var pose = config.motionPose("Falling", 0).getImage().getImage(pet.isLookRight());
+                pet.setAnchor(placement.drop(saved, pose));
+                pet.restore(saved, delay);
+                pet.setBehavior(config.buildBehavior(config.getSchema().getString("Fall")));
+            }
             // Animation ticks may reserve the last slot while we prepare the window.
             if (!add(pet)) return false;
             setExitOnLastRemoved(true);
@@ -216,7 +277,7 @@ public class Manager {
             log.log(Level.SEVERE, "Cannot create " + id, error);
             pet.dispose();
             var messages = app.getLanguageBundle();
-            if (messages != null) Main.showError(messages.getString("FailedInitialiseFirstActionErrorMessage")
+            if (saved == null && messages != null) Main.showError(messages.getString("FailedInitialiseFirstActionErrorMessage")
                     + "\n" + error.getMessage());
             return false;
         }
@@ -228,6 +289,7 @@ public class Manager {
             if (canAdd()) {
                 mascot.setManager(this);
                 mascots.add(mascot);
+                petsChanged();
                 return true;
             }
         }
@@ -235,9 +297,21 @@ public class Manager {
         return false;
     }
 
+    // Recheck the menu action under the same lock as births and limit changes.
+    public boolean deletePet(Mascot pet) {
+        synchronized (mascots) {
+            if (mascots.size() <= 1 || !mascots.contains(pet)) return false;
+            pet.dispose();
+            return true;
+        }
+    }
+
     public void remove(Mascot mascot) {
         synchronized (mascots) {
-            if (mascots.remove(mascot)) mascot.setManager(null);
+            if (mascots.remove(mascot)) {
+                mascot.setManager(null);
+                petsChanged();
+            }
         }
     }
 

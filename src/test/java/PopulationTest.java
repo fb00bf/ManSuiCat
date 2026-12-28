@@ -67,8 +67,16 @@ public final class PopulationTest {
     private static void exercise(Group group) throws Exception {
         var app = Main.getInstance();
         var settings = app.getProperties();
-        settings.setProperty("MascotLimit", "50");
-        require(group.getLimit() == 20, "Legacy ceiling");
+        settings.remove("MascotLimit");
+        require(group.getLimit() == 20, "Default limit changed");
+        settings.setProperty("MascotLimit", "invalid");
+        require(group.getLimit() == 20, "Invalid limit fallback");
+        settings.setProperty("MascotLimit", "17");
+        require(group.getLimit() == 17, "Lost existing limit");
+        settings.setProperty("MascotLimit", "51");
+        require(group.getLimit() == 50, "Over-limit preference");
+        group.setLimit(51, null);
+        require("50".equals(settings.getProperty("MascotLimit")), "Saved out-of-range limit");
         settings.setProperty("Breeding", "false");
         require(app.loadConfiguration("Neuron"), "Pack setup");
         Mascot parent = new Mascot("Neuron");

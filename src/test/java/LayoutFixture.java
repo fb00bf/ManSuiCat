@@ -7,7 +7,11 @@ import java.util.Map;
 public final class LayoutFixture {
     public static void set(Environment env, Rectangle platform) {
         Rectangle screen = new Rectangle(0, 39, 1800, 1130);
-        var layout = new DesktopLayout(Map.of("Test", screen), List.of(platform));
+        set(env, new DesktopLayout(Map.of("Test", screen), List.of(platform)));
+    }
+
+    public static void set(Environment env, DesktopLayout layout) {
+        Rectangle screen = layout.bounds();
         env.applyLayout(layout);
         env.getScreen().set(screen);
         env.getScreen().set(screen);

@@ -32,7 +32,8 @@ implements Serializable {
     private static AtomicInteger lastId = new AtomicInteger();
     private final int id;
     private final String imageSet;
-    private final AiSettings ai = new AiSettings();
+    private final AiSettings ai = new AiSettings(this::preferencesChanged);
+    private int arrivalDelay;
     private AiIndicator indicator;
     private final TranslucentWindow window = NativeFactory.getInstance().newTransparentWindow();
     private volatile Manager manager = null;
@@ -144,6 +145,10 @@ implements Serializable {
     }
 
     void tick() {
+        if (arrivalDelay > 0) {
+            arrivalDelay--;
+            return;
+        }
         // A paused pet still has to return when its display is disconnected.
         if (!disposed && environment.recoverDisplay() && !isAnimating()) present();
         if (this.isAnimating()) {
@@ -187,6 +192,26 @@ implements Serializable {
     }
 
     public AiSettings ai() { return ai; }
+
+    // Restore only persistent preferences, before joining the live population.
+    void restore(PetStore.Entry entry, int delay) {
+        arrivalDelay = delay;
+        normalOpacity = entry.normalOpacity();
+        glassOpacity = entry.glassOpacity();
+        glass = entry.glass() && supportsGlass();
+        window.setAppearance(glass, opacity(glass));
+        followingMouse = entry.follow();
+        ai.setClient(entry.client());
+        ai.setShown(AiState.WORKING, entry.working());
+        ai.setShown(AiState.ASKING, entry.asking());
+        ai.setShown(AiState.UNREAD, entry.unread());
+        ai.setEnabled(entry.aiEnabled());
+    }
+
+    private void preferencesChanged() {
+        Manager owner = manager;
+        if (owner != null) owner.petsChanged();
+    }
 
     // Keep updating signals while a pet is paused or its menu is open.
     synchronized void updateSignal(AiMonitor monitor, java.util.List<Rectangle> occupied) {
@@ -362,6 +387,7 @@ implements Serializable {
         else normalOpacity = percent;
         glass = useGlass;
         window.setAppearance(useGlass, percent);
+        preferencesChanged();
     }
 
     public boolean isFollowingMouse() {
@@ -369,7 +395,9 @@ implements Serializable {
     }
 
     public void setFollowingMouse(boolean enabled) {
+        if (followingMouse == enabled) return;
         followingMouse = enabled;
+        preferencesChanged();
     }
 
     public boolean isDragging() {

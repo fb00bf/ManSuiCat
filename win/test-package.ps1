@@ -91,6 +91,23 @@ public static class PetWindows {
             && GetWindowRect(handle, out after) && rect.Equals(after);
     }
 
+    public static int Count(uint processId) {
+        int count = 0;
+        EnumWindows(delegate(IntPtr handle, IntPtr arg) {
+            uint id;
+            Rect bounds;
+            GetWindowThreadProcessId(handle, out id);
+            if (id == processId && IsWindowVisible(handle) && GetWindowRect(handle, out bounds)
+                    && bounds.Right - bounds.Left >= 64 && bounds.Bottom - bounds.Top >= 64) {
+                var name = new StringBuilder(128);
+                GetClassName(handle, name, name.Capacity);
+                if (name.ToString() == "SunAwtWindow") count++;
+            }
+            return true;
+        }, IntPtr.Zero);
+        return count;
+    }
+
     public static bool Visible(uint processId) {
         Sample = "No visible AWT window";
         bool found = false;
@@ -156,7 +173,7 @@ function Wait-PetWindow([string]$Root, [int]$ExpectedId = 0) {
     throw "Expected one visible pet with transparent padding in $Root. Last sample: $([PetWindows]::Sample)"
 }
 
-function Test-PetLauncher([string]$Root) {
+function Test-PetLauncher([string]$Root, [int]$ExpectedCount = 0) {
     $oldPath = $env:PATH
     $oldJava = $env:JAVA_HOME
     $oldLocal = $env:LOCALAPPDATA
@@ -170,6 +187,11 @@ function Test-PetLauncher([string]$Root) {
         $second = Start-PetLauncher $Root
         Start-Sleep -Seconds 4
         [void](Wait-PetWindow $Root $originalId)
+        if ($ExpectedCount) {
+            $count = [PetWindows]::Count($originalId)
+            if ($count -ne $ExpectedCount) { throw "Expected $ExpectedCount restored pets after a repeat launch, got $count" }
+            Write-Host "Restored $count saved pet windows with the bundled runtime"
+        }
         Write-Host "Verified desktop pet and single-instance launch in $Root"
     } finally {
         $env:PATH = $oldPath
@@ -224,7 +246,16 @@ try {
     }
     $chinese = Join-Path $temp ("ManSuiCat " + [char]0x6EE1 + [char]0x7A57)
     Rename-Item -LiteralPath (Join-Path $temp 'ManSuiCat') -NewName (Split-Path -Leaf $chinese)
-    Test-PetLauncher $chinese
+    # This test uses a temporary profile or a verified clean account. Exercise
+    # the real launcher with both characters and a duplicate in the same save.
+    $conf = Join-Path $state 'conf'
+    [void][IO.Directory]::CreateDirectory($conf)
+    [IO.File]::WriteAllText((Join-Path $conf 'settings.properties'), "Breeding=false`nScaling=1.0`nMascotLimit=3`n")
+    $pets = Join-Path $conf 'pets.json'
+    $saved = '{"version":1,"pets":[{"character":"mansui","x":0.2},{"character":"lin-pianpian","x":0.5},{"character":"mansui","x":0.8,"normalOpacity":70}]}'
+    [IO.File]::WriteAllText($pets, $saved)
+    Test-PetLauncher $chinese 3
+    if ([IO.File]::ReadAllText($pets) -ne $saved) { throw 'Duplicate launch changed the pet save.' }
     if (!(Test-Path (Join-Path $chinese 'runtime\bin\javaw.exe'))) { throw 'Runtime disappeared.' }
 } finally {
     if (!$PortableOnly) {

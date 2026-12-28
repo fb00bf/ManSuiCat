@@ -2,6 +2,13 @@
 
 English · [简体中文](CHANGELOG.zh-CN.md) · [README](README-EN.md)
 
+## 1.4.1
+
+- **Your pets return when you reopen ManSuiCat.** Each pet keeps its own appearance, opacity for both modes, cursor following and AI link preferences, even if you have two copies of the same character. Upgrading preserves global preferences. Per-pet settings are saved starting with this version.
+- Pets drop in near their previous positions on the same displays. If a window has closed, they land on a new ledge or the desktop. Pets from a disconnected display return to the main screen. Opening the app again while it’s running leaves the group as it is.
+- **Pet limit** now accepts 1 to 50 pets. The default is still 20. **Remove** is disabled for the last pet. Choose **Quit** to close the app.
+- Fixed an unread envelope that could linger after switching back to Codex on Windows. The question mark keeps swaying while a reply is pending, and the envelope pulses like a heartbeat. Failed and cancelled tasks no longer trigger new unread alerts.
+
 ## 1.4.0
 
 - Added **AI link**, off by default. Right-click a pet to link it to Codex or DeepSeek Harness. Multiple pets can follow the same client.
