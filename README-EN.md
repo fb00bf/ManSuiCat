@@ -82,16 +82,16 @@ All downloads include both characters and Java 17.
 
 Both editions run on **Windows x64** and share your pets and preferences.
 
-- **[Download the EXE installer](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-setup.exe)**. Run the installer, choose a folder and open ManSuiCat from the Start menu.
-- **[Download the portable ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-windows-x64-portable.zip)**. Right-click the ZIP, choose **Extract All** and double-click `ManSuiCat.exe` in the extracted folder.
+- **[Download the EXE installer](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.1/ManSuiCat-1.4.1-windows-x64-setup.exe)**. Run the installer, choose a folder and open ManSuiCat from the Start menu.
+- **[Download the portable ZIP](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.1/ManSuiCat-1.4.1-windows-x64-portable.zip)**. Right-click the ZIP, choose **Extract All** and double-click `ManSuiCat.exe` in the extracted folder.
 
-If Windows reports an unknown publisher, check the download source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/SHA256SUMS.txt) first.
+If Windows reports an unknown publisher, check the download source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.1/SHA256SUMS.txt) first.
 
 ### macOS
 
 Requires **Apple silicon** and macOS 11 or later.
 
-[Download the Mac DMG](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/ManSuiCat-1.4.0-macos-arm64.dmg). Open the disk image and drag **ManSuiCat** on the left into **Applications** on the right. Once the copy finishes, eject the disk image and open ManSuiCat from Applications.
+[Download the Mac DMG](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.1/ManSuiCat-1.4.1-macos-arm64.dmg). Open the disk image and drag **ManSuiCat** on the left into **Applications** on the right. Once the copy finishes, eject the disk image and open ManSuiCat from Applications.
 
 If you have [Homebrew](https://brew.sh/), run these commands in Terminal.
 
@@ -103,7 +103,7 @@ open -a ManSuiCat
 
 **Upgrading from v1.2.0 or earlier on Mac?** Older versions can’t install DMG updates. Quit the old app and use the DMG once, choosing **Replace** when prompted. If you installed with Homebrew, use the upgrade command below.
 
-If macOS can’t verify the developer, check the source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.0/SHA256SUMS.txt). If you trust this copy, follow [Apple’s guide](https://support.apple.com/en-us/102445) to choose **Open Anyway** under **System Settings → Privacy & Security**. Stop if macOS reports malware or a damaged file.
+If macOS can’t verify the developer, check the source and [SHA-256 checksum](https://github.com/fb00bf/ManSuiCat/releases/download/v1.4.1/SHA256SUMS.txt). If you trust this copy, follow [Apple’s guide](https://support.apple.com/en-us/102445) to choose **Open Anyway** under **System Settings → Privacy & Security**. Stop if macOS reports malware or a damaged file.
 
 ## Updates and removal
 
