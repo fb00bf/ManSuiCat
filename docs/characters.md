@@ -13,9 +13,15 @@
 ## 准备素材
 
 1. 参考 [林翩翩的配置](../src/embedded/characters/lin-pianpian/character.properties)，用 UTF-8 保存。目录名使用小写英文字母、数字和连字符。每个角色的 `imageSet` 必须唯一，打包时会生成 `img/<imageSet>/`。满穗沿用原有的 `Neuron` 标识。
-2. 填写 `displayName.zh-CN`、`displayName.zh-TW`、`displayName.ja-JP` 和英文 `displayName.default`。专属动作在 `exclusiveActionName.<语言代码>` 下单独翻译，默认值用英语。菜单默认使用金穗色渐变（`wheat`），设置 `menuTheme=celadon` 可使用林翩翩的豆青绿渐变。
+2. 填写 `displayName.zh-CN`、`displayName.zh-TW`、`displayName.ja-JP` 和英文 `displayName.default`。专属动作在 `exclusiveActionName.<语言代码>` 下单独翻译，默认值用英语。菜单默认使用金穗色渐变（`wheat`），林翩翩使用豆青色（`celadon`），琼华使用淡紫色（`lilac`）。同一角色的 AI 提示也使用该配色。
 3. 准备 128 × 128 透明 PNG。按共用 XML 设置脚底、坐姿、悬挂和分化的锚点。引擎自动生成朝向相反的镜像。拥抱和抛起会用到 `CompanionReach` 中的伸手帧，双方各取自己的图片。`CompanionToss` 使用独立的 `toss.png`，抬手时要保留完整的头发和手臂。搬窗帧 `shime34–36` 给窗口边角留了空，不能用于抛起同伴。
 4. 在角色动作文件里写一个名为 `Exclusive`、类型为 `Animate` 的地面动画。参考[翩翩起舞](../src/embedded/characters/lin-pianpian/conf/actions.xml)。每个 `Duration` 单位为 40 毫秒。可选的 `ClimbIntro` 用于从地面上墙时的过渡，恢复半途攀爬时直接使用公共爬墙动作。
+
+### 琼华
+
+[琼华](../src/embedded/characters/qionghua/character.properties) 使用 50 张公共动作图和 20 张专属动作图。运行源码构建的桌宠，选择 **添加 → 琼华**。落地后从她的淡紫色菜单选择 **动作 → 琼花漫天**。她会接花、抬眼、低头致意，再把花藏到身后。
+
+[动作时间表](../src/embedded/characters/qionghua/conf/actions.xml) 首尾都使用站姿，中间依次播放 `flower01.png` 至 `flower20.png`，共 116 刻（4.64 秒）。双脚以 `64,128` 为锚点。检查时留意两个朝向的花枝是否完整、鞠躬停顿时花雨是否继续飘动，以及回到站姿时脚底是否移动。
 
 ## 调整角色大小
 

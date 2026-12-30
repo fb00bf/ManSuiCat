@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mascot xmlns="http://www.group-finity.com/Mascot">
+    <ActionList>
+        <Action Name="Exclusive" Type="Animate" BorderType="Floor">
+            <Animation>
+                <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/flower01.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower02.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/flower03.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower04.png" ImageAnchor="64,128" Velocity="0,0" Duration="4" />
+                <Pose Image="/flower05.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower06.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower07.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/flower08.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower09.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower10.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/flower11.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/flower12.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower13.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower14.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/flower15.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/flower16.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+                <Pose Image="/flower17.png" ImageAnchor="64,128" Velocity="0,0" Duration="7" />
+                <Pose Image="/flower18.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower19.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/flower20.png" ImageAnchor="64,128" Velocity="0,0" Duration="5" />
+                <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="6" />
+            </Animation>
+        </Action>
+    </ActionList>
+</Mascot>

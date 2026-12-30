@@ -247,14 +247,14 @@ try {
     $chinese = Join-Path $temp ("ManSuiCat " + [char]0x6EE1 + [char]0x7A57)
     Rename-Item -LiteralPath (Join-Path $temp 'ManSuiCat') -NewName (Split-Path -Leaf $chinese)
     # This test uses a temporary profile or a verified clean account. Exercise
-    # the real launcher with both characters and a duplicate in the same save.
+    # the real launcher with all three characters and a duplicate in the same save.
     $conf = Join-Path $state 'conf'
     [void][IO.Directory]::CreateDirectory($conf)
-    [IO.File]::WriteAllText((Join-Path $conf 'settings.properties'), "Breeding=false`nScaling=1.0`nMascotLimit=3`n")
+    [IO.File]::WriteAllText((Join-Path $conf 'settings.properties'), "Breeding=false`nScaling=1.0`nMascotLimit=4`n")
     $pets = Join-Path $conf 'pets.json'
-    $saved = '{"version":1,"pets":[{"character":"mansui","x":0.2},{"character":"lin-pianpian","x":0.5},{"character":"mansui","x":0.8,"normalOpacity":70}]}'
+    $saved = '{"version":1,"pets":[{"character":"mansui","x":0.2},{"character":"lin-pianpian","x":0.4},{"character":"qionghua","x":0.6},{"character":"mansui","x":0.8,"normalOpacity":70}]}'
     [IO.File]::WriteAllText($pets, $saved)
-    Test-PetLauncher $chinese 3
+    Test-PetLauncher $chinese 4
     if ([IO.File]::ReadAllText($pets) -ne $saved) { throw 'Duplicate launch changed the pet save.' }
     if (!(Test-Path (Join-Path $chinese 'runtime\bin\javaw.exe'))) { throw 'Runtime disappeared.' }
 } finally {

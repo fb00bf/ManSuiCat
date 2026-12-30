@@ -276,7 +276,11 @@ public final class WindowsRenderingTest {
             for (var pose : new Sprite[]{sprite("/Neuron/shime1.png", false), sprite("/Neuron/shime20.png", true),
                     sprite("/Neuron/toss.png", false), sprite("/LinPianpian/dance06.png", false),
                     sprite("/LinPianpian/shime20.png", true), sprite("/LinPianpian/shime21.png", true),
-                    sprite("/LinPianpian/shime12.png", false), sprite("/LinPianpian/toss.png", true), null}) {
+                    sprite("/LinPianpian/shime12.png", false), sprite("/LinPianpian/toss.png", true),
+                    sprite("/Qionghua/shime1.png", false), sprite("/Qionghua/shime20.png", true),
+                    sprite("/Qionghua/flower06.png", false), sprite("/Qionghua/shime21.png", false),
+                    sprite("/Qionghua/flower14.png", true), sprite("/Qionghua/shime12.png", false),
+                    sprite("/Qionghua/toss.png", true), null}) {
                 view.present(pose == null ? null : bounds, pose);
                 EventQueue.invokeAndWait(() -> {
                     check(window.isShowing() == (pose != null), "Visibility on " + device.getIDstring());
@@ -300,6 +304,7 @@ public final class WindowsRenderingTest {
         coordinates();
         pack("Neuron", 55);
         pack("LinPianpian", 68);
+        pack("Qionghua", 70);
         EventQueue.invokeAndWait(WindowsRenderingTest::opacity);
         var desktop = GraphicsEnvironment.getLocalGraphicsEnvironment();
         var env = new WindowsEnvironment();
@@ -318,6 +323,6 @@ public final class WindowsRenderingTest {
                     "Missing space for legs over taskbar on " + device.getIDstring());
             if (Boolean.getBoolean("mansui.test.live")) live(device, work);
         }
-        System.out.println("Windows coordinates, work areas, both characters' poses and mirrors passed");
+        System.out.println("Windows coordinates, work areas, all three characters' poses and mirrors passed");
     }
 }

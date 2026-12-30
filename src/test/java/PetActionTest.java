@@ -126,6 +126,33 @@ public final class PetActionTest {
         check(pet.getBehavior() != action, "Dance did not finish");
     }
 
+    private static void flowers(boolean right) {
+        var action = pet.getBehavior();
+        var origin = new Point(pet.getAnchor());
+        var stand = ImagePairs.getImage("/Qionghua/shime1.png", right);
+        // Opening stance, twenty painted frames, and the return to standing.
+        int[] durations = {4, 5, 4, 5, 4, 5, 5, 6, 5, 5, 6, 6, 5, 5, 6, 6, 6, 7, 5, 5, 5, 6};
+        int tick = 0;
+        for (int frame = 0; frame < durations.length; frame++) {
+            String name = frame == 0 || frame == durations.length - 1 ? "shime1"
+                    : "flower" + (frame < 10 ? "0" : "") + frame;
+            for (int i = 0; i < durations[frame]; i++) {
+                step(1);
+                tick++;
+                pose(name);
+                check(pet.getBehavior() == action && pet.isLookRight() == right,
+                        "Flower sequence ended early or turned at tick " + tick);
+                var image = pet.getImage();
+                check(pet.getAnchor().equals(origin) && image.getCenter().equals(stand.getCenter())
+                                && image.getSize().equals(stand.getSize()) && image.getPadding().bottom() == 0,
+                        "Flower sequence moved or lost ground contact at tick " + tick);
+            }
+        }
+        check(tick == 116 && tick * Manager.TICK_INTERVAL == 4640, "Wrong flower sequence duration");
+        step(1);
+        check(pet.getBehavior() != action, "Flower sequence did not finish");
+    }
+
     private static void floor() {
         place(700, 1080, true);
         options(EnumSet.range(EXCLUSIVE, JUMP));
@@ -135,6 +162,11 @@ public final class PetActionTest {
             place(700, 1080, false);
             play(EXCLUSIVE);
             dance();
+        } else if ("Qionghua".equals(pet.getImageSet())) {
+            flowers(true);
+            place(700, 1080, false);
+            play(EXCLUSIVE);
+            flowers(false);
         } else {
             step(55);
             pose("shime29a");
@@ -410,5 +442,6 @@ public final class PetActionTest {
         Main.getInstance().getProperties().setProperty("Breeding", "true");
         exercise("Neuron");
         exercise("LinPianpian");
+        exercise("Qionghua");
     }
 }

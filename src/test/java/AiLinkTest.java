@@ -231,11 +231,15 @@ public final class AiLinkTest {
     private static void rendering() {
         var wheat = new AiBadge("wheat");
         var green = new AiBadge("celadon");
+        var lilac = new AiBadge("lilac");
         for (AiState state : List.of(WORKING, ASKING, UNREAD)) {
             int period = state == ASKING ? 2000 : state == UNREAD ? 2400 : 1400;
             var pixels = render(wheat, state, period);
             check(pixels[0] == 0 && pixels[40*92+46] >>> 24 == 255, "Badge alpha");
-            check(!Arrays.equals(pixels, render(green, state, period)), "Identical themes");
+            var greenPixels = render(green, state, period);
+            var lilacPixels = render(lilac, state, period);
+            check(!Arrays.equals(pixels, greenPixels) && !Arrays.equals(pixels, lilacPixels)
+                    && !Arrays.equals(greenPixels, lilacPixels), "Identical themes");
             check(!Arrays.equals(pixels, render(wheat, state, period + 320)), "Static badge");
             for (int t = 0; t < period; t += 40) {
                 var frame = render(wheat, state, t);
@@ -247,7 +251,7 @@ public final class AiLinkTest {
             }
         }
         check(Arrays.stream(render(wheat, IDLE, 0)).allMatch(pixel -> pixel == 0), "Idle left stale pixels");
-        for (var badge : List.of(wheat, green)) {
+        for (var badge : List.of(wheat, green, lilac)) {
             // The closed envelope scales with its seal. Its two peaks have
             // different sizes, and the upper edge never swings away from the body.
             int rest = envelopeWidth(badge, 0);

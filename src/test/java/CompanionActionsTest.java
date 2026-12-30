@@ -36,8 +36,8 @@ public final class CompanionActionsTest {
         check(manager.availableActions(a).isEmpty() && manager.availableActions(b).isEmpty()
                 && !manager.play(b, PetAction.SIT), "Busy pet could be interrupted by another command");
         boolean close = false, poseSeen = false;
-        boolean lin = a.getImageSet().equals("LinPianpian") || b.getImageSet().equals("LinPianpian");
-        int approach = 2 * (int) Math.round((lin ? 35 : 23) * Manager.scale());
+        boolean bothManSui = a.getImageSet().equals("Neuron") && b.getImageSet().equals("Neuron");
+        int approach = 2 * (int) Math.round((bothManSui ? 23 : 35) * Manager.scale());
         int height = 0;
         for (int i = 0; i < 180 && (CompanionActions.busy(a) || CompanionActions.busy(b)); i++) {
             // Exercise both orders in the manager's frame list.
@@ -75,6 +75,16 @@ public final class CompanionActionsTest {
         b.tick();
         check(b.getBehavior().toString().equals("Behavior(FollowMouse)"), "Partner did not resume pursuit");
         b.setFollowingMouse(false);
+    }
+
+    private static void exercisePair(Mascot a, Mascot b) throws Exception {
+        for (int scale : Manager.SCALE_PERCENTAGES) {
+            a.getManager().setScalePercent(scale);
+            for (boolean toss : new boolean[]{false, true}) {
+                exercise(a, b, toss);
+                if (!a.getImageSet().equals(b.getImageSet())) exercise(b, a, toss);
+            }
+        }
     }
 
     private static void window(Mascot a, Mascot b) throws Exception {
@@ -149,7 +159,13 @@ public final class CompanionActionsTest {
         try {
             Main app = Main.getInstance();
             app.getProperties().setProperty("MascotLimit", "10");
-            check(app.loadConfiguration("Neuron") && app.loadConfiguration("LinPianpian"), "Cannot load packs");
+            String[] characters = {"Neuron", "LinPianpian", "Qionghua"};
+            for (String name : characters) {
+                check(app.loadConfiguration(name), "Cannot load " + name);
+                int expected = name.equals("Neuron") ? 23 : 35;
+                check(app.getCharacters().byImageSet(name).hugApproachOffset() == expected,
+                        "Wrong approach distance for " + name);
+            }
             var env = NativeFactory.getInstance().getEnvironment();
             Mascot a = new Mascot("Neuron"), b = new Mascot("Neuron"), c = new Mascot("Neuron");
             LayoutFixture.set(env, new Rectangle(500, 1080, 800, 89));
@@ -171,11 +187,7 @@ public final class CompanionActionsTest {
             // At 100%, the guest's feet cross the window's lower edge at the apex.
             env.getActiveIE().set(new Rectangle(300, 200, 900, 700));
             env.getActiveIE().setVisible(true);
-            for (int scale : Manager.SCALE_PERCENTAGES) {
-                group.setScalePercent(scale);
-                exercise(a, b, false);
-                exercise(a, b, true);
-            }
+            exercisePair(a, b);
             group.setScalePercent(100);
             window(a, b);
             interrupt(a, b);
@@ -190,22 +202,18 @@ public final class CompanionActionsTest {
             check(!CompanionActions.busy(a) && !CompanionActions.busy(b) && b.getAnchor().x == 1100,
                     "Interaction did not terminate on removal");
             b.dispose();
-            var lin = new Mascot("LinPianpian");
-            group.add(lin);
-            for (int scale : Manager.SCALE_PERCENTAGES) {
-                group.setScalePercent(scale);
-                for (boolean toss : new boolean[]{false, true}) {
-                    exercise(a, lin, toss);
-                    exercise(lin, a, toss);
-                }
-            }
             a.dispose();
-            var otherLin = new Mascot("LinPianpian");
-            group.add(otherLin);
-            for (int scale : Manager.SCALE_PERCENTAGES) {
-                group.setScalePercent(scale);
-                exercise(lin, otherLin, false);
-                exercise(lin, otherLin, true);
+            // The Man Sui pair already ran against the window. Isolate each remaining pair.
+            for (int i = 1; i < characters.length; i++) {
+                for (int j = 0; j <= i; j++) {
+                    var first = new Mascot(characters[j]);
+                    var second = new Mascot(characters[i]);
+                    group.add(first);
+                    group.add(second);
+                    exercisePair(first, second);
+                    first.dispose();
+                    second.dispose();
+                }
             }
             System.out.println("Same and mixed character contact, flight, independent settings, eligibility and interruption passed");
         } finally {

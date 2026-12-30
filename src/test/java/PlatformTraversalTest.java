@@ -135,14 +135,16 @@ public final class PlatformTraversalTest {
             WindowTraversalTest.checkCrawlClearance();
         }
         checkDockScales(group);
-        pet.dispose();
         Main app = Main.getInstance();
-        if (!app.loadConfiguration("LinPianpian")) throw new AssertionError("Cannot load Lin Pianpian");
-        config = app.getConfiguration("LinPianpian");
-        pet = new Mascot("LinPianpian");
-        require(group.add(pet), "could not attach Lin Pianpian");
-        checkDockScales(group);
-        System.out.println("Screen edges and both characters' rounded Dock climbs passed at all six scales");
+        for (String imageSet : new String[]{"LinPianpian", "Qionghua"}) {
+            pet.dispose();
+            require(app.loadConfiguration(imageSet), "Cannot load " + imageSet);
+            config = app.getConfiguration(imageSet);
+            pet = new Mascot(imageSet);
+            require(group.add(pet), "could not attach " + imageSet);
+            checkDockScales(group);
+        }
+        System.out.println("Screen edges and all three characters' rounded Dock climbs passed at all six scales");
     }
 
     private static void checkDockScales(Manager group) throws Exception {

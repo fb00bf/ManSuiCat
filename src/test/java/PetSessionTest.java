@@ -124,8 +124,10 @@ public final class PetSessionTest {
         LayoutFixture.set(desktop, layout);
         var group = new Manager();
         try {
-            var saved = List.of(normal("mansui", "left", .75), normal("lin-pianpian", "main", .5));
+            var saved = List.of(normal("mansui", "left", .75), normal("lin-pianpian", "main", .5),
+                    normal("qionghua", "above", .3));
             require(group.restore(saved), "Multiple screens");
+            require(group.getCount("Qionghua") == 1, "Missing Qionghua after restore");
             var first = group.members().get(0);
             require(first.getAnchor().equals(new Point(-360, 121)), "Negative display origin");
             for (int i = 0; i < 5; i++) for (var pet : group.members()) pet.tick();
@@ -171,7 +173,9 @@ public final class PetSessionTest {
     public static void main(String[] args) throws Exception {
         var app = Main.getInstance();
         app.getProperties().setProperty("Breeding", "false");
-        require(app.loadConfiguration("Neuron") && app.loadConfiguration("LinPianpian"), "Character setup");
+        for (var character : app.getCharacters().characters()) {
+            require(app.loadConfiguration(character.imageSet()), "Character setup " + character.id());
+        }
         NativeFactory.getInstance().getEnvironment().init();
         lifecycle(new PetStore(Files.createTempDirectory(Path.of("."), "pet-session")));
         displays();

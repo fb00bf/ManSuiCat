@@ -23,31 +23,38 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 /** Focusable context menu for the otherwise non-focusable transparent pet. */
 public final class PetMenu extends JDialog {
     enum Palette {
-        WHEAT(false), CELADON(true);
+        WHEAT(0xFFF9E6, 0xFFDD91, 0xDDB567, 0x402C18, 0x9A5208, 0x998978,
+                0xFFCC62, 0xEEAE3D, 0xD7A452, 0xC8FFFEF8, 0xD9B569, 0xE8CB92, 0xFFCE66, 0xFFDA85, 0xC2BEB6),
+        CELADON(0xECF4DF, 0xA7CBA5, 0x779D74, 0x243C25, 0x23593A, 0x597155,
+                0x90BE8D, 0x7DB083, 0x608E65, 0xC8F8FFF6, 0x799A74, 0xA2BE98, 0x93CE99, 0xADD4A9, 0xABBDA8),
+        LILAC(0xFAF5FF, 0xD8C3EA, 0xA189BB, 0x382646, 0x653981, 0x766582,
+                0xCDB1E5, 0xB898D6, 0x9372AF, 0xC8FEFAFF, 0xA487BD, 0xC4AED6, 0xD4B5EF, 0xE2CEF2, 0xBEB1C9);
 
         final Color start, end, border, ink, accent, disabled, hover, pressed, thumb;
         final Color field, fieldBorder, fieldDivider, selection, arrowHover, arrowDisabled;
 
         static Palette forTheme(String theme) {
+            if ("lilac".equals(theme)) return LILAC;
             return "celadon".equals(theme) ? CELADON : WHEAT;
         }
 
-        Palette(boolean celadon) {
-            start = new Color(celadon ? 0xECF4DF : 0xFFF9E6);
-            end = new Color(celadon ? 0xA7CBA5 : 0xFFDD91);
-            border = new Color(celadon ? 0x779D74 : 0xDDB567);
-            ink = new Color(celadon ? 0x243C25 : 0x402C18);
-            accent = new Color(celadon ? 0x23593A : 0x9A5208);
-            disabled = new Color(celadon ? 0x597155 : 0x998978);
-            hover = new Color(celadon ? 0x90BE8D : 0xFFCC62);
-            pressed = new Color(celadon ? 0x7DB083 : 0xEEAE3D);
-            thumb = new Color(celadon ? 0x608E65 : 0xD7A452);
-            field = new Color(celadon ? 0xC8F8FFF6 : 0xC8FFFEF8, true);
-            fieldBorder = new Color(celadon ? 0x799A74 : 0xD9B569);
-            fieldDivider = new Color(celadon ? 0xA2BE98 : 0xE8CB92);
-            selection = new Color(celadon ? 0x93CE99 : 0xFFCE66);
-            arrowHover = new Color(celadon ? 0xADD4A9 : 0xFFDA85);
-            arrowDisabled = new Color(celadon ? 0xABBDA8 : 0xC2BEB6);
+        Palette(int start, int end, int border, int ink, int accent, int disabled, int hover, int pressed,
+                int thumb, int field, int fieldBorder, int fieldDivider, int selection, int arrowHover, int arrowDisabled) {
+            this.start = new Color(start);
+            this.end = new Color(end);
+            this.border = new Color(border);
+            this.ink = new Color(ink);
+            this.accent = new Color(accent);
+            this.disabled = new Color(disabled);
+            this.hover = new Color(hover);
+            this.pressed = new Color(pressed);
+            this.thumb = new Color(thumb);
+            this.field = new Color(field, true);
+            this.fieldBorder = new Color(fieldBorder);
+            this.fieldDivider = new Color(fieldDivider);
+            this.selection = new Color(selection);
+            this.arrowHover = new Color(arrowHover);
+            this.arrowDisabled = new Color(arrowDisabled);
         }
     }
 

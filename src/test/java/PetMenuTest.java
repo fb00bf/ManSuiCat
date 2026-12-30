@@ -117,29 +117,40 @@ public final class PetMenuTest {
         }
     }
 
-    private static void checkTint(Color color, boolean celadon) {
+    private static void checkTint(Color color, String theme) {
         int red = color.getRed(), green = color.getGreen(), blue = color.getBlue();
-        check(celadon ? green > red && red > blue : red > green && green > blue,
-                "Expected " + (celadon ? "celadon" : "wheat") + ", got " + color);
+        boolean matches = switch (theme) {
+            case "wheat" -> red > green && green > blue;
+            case "celadon" -> green > red && red > blue;
+            case "lilac" -> blue > red && red > green;
+            default -> throw new AssertionError(theme);
+        };
+        check(matches, "Expected " + theme + ", got " + color);
     }
 
-    private static void checkGradient(RootPaneContainer window, boolean celadon) {
+    private static void checkGradient(RootPaneContainer window, String theme) {
         var image = render(window.getContentPane(), 1);
         // Stay inside the rounded panel's five-pixel inset, clear of any rows.
         var start = new Color(image.getRGB(3, 12));
         var end = new Color(image.getRGB(image.getWidth() - 4, image.getHeight() - 13));
-        checkTint(start, celadon);
-        checkTint(end, celadon);
+        checkTint(start, theme);
+        checkTint(end, theme);
         check(start.getBlue() > end.getBlue(), "Missing menu gradient");
     }
 
-    private static void checkTheme(PetMenu menu, String expanded, JWindow child, boolean celadon) {
-        checkGradient(menu, celadon);
-        checkGradient(child, celadon);
+    private static void checkTheme(PetMenu menu, String expanded, JWindow child, String theme) {
+        checkGradient(menu, theme);
+        checkGradient(child, theme);
         var row = render(button(menu, expanded), 1);
-        checkTint(new Color(row.getRGB(row.getWidth() / 2, row.getHeight() / 2)), celadon);
+        checkTint(new Color(row.getRGB(row.getWidth() / 2, row.getHeight() / 2)), theme);
         var input = (JTextField) find(menu, JTextField.class::isInstance);
-        check(input.getSelectionColor().equals(new Color(celadon ? 0x93CE99 : 0xFFCE66)), "Wrong limit selection color");
+        int selection = switch (theme) {
+            case "wheat" -> 0xFFCE66;
+            case "celadon" -> 0x93CE99;
+            case "lilac" -> 0xD4B5EF;
+            default -> throw new AssertionError(theme);
+        };
+        check(input.getSelectionColor().equals(new Color(selection)), "Wrong limit selection color");
     }
 
     private static void checkRows(PetMenu menu, String... expected) {
@@ -278,9 +289,10 @@ public final class PetMenuTest {
             check(!manager.addCharacter("unknown") && manager.getCount() == 0, "Unknown character");
             var tray = PetMenu.tray(source.getGraphicsConfiguration(), manager);
             var picker = submenu(tray, "添加");
-            checkTheme(tray, "添加", picker, false);
+            checkTheme(tray, "添加", picker, "wheat");
             var rows = button(picker, "满穗").getParent().getComponents();
-            check(rows[0] == button(picker, "满穗") && rows[1] == button(picker, "林翩翩"), "Character order");
+            check(rows[0] == button(picker, "满穗") && rows[1] == button(picker, "林翩翩")
+                    && rows[2] == button(picker, "琼华"), "Character order");
             button(picker, "满穗").doClick(0);
             check(!tray.isDisplayable() && manager.getCount("Neuron") == 1 && manager.isExitOnLastRemoved(), "Tray add");
             var mansui = manager.members().get(0);
@@ -291,7 +303,7 @@ public final class PetMenuTest {
             check(menu.isDisplayable() && manager.getCount() == 1 && mansui.getManager() == manager,
                     "Disabled delete removed the last pet");
             picker = submenu(menu, "添加");
-            checkTheme(menu, "添加", picker, false);
+            checkTheme(menu, "添加", picker, "wheat");
             capture(picker.getContentPane(), "MANSUI_ADD_CAPTURE");
             button(picker, "林翩翩").doClick(0);
             check(!menu.isDisplayable() && manager.getCount("LinPianpian") == 1, "Pet add");
@@ -299,7 +311,7 @@ public final class PetMenuTest {
             lin.setAnchor(new Point(900, 1080));
             menu = new PetMenu(source, lin, manager);
             var actions = submenu(menu, "动作");
-            checkTheme(menu, "动作", actions, true);
+            checkTheme(menu, "动作", actions, "celadon");
             capture(menu.getContentPane(), "MANSUI_LIN_MENU_CAPTURE");
             capture(actions.getContentPane(), "MANSUI_DANCE_CAPTURE");
             check(button(actions, "万穗万穗") == null && button(actions, "翩翩起舞").isEnabled(), "Wrong exclusive action");
@@ -308,15 +320,34 @@ public final class PetMenuTest {
 
             menu = new PetMenu(source, lin, manager);
             picker = submenu(menu, "添加");
-            checkTheme(menu, "添加", picker, true);
+            checkTheme(menu, "添加", picker, "celadon");
+            button(picker, "琼华").doClick(0);
+            check(!menu.isDisplayable() && manager.getCount("Qionghua") == 1, "Add Qionghua");
+            var qionghua = manager.members().get(2);
+            qionghua.setAnchor(new Point(750, 1080));
+            menu = new PetMenu(source, qionghua, manager);
+            actions = submenu(menu, "动作");
+            checkTheme(menu, "动作", actions, "lilac");
+            capture(menu.getContentPane(), "MANSUI_QIONGHUA_MENU_CAPTURE");
+            capture(actions.getContentPane(), "MANSUI_FLOWER_CAPTURE");
+            check(button(actions, "万穗万穗") == null && button(actions, "翩翩起舞") == null
+                    && button(actions, "琼花漫天").isEnabled(), "Wrong Qionghua action");
+            button(actions, "琼花漫天").doClick(0);
+            check(!menu.isDisplayable() && "Behavior(Exclusive)".equals(String.valueOf(qionghua.getBehavior())),
+                    "Flower dispatch");
+            qionghua.dispose();
+
+            menu = new PetMenu(source, lin, manager);
+            picker = submenu(menu, "添加");
             check(manager.addCharacter("lin-pianpian"), "Failed to fill last slot");
             button(picker, "满穗").doClick(0);
             check(manager.getCount() == 3 && manager.getCount("Neuron") == 1 && menu.isDisplayable()
                     && !button(menu, "分化").isEnabled() && !button(menu, "添加").isEnabled()
-                    && !button(picker, "林翩翩").isEnabled(), "Stale picker bypassed the global limit");
+                    && !button(picker, "林翩翩").isEnabled() && !button(picker, "琼华").isEnabled(),
+                    "Stale picker bypassed the global limit");
             menu.dispose();
             tray = PetMenu.tray(source.getGraphicsConfiguration(), manager);
-            checkGradient(tray, false);
+            checkGradient(tray, "wheat");
             check(!button(tray, "添加").isEnabled(), "Full tray add");
             tray.dispose();
 
@@ -538,6 +569,9 @@ public final class PetMenuTest {
         lin.setManager(manager);
         var first = app.getCharacters().byId("mansui");
         var second = app.getCharacters().byId("lin-pianpian");
+        var third = app.getCharacters().byId("qionghua");
+        var qionghua = new Mascot(third.imageSet());
+        qionghua.setManager(manager);
         var tray = PetMenu.tray(config, manager);
         checkRows(tray, "添加", "全局缩放", "limit", "divider", "语言", "设置", "退出");
         capture(tray.getContentPane(), "MANSUI_TRAY_CAPTURE");
@@ -597,17 +631,20 @@ public final class PetMenuTest {
             }
             var names = submenu(menu, MenuText.get(tag, "add"));
             String[] expected = switch (tag) {
-                case "zh-CN" -> new String[]{"满穗", "林翩翩", "万穗万穗", "翩翩起舞"};
-                case "zh-TW" -> new String[]{"滿穗", "林翩翩", "萬穗萬穗", "翩翩起舞"};
-                case "ja-JP" -> new String[]{"満穂", "リン・ピエンピエン", "ハートを作る", "踊る"};
-                default -> new String[]{"Man Sui", "Lin Pianpian", first.exclusiveActionName(tag), second.exclusiveActionName(tag)};
+                case "zh-CN" -> new String[]{"满穗", "林翩翩", "万穗万穗", "翩翩起舞", "琼华", "琼花漫天"};
+                case "zh-TW" -> new String[]{"滿穗", "林翩翩", "萬穗萬穗", "翩翩起舞", "瓊華", "瓊花漫天"};
+                case "ja-JP" -> new String[]{"満穂", "リン・ピエンピエン", "ハートを作る", "踊る", "チョンホア", "花吹雪"};
+                default -> new String[]{"Man Sui", "Lin Pianpian", first.exclusiveActionName(tag),
+                        second.exclusiveActionName(tag), "Qionghua", third.exclusiveActionName(tag)};
             };
-            check(button(names, expected[0]) != null && button(names, expected[1]) != null, "Character labels " + tag);
+            check(button(names, expected[0]) != null && button(names, expected[1]) != null
+                    && button(names, expected[4]) != null, "Character labels " + tag);
             if (!tag.equals("en-GB")) {
                 check(!"Add".equals(MenuText.get(tag, "add")) && !"Make a heart".equals(expected[2])
-                        && !"Dance".equals(expected[3]), "Missing command translation " + tag);
+                        && !"Dance".equals(expected[3]) && !"Shower of flowers".equals(expected[5]), "Missing command translation " + tag);
             } else {
-                check("Make a heart".equals(expected[2]) && "Dance".equals(expected[3]), "English actions");
+                check("Make a heart".equals(expected[2]) && "Dance".equals(expected[3])
+                        && "Shower of flowers".equals(expected[5]), "English actions");
             }
             var looks = submenu(menu, MenuText.get(tag, "appearance"));
             for (String key : new String[]{"normal", "glass"}) {
@@ -635,7 +672,15 @@ public final class PetMenuTest {
             actions = submenu(menu, MenuText.get(tag, "actions"));
             check(button(actions, expected[3]) != null && button(actions, expected[2]) == null, "Dance label " + tag);
             menu.dispose();
+            menu = new PetMenu(source, qionghua, manager);
+            actions = submenu(menu, MenuText.get(tag, "actions"));
+            var flower = button(actions, expected[5]);
+            check(flower != null && PetAction.EXCLUSIVE.name().equals(flower.getName())
+                    && !expected[5].isBlank() && flower.getFontMetrics(flower.getFont()).stringWidth(expected[5])
+                    <= flower.getWidth() - 11, "Missing or clipped flower label " + tag);
+            menu.dispose();
         }
+        qionghua.dispose();
         lin.dispose();
         var reset = PetMenu.tray(config, manager);
         button(submenu(reset, MenuText.get(app.getLanguageTag(), "language")), MenuText.name("zh-CN")).doClick(0);

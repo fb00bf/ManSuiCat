@@ -44,7 +44,8 @@ public final class MacRenderingTest {
                 String name = "/" + imageSet + "/" + file.getFileName();
                 String pose = file.getFileName().toString();
                 check(pose.startsWith("shime") || pose.startsWith("run") || pose.equals("toss.png")
-                        || (imageSet.equals("LinPianpian") && pose.startsWith("dance")), name);
+                        || (imageSet.equals("LinPianpian") && pose.startsWith("dance"))
+                        || (imageSet.equals("Qionghua") && pose.startsWith("flower")), name);
                 var left = load(name, 1);
                 var right = ImagePairs.getImage(name, true);
                 var a = pixels(left);
@@ -255,7 +256,7 @@ public final class MacRenderingTest {
         var view = holder[0];
         var window = (JWindow) view.asComponent();
         var frames = new ArrayList<MascotImage>();
-        for (String set : List.of("Neuron", "LinPianpian")) {
+        for (String set : List.of("Neuron", "LinPianpian", "Qionghua")) {
             for (String i : List.of("1", "2", "3", "12", "13", "14", "31", "32", "33", "32", "5", "5a", "5b")) {
                 frames.add(ImagePairs.getImage("/" + set + "/shime" + i + ".png", false));
             }
@@ -263,6 +264,9 @@ public final class MacRenderingTest {
         }
         for (int i = 1; i <= 18; i++) {
             frames.add(ImagePairs.getImage(String.format(java.util.Locale.ROOT, "/LinPianpian/dance%02d.png", i), false));
+        }
+        for (int i = 1; i <= 20; i++) {
+            frames.add(ImagePairs.getImage(String.format(java.util.Locale.ROOT, "/Qionghua/flower%02d.png", i), false));
         }
         var target = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB_PRE);
         try {
@@ -293,9 +297,10 @@ public final class MacRenderingTest {
                 checkOverlay(view, frames.get(0));
                 checkTopContact(view, window, "Neuron");
                 checkTopContact(view, window, "LinPianpian");
+                checkTopContact(view, window, "Qionghua");
                 if (view.supportsGlass()) {
                     // Exercise the native overlay on a visible peer, then verify that
-                    // the last dance frame survives the switch back to normal.
+                    // the last flower frame survives the switch back to normal.
                     var bounds = new Rectangle(120, 160, 128, 128);
                     view.setAppearance(true, 80);
                     for (var frame : frames) {
@@ -314,12 +319,12 @@ public final class MacRenderingTest {
                             view.setAppearance(false, 100);
                             window.paint(g);
                             check(java.util.Arrays.equals(target.getRGB(0, 0, 256, 256, null, 0, 256),
-                                    pixels(last).getRGB(0, 0, 256, 256, null, 0, 256)), "Dance pose lost after glass");
+                                    pixels(last).getRGB(0, 0, 256, 256, null, 0, 256)), "Flower pose lost after glass");
                         } finally {
                             g.dispose();
                         }
                     });
-                    System.out.println("Live Liquid Glass and normal dance frame handoff passed");
+                    System.out.println("Live Liquid Glass and normal flower frame handoff passed");
                 }
                 for (int i = 0; i < 50; i++) {
                     var bounds = new Rectangle(80 + i * 3, 100 + i * 5, 128, 128);
@@ -361,6 +366,7 @@ public final class MacRenderingTest {
         checkWindowPolling();
         checkPack("Neuron", 55);
         checkPack("LinPianpian", 68);
+        checkPack("Qionghua", 70);
         checkManSuiOutline();
         checkWindow();
     }

@@ -153,33 +153,33 @@ public final class PopulationTest {
         require(group.getCount() == 2, "Automatic birth exceeded cap");
     }
 
-    private static void mixedPopulation(Group group) throws Exception {
+    private static void mixedPopulation(Group group, String id, String imageSet) throws Exception {
         group.disposeAll();
         var app = Main.getInstance();
-        require(app.loadConfiguration("LinPianpian"), "Cannot load Lin Pianpian");
+        require(app.loadConfiguration(imageSet), "Cannot load " + imageSet);
         LayoutFixture.set(NativeFactory.getInstance().getEnvironment(), new Rectangle(500, 1080, 800, 89));
         group.setLimit(3, null);
         require(group.addCharacter("mansui"), "Could not add Mansui");
         var mansui = group.latest;
-        require(group.addCharacter("lin-pianpian"), "Could not add Lin Pianpian");
-        var lin = group.latest;
-        require(mansui.getImageSet().equals("Neuron") && lin.getImageSet().equals("LinPianpian"), "Wrong character added");
+        require(group.addCharacter(id), "Could not add " + id);
+        var other = group.latest;
+        require(mansui.getImageSet().equals("Neuron") && other.getImageSet().equals(imageSet), "Wrong character added");
         for (var pet : group.members()) {
-            pet.setAnchor(new Point(pet == lin ? 900 : 700, 1080));
+            pet.setAnchor(new Point(pet == other ? 900 : 700, 1080));
             pet.setBehavior(app.getConfiguration(pet.getImageSet()).buildBehavior("StandUp"));
             pet.tick();
         }
-        lin.setAppearance(false, 45);
-        require(group.split(lin) && !group.split(mansui) && !group.addCharacter("mansui")
-                && !group.addCharacter("lin-pianpian"), "Pending split did not reserve the shared last slot");
-        animate(group, lin);
+        other.setAppearance(false, 45);
+        require(group.split(other) && !group.split(mansui) && !group.addCharacter("mansui")
+                && !group.addCharacter(id), "Pending split did not reserve the shared last slot");
+        animate(group, other);
         var child = group.latest;
         child.tick();
-        require(group.getCount() == 3 && group.getCount("Neuron") == 1 && group.getCount("LinPianpian") == 2,
-                "Expected one Mansui and two Lin Pianpian");
-        require(!group.canAdd() && !group.addCharacter("mansui") && !group.addCharacter("lin-pianpian")
-                && !group.split(mansui) && !group.split(lin) && !group.split(child), "Mixed group exceeded cap");
-        require(lin.opacity(false) == 45 && child.opacity(false) == 100 && mansui.opacity(false) == 100,
+        require(group.getCount() == 3 && group.getCount("Neuron") == 1 && group.getCount(imageSet) == 2,
+                "Expected one Mansui and two " + imageSet);
+        require(!group.canAdd() && !group.addCharacter("mansui") && !group.addCharacter(id)
+                && !group.split(mansui) && !group.split(other) && !group.split(child), "Mixed group exceeded cap");
+        require(other.opacity(false) == 45 && child.opacity(false) == 100 && mansui.opacity(false) == 100,
                 "Opacity leaked between characters");
         for (int percent : Manager.SCALE_PERCENTAGES) {
             group.setScalePercent(percent);
@@ -196,9 +196,9 @@ public final class PopulationTest {
         require(group.split(mansui), "Deletion did not free a slot for the other character");
         animate(group, mansui);
         group.latest.dispose();
-        lin.setBehavior(app.getConfiguration("LinPianpian").buildBehavior("SplitIntoTwo"));
-        for (int i = 0; i < 40; i++) lin.tick();
-        require(group.getCount() == 3 && group.latest.getImageSet().equals("LinPianpian"), "Wrong automatic split target");
+        other.setBehavior(app.getConfiguration(imageSet).buildBehavior("SplitIntoTwo"));
+        for (int i = 0; i < 40; i++) other.tick();
+        require(group.getCount() == 3 && group.latest.getImageSet().equals(imageSet), "Wrong automatic split target");
     }
 
     private static void interruption(Group group) throws Exception {
@@ -302,7 +302,8 @@ public final class PopulationTest {
             exercise(group);
             interruption(group);
             liveScale(group);
-            mixedPopulation(group);
+            mixedPopulation(group, "lin-pianpian", "LinPianpian");
+            mixedPopulation(group, "qionghua", "Qionghua");
             System.out.println("Split motion, mixed character cap, six live sizes, independent states and persistence passed");
         } finally {
             group.disposeAll();

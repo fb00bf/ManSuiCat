@@ -41,7 +41,7 @@ public final class WindowsScreensTest {
         active.setVisible(true);
         pet.setFollowingMouse(false);
         pet.setAnchor(new Point(700, EXTERNAL.height));
-        pet.setBehavior(Main.getInstance().getConfiguration("Neuron").buildBehavior("StandUp"));
+        pet.setBehavior(Main.getInstance().getConfiguration(pet.getImageSet()).buildBehavior("StandUp"));
         cursor(700, 830);
         pet.getBehavior().mousePressed(button(MouseEvent.MOUSE_PRESSED, 700, 830));
         pet.tick();
@@ -54,8 +54,8 @@ public final class WindowsScreensTest {
         check(!pet.isDragging(), "Still dragging after release");
     }
 
-    private static void checkWindowDrops(Manager group) throws Exception {
-        var pet = new Mascot("Neuron");
+    private static void checkWindowDrops(Manager group, String imageSet) throws Exception {
+        var pet = new Mascot(imageSet);
         group.add(pet);
         int original = group.getScalePercent();
         try {
@@ -106,16 +106,20 @@ public final class WindowsScreensTest {
     }
 
     public static void main(String[] args) throws Exception {
+        for (var character : Main.getInstance().getCharacters().characters()) exercise(character.imageSet());
+    }
+
+    private static void exercise(String imageSet) throws Exception {
         var main = Main.getInstance();
-        check(main.loadConfiguration("Neuron"), "Missing pack");
-        var config = main.getConfiguration("Neuron");
+        check(main.loadConfiguration(imageSet), "Missing pack " + imageSet);
+        var config = main.getConfiguration(imageSet);
         var group = main.getManager();
         try {
-            var pet = new Mascot("Neuron");
+            var pet = new Mascot(imageSet);
             group.add(pet);
             DESKTOP.getComplexScreen().set(Map.of("external", EXTERNAL, "laptop", LAPTOP));
             DESKTOP.getActiveIE().setVisible(false);
-            checkWindowDrops(group);
+            checkWindowDrops(group, imageSet);
             cursor(1000, 935); // Launched from the external taskbar.
             pet.setAnchor(new Point(-4000, -4000));
             pet.setBehavior(config.buildBehavior(null, pet));
@@ -153,6 +157,7 @@ public final class WindowsScreensTest {
             pet.setPaused(true);
             check(group.split(pet), "Unable to split");
             var child = group.members().get(1);
+            check(imageSet.equals(child.getImageSet()), "Split changed character");
             checkScreen(child, LAPTOP);
             // Disconnect while the parent is paused and the child is in flight.
             DESKTOP.getComplexScreen().set(Map.of("external", EXTERNAL));
@@ -166,7 +171,7 @@ public final class WindowsScreensTest {
             pet.setPaused(false);
             for (int i = 0; i < 100; i++) for (var member : group.members()) member.tick();
             for (var member : group.members()) checkScreen(member, EXTERNAL);
-            System.out.println("Cursor display, quick release, follow, manual crossing, split and unplug passed");
+            System.out.println(imageSet + " cursor display, quick release, follow, manual crossing, split and unplug passed");
         } finally {
             group.disposeAll();
         }
