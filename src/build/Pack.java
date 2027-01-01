@@ -46,8 +46,8 @@ public final class Pack {
             if (!frames.contains(character.bannerImage())) {
                 throw new IOException("Unregistered banner image for " + character.id());
             }
-            for (String name : character.scaledFrames()) {
-                if (!frames.contains(name)) throw new IOException("Unknown scaled frame for " + character.id() + ": " + name);
+            for (String name : character.adjustedFrames()) {
+                if (!frames.contains(name)) throw new IOException("Unknown adjusted frame for " + character.id() + ": " + name);
             }
             Path images = Files.createDirectories(pack.resolve("img").resolve(character.imageSet()));
             for (String name : frames) copy(source.resolve("img").resolve(name), images);

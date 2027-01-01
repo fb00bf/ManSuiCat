@@ -99,6 +99,58 @@ public final class MacRenderingTest {
         check(climbing.getRGB(209, 217) == 0, "Climbing pose has stray pixels");
     }
 
+    private record PoseSample(int area, double red, double green, double blue) {}
+
+    private static PoseSample sampleQionghua(String name) {
+        var frame = pixels(ImagePairs.getImage("/Qionghua/" + name + ".png", false));
+        int area = 0, count = 0;
+        double red = 0, green = 0, blue = 0;
+        // Sample opaque dark pixels around the head, excluding the skirt. The
+        // ceiling poses are horizontal. Use the full silhouette for size only.
+        boolean sideways = List.of("shime23", "shime24", "shime25").contains(name);
+        for (int y = 0; y < frame.getHeight(); y++) {
+            for (int x = 0; x < frame.getWidth(); x++) {
+                int pixel = frame.getRGB(x, y);
+                if ((pixel >>> 24) >= 128) area++;
+                if ((pixel >>> 24) <= 230 || (sideways ? x >= 144 : y >= 176)) continue;
+                int r = pixel >>> 16 & 255, g = pixel >>> 8 & 255, b = pixel & 255;
+                if (Math.max(r, Math.max(g, b)) >= 135) continue;
+                red += r;
+                green += g;
+                blue += b;
+                count++;
+            }
+        }
+        check(count > 1000, "Missing hair sample in " + name);
+        return new PoseSample(area, red / count, green / count, blue / count);
+    }
+
+    private static void checkQionghua() {
+        var standing = sampleQionghua("shime1");
+        // Neither hair in motion nor the gap under the feet is a measure of body size.
+        for (String name : List.of("shime1a", "shime2", "shime3", "run1", "run2", "run3", "run4")) {
+            var pose = sampleQionghua(name);
+            check(Math.abs(pose.area - standing.area) <= standing.area * 0.08, "Size jump in " + name);
+        }
+        for (String name : List.of("shime16", "shime23", "shime24", "shime25", "shime34", "shime35",
+                "shime36", "toss", "shime40", "shime41")) {
+            var pose = sampleQionghua(name);
+            check(Math.abs(pose.red - standing.red) <= 6 && Math.abs(pose.green - standing.green) <= 6
+                    && Math.abs(pose.blue - standing.blue) <= 6, "Hair color jump in " + name + ": " + pose);
+        }
+        var stand = pixels(ImagePairs.getImage("/Qionghua/shime1.png", false));
+        int bottom = stand.getHeight() - 1;
+        for (int i = 1; i <= 20; i++) {
+            String name = String.format(java.util.Locale.ROOT, "/Qionghua/flower%02d.png", i);
+            var flower = pixels(ImagePairs.getImage(name, false));
+            for (int x = 0; x < stand.getWidth(); x++) {
+                check((flower.getRGB(x, bottom) >>> 31) == (stand.getRGB(x, bottom) >>> 31),
+                        "Flower pose moved a foot in " + name);
+            }
+        }
+        System.out.println("Qionghua gait, shadow colors and flower foot positions passed");
+    }
+
     private static void checkWindowPolling() {
         var env = new MacEnvironment() {
             final int[] frame = {100, 42, 100, 100, 480, 320};
@@ -368,6 +420,7 @@ public final class MacRenderingTest {
         checkPack("LinPianpian", 68);
         checkPack("Qionghua", 70);
         checkManSuiOutline();
+        checkQionghua();
         checkWindow();
     }
 }

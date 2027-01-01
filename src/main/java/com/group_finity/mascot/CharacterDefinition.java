@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -16,6 +17,22 @@ public final class CharacterDefinition {
     private final int hugApproachOffset;
     private final Properties values;
     private final Map<String, FrameScale> frameScales = new HashMap<>();
+    private final Map<String, ShadowTint> shadowTints = new HashMap<>();
+
+    /** Signed RGB offsets for the dark tones of an individual drawing. */
+    public record ShadowTint(int red, int green, int blue) {
+        static ShadowTint parse(String text) {
+            String[] parts = text.strip().split(",", -1);
+            if (parts.length != 3) throw new IllegalArgumentException("Expected red,green,blue");
+            return new ShadowTint(offset(parts[0]), offset(parts[1]), offset(parts[2]));
+        }
+
+        private static int offset(String value) {
+            int n = Integer.parseInt(value.strip());
+            if (n < -32 || n > 32) throw new IllegalArgumentException("Invalid shadow offset");
+            return n;
+        }
+    }
 
     /** Uniform scale about a fixed point in the original 128 × 128 artwork. */
     public record FrameScale(double factor, int pivotX, int pivotY) {
@@ -56,10 +73,13 @@ public final class CharacterDefinition {
             throw new IOException("Expected hugApproachOffset from 1 to 40 in " + file);
         }
         for (String key : values.stringPropertyNames()) {
-            if (!key.startsWith("frameScale.")) continue;
-            String name = key.substring("frameScale.".length());
+            String value = values.getProperty(key);
             try {
-                frameScales.put(name, FrameScale.parse(values.getProperty(key)));
+                if (key.startsWith("frameScale.")) {
+                    frameScales.put(key.substring("frameScale.".length()), FrameScale.parse(value));
+                } else if (key.startsWith("frameShadow.")) {
+                    shadowTints.put(key.substring("frameShadow.".length()), ShadowTint.parse(value));
+                }
             } catch (IllegalArgumentException e) {
                 throw new IOException("Invalid " + key + " in " + file, e);
             }
@@ -85,7 +105,12 @@ public final class CharacterDefinition {
     public String imageSet() { return imageSet; }
     public String menuTheme() { return values.getProperty("menuTheme", "wheat").strip(); }
     public int hugApproachOffset() { return hugApproachOffset; }
-    public Set<String> scaledFrames() { return Set.copyOf(frameScales.keySet()); }
+    public ShadowTint shadowTint(String name) { return shadowTints.get(name); }
+    public Set<String> adjustedFrames() {
+        var names = new HashSet<>(frameScales.keySet());
+        names.addAll(shadowTints.keySet());
+        return Set.copyOf(names);
+    }
 
     /** Scale about the pose anchor unless the drawing has its own contact point. */
     public FrameScale frameScale(String name, int anchorX, int anchorY) {

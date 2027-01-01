@@ -2,6 +2,7 @@
 package com.group_finity.mascot.image;
 
 import com.group_finity.mascot.CharacterDefinition.FrameScale;
+import com.group_finity.mascot.CharacterDefinition.ShadowTint;
 import com.group_finity.mascot.Main;
 import com.group_finity.mascot.NativeFactory;
 import java.awt.Dimension;
@@ -31,8 +32,32 @@ public final class ImagePairLoader {
         BufferedImage image = ImageIO.read(file);
         if (image == null) throw new IOException("Cannot decode " + name);
         var character = Main.getInstance().getCharacters().byImageSet(file.getParentFile().getName());
-        return new Artwork(image, character == null ? FrameScale.ORIGINAL
-                : character.frameScale(file.getName(), center.x, center.y));
+        if (character == null) return new Artwork(image, FrameScale.ORIGINAL);
+        var tint = character.shadowTint(file.getName());
+        if (tint != null) image = tintShadows(image, tint);
+        return new Artwork(image, character.frameScale(file.getName(), center.x, center.y));
+    }
+
+    // Apply once at decode time, before resampling or mirroring. Fade the
+    // correction near black and above the shadows so highlights stay intact.
+    private static BufferedImage tintShadows(BufferedImage source, ShadowTint tint) {
+        int width = source.getWidth(), height = source.getHeight();
+        var result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        int[] pixels = ((DataBufferInt) result.getRaster().getDataBuffer()).getData();
+        source.getRGB(0, 0, width, height, pixels, 0, width);
+        for (int i = 0; i < pixels.length; i++) {
+            int pixel = pixels[i];
+            int red = pixel >>> 16 & 255, green = pixel >>> 8 & 255, blue = pixel & 255;
+            int darkest = Math.min(red, Math.min(green, blue));
+            int brightest = Math.max(red, Math.max(green, blue));
+            if (brightest >= 160 || pixel >>> 24 == 0) continue;
+            double weight = Math.min(1, Math.min(darkest, 160 - brightest) / 64.0);
+            red += (int) Math.round(weight * tint.red());
+            green += (int) Math.round(weight * tint.green());
+            blue += (int) Math.round(weight * tint.blue());
+            pixels[i] = (pixel & 0xff000000) | (red << 16) | (green << 8) | blue;
+        }
+        return result;
     }
 
     // Decode once. Rasterize only when the pose is used, always from its original pixels.
